@@ -22,6 +22,9 @@ skills/
     │   └── ssh/
     ├── productivity/    # 个人效率与辅助工具
     │   ├── axure-reader/
+    │   ├── plain-summary/
+    │   ├── process-automation/
+    │   ├── prompt-refine/
     │   └── work-summary/
     └── _archive/        # 已被取代、不再分发的归档技能
         ├── dev-flow/
@@ -40,7 +43,7 @@ docs/
 - 技能包内 `references/`：按条件读取的补充资料，如 `java.md`、`docker.md`、`commands.md`。
 - 技能包内 `agents/openai.yaml`：所选语言的技能展示信息和调用策略。
 - 技能包内 `scripts/`：可执行脚本；`assets/`：模板、图片等资源，按需创建。
-- `docs/<分类>/<技能名>/README.md`：中文使用说明及已有语言包的索引。例如，[code-like-me 使用说明](docs/coding/code-like-me/README.md)介绍编码偏好的应用方式，开发场景与改动边界、通用流程、编码偏好、异常事务并发资源底线、注释、日志和完成判定集中在技能入口，`references/java.md` 在处理 Java 代码时按条件读取；交付减少重复并区分代码核对、本地模拟及实际集成或部署验证，用户可按[实际场景验收流程](docs/coding/code-like-me/acceptance-workflow.md)选择场景、执行验证并记录 Agent 的实际表现。
+- `docs/<分类>/<技能名>/README.md`：中文使用说明及已有语言包的索引。例如，[code-like-me 使用说明](docs/coding/code-like-me/README.md)介绍编码偏好的应用方式，开发场景与改动边界、通用流程、编码偏好、异常事务并发资源底线、注释、日志和完成判定集中在技能入口，`references/java.md` 在处理 Java 代码时按条件读取；交付减少重复并区分代码核对、本地模拟及实际集成或部署验证，用户可按[验收流程](docs/coding/code-like-me/acceptance-workflow.md)用真实任务在新会话验证。
 - [agent-team 使用说明](docs/workflow/agent-team/README.md)：开发任务的默认团队组织方式：维护一版宿主无关的角色职责契约（Leader、Designer、Builder、Reviewer），四种角色是基线而非上限，可按任务需要增派；具体调度与执行实现交由各 Agent Harness 完成。
 - [role-model-budget 使用说明](docs/workflow/role-model-budget/README.md)：按 small/medium/large 复杂度解析 Leader、Designer、Builder、Reviewer 的模型与思考强度，读取用户配置并在 Claude Code / Codex 能力内应用，缺失时使用内置默认；只输出预算表，不改变角色职责和调度。
 - [restate-goal 使用说明](docs/workflow/restate-goal/README.md)：用自己的话复述用户的目标、要解决的问题和满足目标的最小改动，区分事实与推断，确认理解一致后再继续。
@@ -48,6 +51,9 @@ docs/
 - [commit-organize 使用说明](docs/git/commit-organize/README.md)：把工作区未提交改动按变更单元分组提交，以填写 scope 的完整提交信息供确认，正文仅保留必要补充；含缺陷修复时失败用例或复现证据先于修复提交。
 - [work-summary 使用说明](docs/productivity/work-summary/README.md)：按完整需求整理每日工作记录，默认省略测试内容和未执行事项声明，确认后保存。
 - [axure-reader 使用说明](docs/productivity/axure-reader/README.md)：读取 Axure、Axhub 原型链接，逐链接提取页面内容、批注与交互并整理需求。
+- [plain-summary 使用说明](docs/productivity/plain-summary/README.md)：把长文、报告、会议或对话用大白话压成一句话结论和少量要点，重点突出、简明扼要；默认不逐段复述，也不堆术语。
+- [process-automation 使用说明](docs/productivity/process-automation/README.md)：把日常重复流程从目标出发，四步完成目标对齐、旧流程交接、隐性经验挖掘和流程升级，先出方案再落地。
+- [prompt-refine 使用说明](docs/productivity/prompt-refine/README.md)：把模糊提示词改成一手的、可验收的任务说明，删掉客套和空话，不为长而长。
 - [java-troubleshooting 使用说明](docs/operations/java-troubleshooting/README.md)：排查运行中 Java 服务的响应变慢、无响应、内存增长等异常，按宿主机资源、容器限额、JVM、代码逐层归因；资源和性能结论带基线与波动范围；优先 Arthas，不可用时回退 JDK 原生工具。
 - [log-analysis 使用说明](docs/operations/log-analysis/README.md)：按调查目标定位请求和统计，结合代码、部署及相关变更定位原因，以可复核证据支撑结论并说明覆盖缺口。
 - [ssh 使用说明](docs/operations/ssh/README.md)：连接服务器，连不上时指导完成连接，连接后按用户要求在授权范围内执行远程操作。
