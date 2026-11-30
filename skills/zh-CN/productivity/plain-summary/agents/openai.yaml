@@ -1,0 +1,5 @@
+interface:
+  display_name: "大白话总结"
+  short_description: "把长文、会议或对话用大白话压成结论和少量要点，重点突出"
+policy:
+  allow_implicit_invocation: false

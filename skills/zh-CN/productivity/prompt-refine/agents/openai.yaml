@@ -1,0 +1,5 @@
+interface:
+  display_name: "提示词升级"
+  short_description: "把模糊提示词改成一手的、可验收的任务说明，不扩写废话"
+policy:
+  allow_implicit_invocation: false
