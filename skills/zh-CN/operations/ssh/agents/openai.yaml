@@ -1,5 +1,5 @@
 interface:
   display_name: "SSH"
-  short_description: "使用已有认证验证 SSH 访问"
+  short_description: "连接服务器并按用户要求执行远程操作"
 policy:
   allow_implicit_invocation: false

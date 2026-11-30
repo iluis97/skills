@@ -50,7 +50,7 @@ docs/
 - [axure-reader 使用说明](docs/productivity/axure-reader/README.md)：读取 Axure、Axhub 原型链接，逐链接提取页面内容、批注与交互并整理需求。
 - [java-troubleshooting 使用说明](docs/operations/java-troubleshooting/README.md)：排查运行中 Java 服务的响应变慢、无响应、内存增长等异常，按宿主机资源、容器限额、JVM、代码逐层归因；资源和性能结论带基线与波动范围；优先 Arthas，不可用时回退 JDK 原生工具。
 - [log-analysis 使用说明](docs/operations/log-analysis/README.md)：根据日志排查服务问题，结合代码与近期变更定位原因，以可复核证据支撑结论。
-- [ssh 使用说明](docs/operations/ssh/README.md)：验证并连接服务器，连不上时指导完成连接，连接后按用户要求在授权范围内执行远程操作。
+- [ssh 使用说明](docs/operations/ssh/README.md)：连接服务器，连不上时指导完成连接，连接后按用户要求在授权范围内执行远程操作。
 
 每个技能包根目录只保留 `SKILL.md` 文件；其他文件放入包内对应子目录，不创建空目录占位。每个语言包包含执行所需的完整资料和资源，包内引用指向当前语言包中的文件。通用维护约定在根目录，专属维护说明在各技能对应的中文 README，包内不另设 `AGENTS.md`。
 
