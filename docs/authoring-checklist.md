@@ -28,7 +28,8 @@
 ## 触发与元数据
 
 - [ ] 新增技能默认 `disable-model-invocation: true`，`agents/openai.yaml` 中 `policy.allow_implicit_invocation: false`。
-- [ ] 维护已有技能时保留原触发配置，除非用户明确要求调整。
+- [ ] 自动调用技能省略 `disable-model-invocation` 和 `policy.allow_implicit_invocation`，不显式写 `false` / `true`；删除字段后若 `policy` 为空，一并移除。
+- [ ] 维护已有技能时保留原调用方式：手动调用配置保持现状，自动调用配置按上述省略规则维护；改变调用方式需用户明确要求。
 - [ ] `description` 简述能力，不写自动触发词列表。
 - [ ] `agents/openai.yaml` 的 `display_name`、`short_description` 与技能入口含义一致。
 

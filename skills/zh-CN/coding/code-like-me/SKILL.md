@@ -1,7 +1,6 @@
 ---
 name: code-like-me
 description: 按功能实现、缺陷修复、重构、性能优化四类场景，应用用户与项目的编码习惯，确定目标、改动边界与验证深度。用于项目开发中新增或修改代码时。
-disable-model-invocation: false
 ---
 
 # code-like-me

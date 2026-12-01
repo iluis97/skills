@@ -114,4 +114,4 @@ $code-like-me
 - 将新反馈修订或合并到所属主题的现有规则，避免在文末堆积补丁或建立独立的反模式总表。同一问题集中说明，完成前清单仅作简短检查，不重复展开规则。
 - 从实际反馈中提炼可复用的规则或执行机制；具体案例用于效果验收，不将每次遗漏转写为专用检查流程。
 - 保留项目优先级、接口契约和必要保障；仅在确实没有例外时使用绝对措辞。
-- 调整触发方式时同步 SKILL.md frontmatter 与 agents/openai.yaml；用户明确指定分宿主策略时除外，并在本说明记录理由。
+- 调整触发方式时同步 SKILL.md frontmatter 与 agents/openai.yaml；自动调用省略 `disable-model-invocation` 和 `policy.allow_implicit_invocation`，不保留空 `policy`。用户明确指定分宿主策略时除外，并在本说明记录理由。
