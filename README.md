@@ -12,7 +12,7 @@ skills/
     ├── workflow/        # 多角色编排与任务推进
     │   ├── agent-team/
     │   ├── role-model-budget/
-    │   ├── restate-goal/
+    │   ├── align/
     │   └── skill-help/
     ├── git/             # 提交与分支等版本控制操作
     │   ├── commit-cleanup/
@@ -51,7 +51,7 @@ docs/
 - `docs/<分类>/<技能名>/README.md`：中文使用说明及已有语言包的索引。例如，[code-like-me 使用说明](docs/coding/code-like-me/README.md)介绍编码偏好的应用方式，开发场景与改动边界、通用流程、编码偏好和交付要求集中在技能入口，设计与实现细则、验证细则和 Java 规则分别在 `references/design.md`、`references/verification.md`、`references/java.md` 中按条件读取；交付区分代码核对、本地模拟及实际集成或部署验证，用户可按其中的验收流程用真实任务在新会话验证。
 - [agent-team 使用说明](docs/workflow/agent-team/README.md)：开发任务的默认团队组织方式：维护一版宿主无关的角色职责契约（Leader、Designer、Builder、Reviewer），四种角色是基线而非上限，可按任务需要增派；具体调度与执行实现交由各 Agent Harness 完成。
 - [role-model-budget 使用说明](docs/workflow/role-model-budget/README.md)：按 small/medium/large 复杂度解析 Leader、Designer、Builder、Reviewer 的模型与思考强度，读取用户配置并在 Claude Code / Codex 能力内应用，缺失时使用内置默认；只输出预算表，不改变角色职责和调度。
-- [restate-goal 使用说明](docs/workflow/restate-goal/README.md)：用自己的话复述用户的目标、要解决的问题和满足目标的最小改动，区分事实与推断，确认理解一致后再继续。
+- [align 使用说明](docs/workflow/align/README.md)：用自己的话说明用户的目标、当前问题和本次范围，区分事实与推断；独立调用交付理解，明确授权继续时直接推进，有关键歧义才提问。
 - [skill-help 使用说明](docs/workflow/skill-help/README.md)：根据任务推荐合适的技能、调用方式和所需输入；只做选择和建议，不自动调用被推荐的技能。
 - [commit-cleanup 使用说明](docs/git/commit-cleanup/README.md)：整理提交历史，拆分混合提交、合并碎片提交、重排顺序并补全信息，只改组织方式并校验树哈希。
 - [commit-organize 使用说明](docs/git/commit-organize/README.md)：把工作区未提交改动按变更单元分组提交，以填写 scope 的完整提交信息供确认，正文仅保留必要补充；含缺陷修复时失败用例或复现证据先于修复提交。

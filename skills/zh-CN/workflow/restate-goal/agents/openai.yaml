@@ -1,5 +1,0 @@
-interface:
-  display_name: "复述目标"
-  short_description: "复述目标、问题与最小改动，确认理解一致"
-policy:
-  allow_implicit_invocation: false
