@@ -8,6 +8,11 @@ disable-model-invocation: true
 
 显式调用后，为多角色工作流的 Leader、Designer、Builder、Reviewer（如 `agent-team`）解析本轮任务的模型与思考强度，输出可执行的预算表。预算只决定已启用角色的派发参数，不决定启用哪些角色、如何调度或如何分工。
 
+## 适用与不适用
+
+- 适用：多角色工作流派发前解析预算，或在任务启动后为后续派发补预算。
+- 不适用：单角色任务、需要改变角色职责或调度、把预算当作 token/费用配额。
+
 ## 使用方式
 
 ```text
@@ -25,18 +30,6 @@ $role-model-budget $agent-team 完成这个需求：……
 
 详细 schema、默认表、宿主差异和失败处理见 [references/model-budget.md](references/model-budget.md)。
 
-## 输出
-
-```text
-复杂度：medium（依据：……）
-leader:   model=inherit, effort=inherit（主线程，不适用）
-designer: model=opus,    effort=high（hosts.claude-code.roles + roles）
-builder:  model=sonnet,  effort=medium（hosts.claude-code.roles + 内置）
-reviewer: model=opus,    effort=high（hosts.claude-code.roles + roles）
-```
-
-只列实际启用的角色；未使用或不适用的角色说明原因。分别说明计划值、实际提交值和宿主确认值；宿主不返回确认时写“已提交，未确认”。
-
 ## 关键约束
 
 - **不静默替换**：宿主不支持指定模型或档位、配置无效、环境变量覆盖时，报告具体值、来源和影响，不擅自换模型、降档或忽略覆盖。用户已授权替代配置时说明变化。
@@ -44,3 +37,16 @@ reviewer: model=opus,    effort=high（hosts.claude-code.roles + roles）
 - **不改变职责与调度**：预算表不启用或禁用角色，不改变复杂度判断、并行方式、写入所有权或审查独立性。角色组合仍由 `agent-team` / 宿主决定。
 - **不自动写宿主配置**：不擅自创建或修改 `.claude/agents/*.md`、`~/.codex/agents/*.toml` 或用户配置；需要宿主定义时报告并提供模板或请用户授权。
 - **预算是档位不是费用**：这里指模型档位和思考强度上限，不是 token/费用配额；宿主自己的 `maxEffortLevel` 等限制仍然生效，二者取较低值。
+
+## 交付
+
+```text
+状态：完整解析 / 部分解析 / 未确认
+复杂度：medium（依据：……）
+leader:   model=inherit, effort=inherit（主线程，不适用）
+designer: model=opus,    effort=high（hosts.claude-code.roles + roles）
+builder:  model=sonnet,  effort=medium（hosts.claude-code.roles + 内置）
+reviewer: model=opus,    effort=high（hosts.claude-code.roles + roles）
+```
+
+只列实际启用的角色；未使用或不适用的角色说明原因。分别说明计划值、实际提交值和宿主确认值；宿主不返回确认时写“已提交，未确认”，结论为“部分解析”或“未确认”，不算完整交付。
