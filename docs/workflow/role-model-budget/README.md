@@ -138,6 +138,8 @@ reviewer: model=opus,    effort=high（hosts.claude-code.roles + roles）
 - **不越界**：预算表没有改变角色职责、调度、写入边界或审查独立性；没有自动创建宿主 agent 定义。
 - **交接一致**：`agent-team` 按表派发，并区分计划、提交和宿主确认；没有把预算表当成角色分工表。
 
+- 交付按入口格式给出状态、复杂度、各角色预算和来源；宿主不返回确认时标为“部分解析”或“未确认”。
+
 ## 专属维护要求
 
 - **默认保持宿主无关**：内置默认只使用 `inherit` 模型和通用思考档位，不写供应商模型名；宿主专属示例放在 `references/` 和 `assets/roles.example.json`。
