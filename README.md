@@ -48,7 +48,7 @@ docs/
 - 技能包内 `references/`：按条件读取的补充资料，如 `java.md`、`docker.md`、`commands.md`。
 - 技能包内 `agents/openai.yaml`：所选语言的技能展示信息和调用策略。
 - 技能包内 `scripts/`：可执行脚本；`assets/`：模板、图片等资源，按需创建。
-- `docs/<分类>/<技能名>/README.md`：中文使用说明及已有语言包的索引。例如，[code-like-me 使用说明](docs/coding/code-like-me/README.md)介绍编码偏好的应用方式，开发场景与改动边界、通用流程、编码偏好和交付要求集中在技能入口，设计与实现细则、验证细则和 Java 规则分别在 `references/design.md`、`references/verification.md`、`references/java.md` 中按条件读取；交付区分代码核对、本地模拟及实际集成或部署验证，用户可按其中的验收流程用真实任务在新会话验证。
+- `docs/<分类>/<技能名>/README.md`：中文使用说明及已有语言包的索引。例如，[code-like-me 使用说明](docs/coding/code-like-me/README.md)介绍实际代码变更中的编码偏好，不用于只读分析或纯文档维护；开发场景与改动边界、通用流程、编码偏好和交付要求集中在技能入口，设计与实现细则、验证细则和 Java 规则分别在 `references/design.md`、`references/verification.md`、`references/java.md` 中按条件读取；交付区分代码核对、本地模拟及实际集成或部署验证，用户可按其中的验收流程用真实任务在新会话验证。
 - [agent-team 使用说明](docs/workflow/agent-team/README.md)：开发任务的默认团队组织方式：维护一版宿主无关的角色职责契约（Leader、Designer、Builder、Reviewer），四种角色是基线而非上限，可按任务需要增派；具体调度与执行实现交由各 Agent Harness 完成。
 - [role-model-budget 使用说明](docs/workflow/role-model-budget/README.md)：按 small/medium/large 复杂度解析 Leader、Designer、Builder、Reviewer 的模型与思考强度，读取用户配置并在 Claude Code / Codex 能力内应用，缺失时使用内置默认；只输出预算表，不改变角色职责和调度。
 - [align 使用说明](docs/workflow/align/README.md)：用自己的话说明用户的目标、当前问题和本次范围，区分事实与推断；独立调用交付理解，明确授权继续时直接推进，有关键歧义才提问。
