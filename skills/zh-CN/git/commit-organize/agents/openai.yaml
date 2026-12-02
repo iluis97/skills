@@ -1,5 +1,5 @@
 interface:
   display_name: "提交组织"
-  short_description: "按变更单元分组提交并生成清晰的提交信息"
+  short_description: "将工作区未提交改动按变更单元分组，生成提交信息并经确认逐组提交"
 policy:
   allow_implicit_invocation: false

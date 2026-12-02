@@ -1,5 +1,5 @@
 interface:
   display_name: "SSH"
-  short_description: "连接服务器并按用户要求执行远程操作"
+  short_description: "连接用户指定的服务器，指导排除连接问题并在授权范围内执行远程操作"
 policy:
   allow_implicit_invocation: false

@@ -1,5 +1,5 @@
 interface:
   display_name: "日志分析"
-  short_description: "分析日志，以可定位的证据支撑结论"
+  short_description: "结合日志、代码与近期变更定位服务问题，以可复核证据支撑结论"
 policy:
   allow_implicit_invocation: false
