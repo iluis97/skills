@@ -1,5 +1,0 @@
-interface:
-  display_name: "对齐"
-  short_description: "说明目标、问题与本次范围，区分事实和推断，帮助发现理解偏差"
-policy:
-  allow_implicit_invocation: false

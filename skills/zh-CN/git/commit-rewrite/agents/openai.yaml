@@ -1,0 +1,5 @@
+interface:
+  display_name: "改写提交历史"
+  short_description: "拆分、合并、重排已有提交并补全信息，保持改写前后文件内容一致"
+policy:
+  allow_implicit_invocation: false

@@ -11,22 +11,22 @@ skills/
     │   └── code-like-me/
     ├── workflow/        # 多角色编排与任务推进
     │   ├── agent-team/
-    │   ├── role-model-budget/
-    │   ├── align/
-    │   └── skill-help/
+    │   ├── agent-model-routing/
+    │   ├── goal-align/
+    │   └── skill-guide/
     ├── git/             # 提交与分支等版本控制操作
-    │   ├── commit-cleanup/
-    │   └── commit-organize/
+    │   ├── commit-rewrite/
+    │   └── commit-group/
     ├── operations/      # 运维与故障排查
     │   ├── java-troubleshooting/
-    │   ├── log-analysis/
-    │   └── ssh/
+    │   ├── log-troubleshooting/
+    │   └── ssh-ops/
     ├── tools/           # 工具类技能
     │   └── mqtt-publisher/
     ├── productivity/    # 个人效率与辅助工具
     │   ├── axure-reader/
     │   ├── plain-summary/
-    │   ├── process-automation/
+    │   ├── routine-automation/
     │   ├── prompt-refine/
     │   └── work-summary/
     └── _archive/        # 已被取代、不再分发的归档技能
@@ -50,20 +50,20 @@ docs/
 - 技能包内 `scripts/`：可执行脚本；`assets/`：模板、图片等资源，按需创建。
 - `docs/<分类>/<技能名>/README.md`：中文使用说明及已有语言包的索引。例如，[code-like-me 使用说明](docs/coding/code-like-me/README.md)介绍实际代码变更中的编码偏好，不用于只读分析或纯文档维护；开发场景与改动边界、通用流程、编码偏好和交付要求集中在技能入口，设计与实现细则、验证细则和 Java 规则分别在 `references/design.md`、`references/verification.md`、`references/java.md` 中按条件读取；交付区分代码核对、本地模拟及实际集成或部署验证，用户可按其中的验收流程用真实任务在新会话验证。
 - [agent-team 使用说明](docs/workflow/agent-team/README.md)：开发任务的默认团队组织方式：维护一版宿主无关的角色职责契约（Leader、Designer、Builder、Reviewer），四种角色是基线而非上限，可按任务需要增派；具体调度与执行实现交由各 Agent Harness 完成。
-- [role-model-budget 使用说明](docs/workflow/role-model-budget/README.md)：按 small/medium/large 复杂度解析 Leader、Designer、Builder、Reviewer 的模型与思考强度，读取用户配置并在 Claude Code / Codex 能力内应用，缺失时使用内置默认；只输出预算表，不改变角色职责和调度。
-- [align 使用说明](docs/workflow/align/README.md)：用自己的话说明用户的目标、当前问题和本次范围，区分事实与推断；独立调用交付理解，明确授权继续时直接推进，有关键歧义才提问。
-- [skill-help 使用说明](docs/workflow/skill-help/README.md)：根据任务推荐合适的技能、调用方式和所需输入；只做选择和建议，不自动调用被推荐的技能。
-- [commit-cleanup 使用说明](docs/git/commit-cleanup/README.md)：整理提交历史，拆分混合提交、合并碎片提交、重排顺序并补全信息，只改组织方式并校验树哈希。
-- [commit-organize 使用说明](docs/git/commit-organize/README.md)：把工作区未提交改动按变更单元分组提交，以填写 scope 的完整提交信息供确认，正文仅保留必要补充；含缺陷修复时失败用例或复现证据先于修复提交。
+- [agent-model-routing 使用说明](docs/workflow/agent-model-routing/README.md)：按 small/medium/large 复杂度解析 Leader、Designer、Builder、Reviewer 的模型与思考强度，读取用户配置并在 Claude Code / Codex 能力内应用，缺失时使用内置默认；只输出路由表，不改变角色职责和调度。
+- [goal-align 使用说明](docs/workflow/goal-align/README.md)：用自己的话说明用户的目标、当前问题和本次范围，区分事实与推断；独立调用交付理解，明确授权继续时直接推进，有关键歧义才提问。
+- [skill-guide 使用说明](docs/workflow/skill-guide/README.md)：根据任务推荐合适的技能、调用方式和所需输入；只做选择和建议，不自动调用被推荐的技能。
+- [commit-rewrite 使用说明](docs/git/commit-rewrite/README.md)：整理提交历史，拆分混合提交、合并碎片提交、重排顺序并补全信息，只改组织方式并校验树哈希。
+- [commit-group 使用说明](docs/git/commit-group/README.md)：把工作区未提交改动按变更单元分组提交，以填写 scope 的完整提交信息供确认，正文仅保留必要补充；含缺陷修复时失败用例或复现证据先于修复提交。
 - [work-summary 使用说明](docs/productivity/work-summary/README.md)：按完整需求整理每日工作记录，默认省略测试内容和未执行事项声明，确认后保存；时间、状态与工时细则及记录格式按条件读取包内参考资料。
 - [axure-reader 使用说明](docs/productivity/axure-reader/README.md)：读取 Axure、Axhub 原型链接，逐链接提取页面内容、批注与交互并整理需求。
 - [plain-summary 使用说明](docs/productivity/plain-summary/README.md)：把长文、报告、会议或对话用大白话压成一句话结论和少量要点，重点突出、简明扼要；默认不逐段复述，也不堆术语。
-- [process-automation 使用说明](docs/productivity/process-automation/README.md)：把日常重复流程从目标出发，四步完成目标对齐、旧流程交接、隐性经验挖掘和流程升级，先出方案再落地。
+- [routine-automation 使用说明](docs/productivity/routine-automation/README.md)：把日常重复流程从目标出发，四步完成目标对齐、旧流程交接、隐性经验挖掘和流程升级，先出方案再落地。
 - [prompt-refine 使用说明](docs/productivity/prompt-refine/README.md)：把模糊提示词改成一手的、可验收的任务说明，删掉客套和空话，不为长而长。
 - [java-troubleshooting 使用说明](docs/operations/java-troubleshooting/README.md)：排查运行中 Java 服务的响应变慢、无响应、内存增长等异常，按宿主机资源、容器限额、JVM、代码逐层归因；资源和性能结论带基线与波动范围；优先 Arthas，不可用时回退 JDK 原生工具。
-- [log-analysis 使用说明](docs/operations/log-analysis/README.md)：按调查目标定位请求和统计，结合代码、部署及相关变更定位原因，以可复核证据支撑结论并说明覆盖缺口。
+- [log-troubleshooting 使用说明](docs/operations/log-troubleshooting/README.md)：按调查目标定位请求和统计，结合代码、部署及相关变更定位原因，以可复核证据支撑结论并说明覆盖缺口。
 - [mqtt-publisher 使用说明](docs/tools/mqtt-publisher/README.md)：维护 MQTT 环境和接收方昵称，通过主题发布文本或文件消息；完整技能及独立脚本位于 [skills/zh-CN/tools/mqtt-publisher](skills/zh-CN/tools/mqtt-publisher/SKILL.md)。
-- [ssh 使用说明](docs/operations/ssh/README.md)：连接服务器，连不上时指导完成连接，连接后按用户要求在授权范围内执行远程操作。
+- [ssh-ops 使用说明](docs/operations/ssh-ops/README.md)：连接服务器，连不上时指导完成连接，连接后按用户要求在授权范围内执行远程操作。
 
 每个技能包根目录只保留 `SKILL.md` 文件；其他文件放入包内对应子目录，不创建空目录占位。每个语言包包含执行所需的完整资料和资源，包内引用指向当前语言包中的文件。通用维护约定在根目录，专属维护说明在各技能对应的中文 README，包内不另设 `AGENTS.md`。
 
