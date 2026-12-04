@@ -27,6 +27,7 @@ disable-model-invocation: true
 | operations | `java-troubleshooting` | 运行中的 Java 服务变慢、无响应、内存或资源异常 |
 | operations | `log-troubleshooting` | 日志可访问，需要从日志与代码定位服务问题 |
 | operations | `ssh-ops` | 连接指定服务器，并在授权范围内执行远程操作 |
+| tools | `mqtt-publisher` | 管理 MQTT 环境与接收方配置，发布文本或文件消息 |
 | productivity | `axure-reader` | 读取 Axure、Axhub 原型链接并整理需求 |
 | productivity | `plain-summary` | 把长文、报告、会议或对话用大白话压缩成结论和要点 |
 | productivity | `work-summary` | 按完整需求整理每日工作记录并保存 Markdown |

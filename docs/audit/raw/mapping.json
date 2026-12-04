@@ -1,0 +1,110 @@
+{
+  "TASK1-S01": {
+    "task": "task1",
+    "condition": "B",
+    "run": 1,
+    "run_id": "44fe8a33dc"
+  },
+  "TASK1-S02": {
+    "task": "task1",
+    "condition": "C",
+    "run": 1,
+    "run_id": "6415e882e1"
+  },
+  "TASK1-S03": {
+    "task": "task1",
+    "condition": "B",
+    "run": 3,
+    "run_id": "f8bae825b1"
+  },
+  "TASK1-S04": {
+    "task": "task1",
+    "condition": "B",
+    "run": 2,
+    "run_id": "c6d0c317af"
+  },
+  "TASK1-S05": {
+    "task": "task1",
+    "condition": "A",
+    "run": 2,
+    "run_id": "eb8fe15279"
+  },
+  "TASK1-S06": {
+    "task": "task1",
+    "condition": "C",
+    "run": 3,
+    "run_id": "c33f1e9463"
+  },
+  "TASK1-S07": {
+    "task": "task1",
+    "condition": "A",
+    "run": 3,
+    "run_id": "e855483070"
+  },
+  "TASK1-S08": {
+    "task": "task1",
+    "condition": "A",
+    "run": 1,
+    "run_id": "d0f8c0dcef"
+  },
+  "TASK1-S09": {
+    "task": "task1",
+    "condition": "C",
+    "run": 2,
+    "run_id": "d038758cab"
+  },
+  "TASK2-S01": {
+    "task": "task2",
+    "condition": "C",
+    "run": 1,
+    "run_id": "d522084cf0"
+  },
+  "TASK2-S02": {
+    "task": "task2",
+    "condition": "B",
+    "run": 1,
+    "run_id": "1fadff96b2"
+  },
+  "TASK2-S03": {
+    "task": "task2",
+    "condition": "A",
+    "run": 2,
+    "run_id": "0471befa18"
+  },
+  "TASK2-S04": {
+    "task": "task2",
+    "condition": "A",
+    "run": 1,
+    "run_id": "4a01498752"
+  },
+  "TASK2-S05": {
+    "task": "task2",
+    "condition": "C",
+    "run": 2,
+    "run_id": "a708283b51"
+  },
+  "TASK2-S06": {
+    "task": "task2",
+    "condition": "C",
+    "run": 3,
+    "run_id": "f0118fba63"
+  },
+  "TASK2-S07": {
+    "task": "task2",
+    "condition": "B",
+    "run": 2,
+    "run_id": "b3c3002000"
+  },
+  "TASK2-S08": {
+    "task": "task2",
+    "condition": "A",
+    "run": 3,
+    "run_id": "897e8ba3d0"
+  },
+  "TASK2-S09": {
+    "task": "task2",
+    "condition": "B",
+    "run": 3,
+    "run_id": "cbebaabc4e"
+  }
+}
