@@ -9,18 +9,18 @@
 | 類別 | 檔案數 | 位元組 | 行數 | 執行期成本 |
 | --- | ---: | ---: | ---: | --- |
 | archive | 54 | 369,809 | 8,050 | 0（不發布） |
-| audit-artifact | 10 | 63,066 | 1,326 | 0 |
+| audit-artifact | 10 | 63,254 | 1,327 | 0 |
 | code-or-data | 9 | 47,428 | 1,183 | 僅執行/調用時 |
-| conditional-reference | 13 | 56,228 | 881 | 符合條件才讀 |
+| conditional-reference | 15 | 58,944 | 914 | 符合條件才讀 |
 | config | 1 | 730 | 55 | 0 |
 | enforced | 3 | 28,141 | 725 | 僅 CI |
 | human-data | 2 | 17,778 | 632 | 有人打開才讀 |
-| human-doc | 16 | 77,444 | 1,102 | 有人打開才讀 |
+| human-doc | 16 | 77,770 | 1,104 | 有人打開才讀 |
 | index | 1 | 2,258 | 38 | 有人打開才讀 |
 | instruction | 1 | 133 | 3 | 每次載入 |
 | metadata | 16 | 3,160 | 75 | 調用/安裝時 |
-| skill-entry | 16 | 71,901 | 925 | 僅調用時 |
-| **合計** | **142** | **738,076** | **14,995** | |
+| skill-entry | 16 | 70,438 | 920 | 僅調用時 |
+| **合計** | **144** | **739,843** | **15,026** | |
 
 ## 全檔案清單
 
@@ -45,7 +45,7 @@
 | `docs/audit/raw/qwen_task1.json` | 2,197 | 0 | audit-artifact | never (evidence) |
 | `docs/audit/raw/qwen_task2.json` | 1,762 | 0 | audit-artifact | never (evidence) |
 | `docs/audit/raw/read_audit_final.txt` | 3,675 | 60 | audit-artifact | never (evidence) |
-| `docs/audit/scorecard.md` | 9,759 | 123 | audit-artifact | never (evidence) |
+| `docs/audit/scorecard.md` | 9,947 | 124 | audit-artifact | never (evidence) |
 | `docs/coding/code-like-me/README.md` | 13,943 | 117 | human-doc | on-demand |
 | `docs/git/commit-group/README.md` | 3,875 | 62 | human-doc | on-demand |
 | `docs/git/commit-rewrite/README.md` | 3,504 | 58 | human-doc | on-demand |
@@ -58,7 +58,7 @@
 | `docs/productivity/plain-summary/README.md` | 3,588 | 80 | human-doc | on-demand |
 | `docs/productivity/prompt-refine/README.md` | 3,685 | 73 | human-doc | on-demand |
 | `docs/productivity/routine-automation/README.md` | 4,745 | 82 | human-doc | on-demand |
-| `docs/productivity/work-summary/README.md` | 6,463 | 87 | human-doc | on-demand |
+| `docs/productivity/work-summary/README.md` | 6,789 | 89 | human-doc | on-demand |
 | `docs/tools/mqtt-publisher/README.md` | 1,885 | 26 | human-doc | on-demand |
 | `docs/workflow/agent-model-routing/README.md` | 9,382 | 149 | human-doc | on-demand |
 | `docs/workflow/agent-team/README.md` | 9,506 | 104 | human-doc | on-demand |
@@ -147,9 +147,11 @@
 | `skills/zh-CN/productivity/prompt-refine/agents/openai.yaml` | 189 | 4 | metadata | on-invoke |
 | `skills/zh-CN/productivity/routine-automation/SKILL.md` | 3,947 | 58 | skill-entry | on-invoke |
 | `skills/zh-CN/productivity/routine-automation/agents/openai.yaml` | 184 | 4 | metadata | on-invoke |
-| `skills/zh-CN/productivity/work-summary/SKILL.md` | 8,591 | 88 | skill-entry | on-invoke |
+| `skills/zh-CN/productivity/work-summary/SKILL.md` | 7,128 | 83 | skill-entry | on-invoke |
 | `skills/zh-CN/productivity/work-summary/agents/openai.yaml` | 226 | 5 | metadata | on-invoke |
 | `skills/zh-CN/productivity/work-summary/references/format.md` | 1,411 | 46 | conditional-reference | conditional |
+| `skills/zh-CN/productivity/work-summary/references/location-and-date.md` | 1,275 | 19 | conditional-reference | conditional |
+| `skills/zh-CN/productivity/work-summary/references/save-and-verify.md` | 1,441 | 14 | conditional-reference | conditional |
 | `skills/zh-CN/productivity/work-summary/references/time-rules.md` | 4,908 | 27 | conditional-reference | conditional |
 | `skills/zh-CN/tools/mqtt-publisher/SKILL.md` | 2,717 | 35 | skill-entry | on-invoke |
 | `skills/zh-CN/tools/mqtt-publisher/agents/openai.yaml` | 198 | 5 | metadata | on-invoke |

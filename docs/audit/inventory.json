@@ -96,8 +96,8 @@
   },
   {
     "path": "docs/audit/scorecard.md",
-    "bytes": 9759,
-    "lines": 123
+    "bytes": 9947,
+    "lines": 124
   },
   {
     "path": "docs/coding/code-like-me/README.md",
@@ -161,8 +161,8 @@
   },
   {
     "path": "docs/productivity/work-summary/README.md",
-    "bytes": 6463,
-    "lines": 87
+    "bytes": 6789,
+    "lines": 89
   },
   {
     "path": "docs/tools/mqtt-publisher/README.md",
@@ -606,8 +606,8 @@
   },
   {
     "path": "skills/zh-CN/productivity/work-summary/SKILL.md",
-    "bytes": 8591,
-    "lines": 88
+    "bytes": 7128,
+    "lines": 83
   },
   {
     "path": "skills/zh-CN/productivity/work-summary/agents/openai.yaml",
@@ -618,6 +618,16 @@
     "path": "skills/zh-CN/productivity/work-summary/references/format.md",
     "bytes": 1411,
     "lines": 46
+  },
+  {
+    "path": "skills/zh-CN/productivity/work-summary/references/location-and-date.md",
+    "bytes": 1275,
+    "lines": 19
+  },
+  {
+    "path": "skills/zh-CN/productivity/work-summary/references/save-and-verify.md",
+    "bytes": 1441,
+    "lines": 14
   },
   {
     "path": "skills/zh-CN/productivity/work-summary/references/time-rules.md",

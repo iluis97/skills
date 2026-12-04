@@ -83,5 +83,7 @@ $work-summary 给今天的 003 项补充异步发送改造，新增投入 1 小�
 | [SKILL.md](../../../skills/zh-CN/productivity/work-summary/SKILL.md) | 适用与不适用、范围与记录依据、目录与日期、需求归并、匹配已有记录、草稿与确认、保存与交付 |
 | [time-rules.md](../../../skills/zh-CN/productivity/work-summary/references/time-rules.md) | 起止时间、状态判断和有效投入估算 |
 | [format.md](../../../skills/zh-CN/productivity/work-summary/references/format.md) | 每日记录字段、示例和编号规则 |
+| [location-and-date.md](../../../skills/zh-CN/productivity/work-summary/references/location-and-date.md) | 保存目录、日期、文件名与历史读取范围 |
+| [save-and-verify.md](../../../skills/zh-CN/productivity/work-summary/references/save-and-verify.md) | 写入、编号分配、冲突处理与保存后核对 |
 
 [中文技能入口](../../../skills/zh-CN/productivity/work-summary/SKILL.md)

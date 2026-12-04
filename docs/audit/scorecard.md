@@ -94,6 +94,7 @@
 | `skills/zh-CN/productivity/axure-reader/SKILL.md` | 參考檔只以 code span 提及 | 改成 Markdown 連結 | 驗證器抓到的真實漂移 |
 | `skills/zh-CN/tools/mqtt-publisher/SKILL.md` | 缺 `适用与不适用`、`交付` | 補齊 | 驗證器抓到的真實漂移 |
 | `skills/zh-CN/workflow/skill-guide/SKILL.md` | 漏列 `mqtt-publisher` | 補列 | 驗證器抓到的真實漂移 |
+| `skills/zh-CN/productivity/work-summary/SKILL.md` | 8,591 B / 88 行 | 7,128 B / 83 行 | 目錄／日期與保存／核對細節移入兩個 references，消除 `skill-large` warning |
 
 固定根指示成本：5,394 → 133 bytes（-97.5%）。連同 README／檢查清單，進入 repo 前常駐或最常被打開的維護文字從 18,784 → 2,391 bytes（-87.3%）。
 
