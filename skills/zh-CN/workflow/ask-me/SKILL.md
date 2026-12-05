@@ -33,6 +33,8 @@ disable-model-invocation: true
 | productivity | `work-summary` | 按完整需求整理每日工作记录并保存 Markdown |
 | productivity | `routine-automation` | 把日常重复流程设计成可回退的自动化方案 |
 | productivity | `prompt-refine` | 把模糊提示词升级成可执行、可验收的任务说明 |
+| productivity | `reframe` | 说不清自己在做什么，需要用专家术语重新描述问题与方向 |
+| productivity | `sharpen` | 任务停在表面，需要在不加范围的前提下补专家方法、一手材料与验证 |
 
 ## 怎么推荐
 

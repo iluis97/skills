@@ -21,6 +21,8 @@
 | productivity | `plain-summary` | [说明](docs/productivity/plain-summary/README.md) |
 | productivity | `routine-automation` | [说明](docs/productivity/routine-automation/README.md) |
 | productivity | `prompt-refine` | [说明](docs/productivity/prompt-refine/README.md) |
+| productivity | `reframe` | [说明](docs/productivity/reframe/README.md) |
+| productivity | `sharpen` | [说明](docs/productivity/sharpen/README.md) |
 | productivity | `work-summary` | [说明](docs/productivity/work-summary/README.md) |
 
 归档技能在 `skills/zh-CN/_archive/`，不参与安装与索引。

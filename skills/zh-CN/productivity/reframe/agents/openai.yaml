@@ -1,0 +1,5 @@
+interface:
+  display_name: "术语重构"
+  short_description: "用专家术语重新描述你在做的事，并从邻近领域借词，附可核验的出处"
+policy:
+  allow_implicit_invocation: false
