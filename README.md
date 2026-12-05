@@ -10,7 +10,7 @@
 | workflow | `agent-team` | [说明](docs/workflow/agent-team/README.md) |
 | workflow | `agent-model-routing` | [说明](docs/workflow/agent-model-routing/README.md) |
 | workflow | `gets-me` | [说明](docs/workflow/gets-me/README.md) |
-| workflow | `skill-guide` | [说明](docs/workflow/skill-guide/README.md) |
+| workflow | `ask-me` | [说明](docs/workflow/ask-me/README.md) |
 | git | `commit-rewrite` | [说明](docs/git/commit-rewrite/README.md) |
 | git | `commit-group` | [说明](docs/git/commit-group/README.md) |
 | operations | `java-troubleshooting` | [说明](docs/operations/java-troubleshooting/README.md) |

@@ -347,13 +347,13 @@ def check_indexes(root: Path, skills: list[Skill], issues: list[Issue]) -> None:
         if "_archive/" in link:
             issues.append(Issue("error", "archive-index", "README.md", f"索引链接到归档内容: {link}"))
 
-    guide = root / "skills/zh-CN/workflow/skill-guide/SKILL.md"
+    guide = root / "skills/zh-CN/workflow/ask-me/SKILL.md"
     if guide.is_file():
         guide_text = guide.read_text(encoding="utf-8")
         for skill in skills:
             if f"`{skill.name}`" not in guide_text:
                 issues.append(
-                    Issue("error", "skill-guide-index", str(guide), f"技能总览缺少 `{skill.name}`")
+                    Issue("error", "ask-me-index", str(guide), f"技能总览缺少 `{skill.name}`")
                 )
 
 

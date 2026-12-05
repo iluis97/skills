@@ -1,10 +1,10 @@
 ---
-name: skill-guide
+name: ask-me
 description: 根据当前任务说明应该用哪个技能、为什么用、怎么调用，以及还需要补充什么信息；只做选择和建议，不代替执行。
 disable-model-invocation: true
 ---
 
-# 技能导航
+# 问我
 
 调用后先判断任务属于哪类工作，再给出技能建议。不要自动调用被推荐的技能，也不要读取其他技能正文来代替用户调用；用户确认后由其显式调用。
 
@@ -21,7 +21,7 @@ disable-model-invocation: true
 | workflow | `agent-team` | 需要调研、方案、实现与独立审查分工的软件开发任务 |
 | workflow | `gets-me` | 任务较大、方向可能偏离或需求含糊，需要检查目标、问题与本次范围的理解 |
 | workflow | `agent-model-routing` | 多角色工作流派发前，解析各角色的模型与思考强度 |
-| workflow | `skill-guide` | 当前这个导航技能 |
+| workflow | `ask-me` | 当前这个导航技能 |
 | git | `commit-group` | 工作区有未提交改动，需要按目的分组提交 |
 | git | `commit-rewrite` | 整理本地提交历史，拆分、合并、重排或改写信息 |
 | operations | `java-troubleshooting` | 运行中的 Java 服务变慢、无响应、内存或资源异常 |

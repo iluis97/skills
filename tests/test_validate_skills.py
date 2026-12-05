@@ -161,11 +161,11 @@ class ValidatorTests(unittest.TestCase):
     def test_skill_guide_must_list_every_skill(self) -> None:
         root = Path(self.tmp.name) / "guide"
         add_skill(root, name="foo")
-        guide = add_skill(root, name="skill-guide", category="workflow")
+        guide = add_skill(root, name="ask-me", category="workflow")
         write(
             guide / "SKILL.md",
             (guide / "SKILL.md").read_text(encoding="utf-8").replace(
-                "- 按步骤执行。", "- 技能总览：`foo`、`skill-guide`。"
+                "- 按步骤执行。", "- 技能总览：`foo`、`ask-me`。"
             ),
         )
         self.assertEqual(errors(root), [])
@@ -173,7 +173,7 @@ class ValidatorTests(unittest.TestCase):
             guide / "SKILL.md",
             (guide / "SKILL.md").read_text(encoding="utf-8").replace("`foo`、", ""),
         )
-        self.assertTrue(any("skill-guide" in issue or "技能总览" in issue for issue in errors(root)))
+        self.assertTrue(any("ask-me" in issue or "技能总览" in issue for issue in errors(root)))
 
     def test_empty_directory_fails(self) -> None:
         (self.package / "assets").mkdir()

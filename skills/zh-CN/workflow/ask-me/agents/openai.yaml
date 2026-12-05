@@ -1,5 +1,5 @@
 interface:
-  display_name: "技能导航"
+  display_name: "问我"
   short_description: "根据任务推荐技能、调用方式与所需输入，仅提供选择和建议，不代替执行"
 policy:
   allow_implicit_invocation: false

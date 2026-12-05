@@ -9,18 +9,18 @@
 | 類別 | 檔案數 | 位元組 | 行數 | 執行期成本 |
 | --- | ---: | ---: | ---: | --- |
 | archive | 54 | 369,809 | 8,050 | 0（不發布） |
-| audit-artifact | 10 | 63,745 | 1,339 | 0 |
+| audit-artifact | 10 | 63,715 | 1,339 | 0 |
 | code-or-data | 9 | 47,428 | 1,183 | 僅執行/調用時 |
 | conditional-reference | 15 | 58,944 | 914 | 符合條件才讀 |
 | config | 1 | 730 | 55 | 0 |
-| enforced | 3 | 28,141 | 725 | 僅 CI |
+| enforced | 3 | 28,116 | 725 | 僅 CI |
 | human-data | 2 | 17,778 | 632 | 有人打開才讀 |
-| human-doc | 16 | 77,749 | 1,104 | 有人打開才讀 |
-| index | 1 | 2,252 | 38 | 有人打開才讀 |
+| human-doc | 16 | 77,729 | 1,104 | 有人打開才讀 |
+| index | 1 | 2,242 | 38 | 有人打開才讀 |
 | instruction | 1 | 133 | 3 | 每次載入 |
-| metadata | 16 | 3,154 | 75 | 調用/安裝時 |
-| skill-entry | 16 | 70,423 | 920 | 僅調用時 |
-| **合計** | **144** | **740,286** | **15,038** | |
+| metadata | 16 | 3,148 | 75 | 調用/安裝時 |
+| skill-entry | 16 | 70,407 | 920 | 僅調用時 |
+| **合計** | **144** | **740,179** | **15,038** | |
 
 ## 全檔案清單
 
@@ -29,15 +29,15 @@
 | `.github/workflows/validate.yml` | 400 | 18 | enforced | CI only |
 | `.gitignore` | 730 | 55 | config | never |
 | `AGENTS.md` | 133 | 3 | instruction | always (system prompt) |
-| `README.md` | 2,252 | 38 | index | on-demand |
+| `README.md` | 2,242 | 38 | index | on-demand |
 | `docs/_archive/dev-flow/README.md` | 2,624 | 41 | archive | never (not distributed) |
 | `docs/_archive/dev-flow/lean-workflow-proposal.md` | 33,050 | 369 | archive | never (not distributed) |
 | `docs/_archive/dev-workflow/README.md` | 9,969 | 98 | archive | never (not distributed) |
 | `docs/_archive/dev-workflow/acceptance.md` | 10,611 | 74 | archive | never (not distributed) |
 | `docs/_archive/dev-workflow/design.md` | 7,205 | 68 | archive | never (not distributed) |
 | `docs/_archive/dev-workflow/roadmap.md` | 4,967 | 58 | archive | never (not distributed) |
-| `docs/audit/inventory.json` | 15,899 | 721 | audit-artifact | never (evidence) |
-| `docs/audit/inventory.md` | 18,270 | 195 | audit-artifact | never (evidence) |
+| `docs/audit/inventory.json` | 15,884 | 721 | audit-artifact | never (evidence) |
+| `docs/audit/inventory.md` | 18,255 | 195 | audit-artifact | never (evidence) |
 | `docs/audit/pre-registration.md` | 6,672 | 130 | audit-artifact | never (evidence) |
 | `docs/audit/raw/grok_task1.json` | 1,917 | 0 | audit-artifact | never (evidence) |
 | `docs/audit/raw/grok_task2.json` | 1,496 | 0 | audit-artifact | never (evidence) |
@@ -62,9 +62,9 @@
 | `docs/tools/mqtt-publisher/README.md` | 1,885 | 26 | human-doc | on-demand |
 | `docs/workflow/agent-model-routing/README.md` | 9,382 | 149 | human-doc | on-demand |
 | `docs/workflow/agent-team/README.md` | 9,506 | 104 | human-doc | on-demand |
+| `docs/workflow/ask-me/README.md` | 2,072 | 42 | human-doc | on-demand |
 | `docs/workflow/gets-me/README.md` | 3,573 | 59 | human-doc | on-demand |
-| `docs/workflow/skill-guide/README.md` | 2,092 | 42 | human-doc | on-demand |
-| `scripts/validate_skills.py` | 19,230 | 507 | enforced | CI only |
+| `scripts/validate_skills.py` | 19,220 | 507 | enforced | CI only |
 | `skills/zh-CN/_archive/dev-flow/SKILL.md` | 8,290 | 192 | archive | never (not distributed) |
 | `skills/zh-CN/_archive/dev-flow/agents/openai.yaml` | 189 | 5 | archive | never (not distributed) |
 | `skills/zh-CN/_archive/dev-flow/assets/devflow.defaults.yaml` | 2,816 | 95 | archive | never (not distributed) |
@@ -165,11 +165,11 @@
 | `skills/zh-CN/workflow/agent-model-routing/references/model-routing.md` | 11,287 | 189 | conditional-reference | conditional |
 | `skills/zh-CN/workflow/agent-team/SKILL.md` | 7,217 | 65 | skill-entry | on-invoke |
 | `skills/zh-CN/workflow/agent-team/agents/openai.yaml` | 184 | 5 | metadata | on-invoke |
+| `skills/zh-CN/workflow/ask-me/SKILL.md` | 3,478 | 56 | skill-entry | on-invoke |
+| `skills/zh-CN/workflow/ask-me/agents/openai.yaml` | 202 | 5 | metadata | on-invoke |
 | `skills/zh-CN/workflow/gets-me/SKILL.md` | 2,550 | 44 | skill-entry | on-invoke |
 | `skills/zh-CN/workflow/gets-me/agents/openai.yaml` | 190 | 5 | metadata | on-invoke |
-| `skills/zh-CN/workflow/skill-guide/SKILL.md` | 3,494 | 56 | skill-entry | on-invoke |
-| `skills/zh-CN/workflow/skill-guide/agents/openai.yaml` | 208 | 5 | metadata | on-invoke |
-| `tests/test_validate_skills.py` | 8,511 | 200 | enforced | CI only |
+| `tests/test_validate_skills.py` | 8,496 | 200 | enforced | CI only |
 
 ## 主張分類
 
@@ -178,7 +178,7 @@
 | 文件／群組 | 主張 | 分類 | 處置 |
 | --- | --- | --- | --- |
 | `AGENTS.md`（133 B） | 跑驗證器與測試 | M（指向執行入口） | 保留 3 行 |
-| `README.md`（2,252 B） | 技能索引、安裝、維護入口 | M（索引由驗證器檢查）＋J（安裝取捨） | 保留人類導覽，刪除規則與技能摘要 |
+| `README.md`（2,242 B） | 技能索引、安裝、維護入口 | M（索引由驗證器檢查）＋J（安裝取捨） | 保留人類導覽，刪除規則與技能摘要 |
 | `scripts/validate_skills.py`、`tests/`、`.github/` | 結構、命名、欄位、章節、連結、索引、雙語、密鑰 | M 的執行形式 | CI 執行 |
 | `skills/*/*/*/SKILL.md`（16 個） | 範圍、流程、交付模板 | M（章節／欄位／連結／大小）＋J（領域流程、授權邊界、失敗處理） | 保留 J；結構由驗證器接管 |
 | `skills/*/*/*/references/*.md` | 條件性細節 | R | 保留；只在調用且符合條件時讀 |

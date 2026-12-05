@@ -16,7 +16,7 @@
   },
   {
     "path": "README.md",
-    "bytes": 2252,
+    "bytes": 2242,
     "lines": 38
   },
   {
@@ -51,12 +51,12 @@
   },
   {
     "path": "docs/audit/inventory.json",
-    "bytes": 15899,
+    "bytes": 15884,
     "lines": 721
   },
   {
     "path": "docs/audit/inventory.md",
-    "bytes": 18270,
+    "bytes": 18255,
     "lines": 195
   },
   {
@@ -180,18 +180,18 @@
     "lines": 104
   },
   {
+    "path": "docs/workflow/ask-me/README.md",
+    "bytes": 2072,
+    "lines": 42
+  },
+  {
     "path": "docs/workflow/gets-me/README.md",
     "bytes": 3573,
     "lines": 59
   },
   {
-    "path": "docs/workflow/skill-guide/README.md",
-    "bytes": 2092,
-    "lines": 42
-  },
-  {
     "path": "scripts/validate_skills.py",
-    "bytes": 19230,
+    "bytes": 19220,
     "lines": 507
   },
   {
@@ -695,6 +695,16 @@
     "lines": 5
   },
   {
+    "path": "skills/zh-CN/workflow/ask-me/SKILL.md",
+    "bytes": 3478,
+    "lines": 56
+  },
+  {
+    "path": "skills/zh-CN/workflow/ask-me/agents/openai.yaml",
+    "bytes": 202,
+    "lines": 5
+  },
+  {
     "path": "skills/zh-CN/workflow/gets-me/SKILL.md",
     "bytes": 2550,
     "lines": 44
@@ -705,18 +715,8 @@
     "lines": 5
   },
   {
-    "path": "skills/zh-CN/workflow/skill-guide/SKILL.md",
-    "bytes": 3494,
-    "lines": 56
-  },
-  {
-    "path": "skills/zh-CN/workflow/skill-guide/agents/openai.yaml",
-    "bytes": 208,
-    "lines": 5
-  },
-  {
     "path": "tests/test_validate_skills.py",
-    "bytes": 8511,
+    "bytes": 8496,
     "lines": 200
   }
 ]
