@@ -1,10 +1,10 @@
 ---
-name: goal-align
+name: gets-me
 description: 用自己的话说明用户的目标、当前问题和本次范围，区分事实与推断，帮助发现理解偏差。
 disable-model-invocation: true
 ---
 
-# 目标对齐
+# 懂我
 
 ## 适用与不适用
 

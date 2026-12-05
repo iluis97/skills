@@ -16,7 +16,7 @@
   },
   {
     "path": "README.md",
-    "bytes": 2258,
+    "bytes": 2252,
     "lines": 38
   },
   {
@@ -51,13 +51,13 @@
   },
   {
     "path": "docs/audit/inventory.json",
-    "bytes": 15650,
-    "lines": 711
+    "bytes": 15899,
+    "lines": 721
   },
   {
     "path": "docs/audit/inventory.md",
-    "bytes": 18028,
-    "lines": 193
+    "bytes": 18270,
+    "lines": 195
   },
   {
     "path": "docs/audit/pre-registration.md",
@@ -151,7 +151,7 @@
   },
   {
     "path": "docs/productivity/prompt-refine/README.md",
-    "bytes": 3685,
+    "bytes": 3679,
     "lines": 73
   },
   {
@@ -180,8 +180,8 @@
     "lines": 104
   },
   {
-    "path": "docs/workflow/goal-align/README.md",
-    "bytes": 3588,
+    "path": "docs/workflow/gets-me/README.md",
+    "bytes": 3573,
     "lines": 59
   },
   {
@@ -695,18 +695,18 @@
     "lines": 5
   },
   {
-    "path": "skills/zh-CN/workflow/goal-align/SKILL.md",
-    "bytes": 2559,
+    "path": "skills/zh-CN/workflow/gets-me/SKILL.md",
+    "bytes": 2550,
     "lines": 44
   },
   {
-    "path": "skills/zh-CN/workflow/goal-align/agents/openai.yaml",
-    "bytes": 196,
+    "path": "skills/zh-CN/workflow/gets-me/agents/openai.yaml",
+    "bytes": 190,
     "lines": 5
   },
   {
     "path": "skills/zh-CN/workflow/skill-guide/SKILL.md",
-    "bytes": 3500,
+    "bytes": 3494,
     "lines": 56
   },
   {

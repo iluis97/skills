@@ -9,7 +9,7 @@
 | coding | `code-like-me` | [说明](docs/coding/code-like-me/README.md) |
 | workflow | `agent-team` | [说明](docs/workflow/agent-team/README.md) |
 | workflow | `agent-model-routing` | [说明](docs/workflow/agent-model-routing/README.md) |
-| workflow | `goal-align` | [说明](docs/workflow/goal-align/README.md) |
+| workflow | `gets-me` | [说明](docs/workflow/gets-me/README.md) |
 | workflow | `skill-guide` | [说明](docs/workflow/skill-guide/README.md) |
 | git | `commit-rewrite` | [说明](docs/git/commit-rewrite/README.md) |
 | git | `commit-group` | [说明](docs/git/commit-group/README.md) |
