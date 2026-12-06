@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # MQTT 消息发送
 
-使用本包的 `scripts/mqtt_publish.py` 管理 YAML 配置和发布消息。默认配置位于 `~/.config/mqtt-publisher/config.yaml`；用户指定其他路径时，所有命令使用 `--config`。Python 需要 3.9 或更新版本；依赖安装见 `scripts/requirements.txt`。缺依赖时告知安装命令，不假装发送成功。
+使用本包的 `scripts/mqtt_publish.py` 管理 YAML 配置和发布消息。默认配置位于 `~/agent-data/skills/mqtt-publisher/config.yaml`；用户指定其他路径时，所有命令使用 `--config`。Python 需要 3.9 或更新版本；依赖安装见 `scripts/requirements.txt`。缺依赖时告知安装命令，不假装发送成功。
 
 ## 适用与不适用
 

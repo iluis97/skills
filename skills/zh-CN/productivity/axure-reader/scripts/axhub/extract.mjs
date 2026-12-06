@@ -38,7 +38,7 @@ const __dirname = path.dirname(__filename);
  */
 function getRunnerDir() {
   const home = os.homedir();
-  return path.join(home, '.cache', 'axure-extractor');
+  return path.join(home, 'agent-data', 'skills', 'axure-reader', 'cache');
 }
 
 const RUNNER_DIR = getRunnerDir();
@@ -378,7 +378,7 @@ async function extractMarkdown(playwright, baseUrl, pageName, options = {}) {
 
 function parseArgs(argv) {
   const args = {
-    url: null, output: './axure-export', pages: [], all: false,
+    url: null, output: path.join(os.homedir(), 'agent-data', 'skills', 'axure-reader', 'output', 'axure-export'), pages: [], all: false,
     advanced: false, screenshot: true, headless: true,
     connectCdp: null, verbose: false, help: false,
   };
@@ -424,7 +424,7 @@ Axure 原型数据提取工具
   --advanced   追加交互数据、组件标注、页面文本
 
 选项:
-  -o, --output DIR    输出目录 (默认: ./axure-export)
+  -o, --output DIR    输出目录 (默认: 用户目录/agent-data/skills/axure-reader/output/axure-export)
   --pages P1,P2       只提取指定页面 (逗号分隔)
   --all               提取全部页面
   --advanced          追加提取交互、标注、文本

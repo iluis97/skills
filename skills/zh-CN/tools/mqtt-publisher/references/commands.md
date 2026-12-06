@@ -13,7 +13,7 @@ python scripts/mqtt_publish.py --config mqtt.yaml publish --recipient 测试设�
 python scripts/mqtt_publish.py --config mqtt.yaml publish --env 测试环境 --host 192.168.1.30 --topic devices/test/messages --message 'hello'
 ```
 
-不指定 `--config` 时使用 `~/.config/mqtt-publisher/config.yaml`。`--config` 必须放在子命令之前。使用 `config set-env NAME --tls --ca-file PATH` 启用 TLS 和指定 CA；不指定 CA 时使用系统证书。`--no-tls` 可关闭 TLS，存在 CA 配置时须先从 YAML 删除 `ca_file`。`--retain` 和 `--no-retain` 分别启用和关闭保留消息。发布命令的 `--env`、`--host`、`--port`、`--topic`、`--qos` 和 `--retain`/`--no-retain` 可临时覆盖已保存的值，`--timeout` 控制等待发布完成的秒数，默认 10 秒。
+不指定 `--config` 时使用 `~/agent-data/skills/mqtt-publisher/config.yaml`。`--config` 必须放在子命令之前。使用 `config set-env NAME --tls --ca-file PATH` 启用 TLS 和指定 CA；不指定 CA 时使用系统证书。`--no-tls` 可关闭 TLS，存在 CA 配置时须先从 YAML 删除 `ca_file`。`--retain` 和 `--no-retain` 分别启用和关闭保留消息。发布命令的 `--env`、`--host`、`--port`、`--topic`、`--qos` 和 `--retain`/`--no-retain` 可临时覆盖已保存的值，`--timeout` 控制等待发布完成的秒数，默认 10 秒。
 
 配置可直接编辑，结构如下：
 

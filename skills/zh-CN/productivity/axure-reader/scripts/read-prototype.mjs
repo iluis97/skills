@@ -8,7 +8,7 @@ const { spawn } = require('node:child_process');
 const { fileURLToPath } = require('node:url');
 
 function parseArgs(args) {
-  const opts = { output: path.join(os.tmpdir(), `axure-reader-${Date.now()}`), wait: 5000, urls: [] };
+  const opts = { output: path.join(os.homedir(), 'agent-data', 'skills', 'axure-reader', 'output', `axure-reader-${Date.now()}`), wait: 5000, urls: [] };
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--output' || args[i] === '--wait-ms') {
       if (!args[i + 1]) throw new Error(`Missing value for ${args[i]}`);
@@ -21,7 +21,7 @@ function parseArgs(args) {
   return opts;
 }
 function loadPlaywright() {
-  const candidates = [process.env.AXURE_PLAYWRIGHT_PATH, 'playwright', path.join(os.homedir(), '.cache', 'axure-extractor', 'node_modules', 'playwright')].filter(Boolean);
+  const candidates = [process.env.AXURE_PLAYWRIGHT_PATH, 'playwright', path.join(os.homedir(), 'agent-data', 'skills', 'axure-reader', 'cache', 'node_modules', 'playwright')].filter(Boolean);
   for (const candidate of candidates) {
     try { return require(candidate); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; }
   }

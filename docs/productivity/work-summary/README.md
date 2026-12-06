@@ -48,7 +48,7 @@ $work-summary 给今天的 003 项补充异步发送改造，新增投入 1 小�
 
 ## 文件在哪里
 
-默认保存在用户主目录下的 `work-summary/yyyy-mm-dd.md`，例如 Windows 下的 `C:\Users\<用户名>\work-summary\2026-11-18.md`。多个项目使用同一个每日文件，每项注明项目。
+默认保存在用户主目录下的 `agent-data/skills/work-summary/records/yyyy-mm-dd.md`，例如 Windows 下的 `C:\Users\<用户名>\agent-data\skills\work-summary\records\2026-11-18.md`。多个项目使用同一个每日文件，每项注明项目。
 
 可配置环境变量 `WORK_SUMMARY_DIR` 为统一的绝对路径，也可以在调用时指定目录。本次指定目录只对本次操作生效。使用远程或隔离的 Agent 时，需要将同一目录挂载为其可访问的路径；技能不会自行同步文件。
 

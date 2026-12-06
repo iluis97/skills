@@ -15,7 +15,7 @@ except ImportError:
     print("错误：缺少 PyYAML，请安装技能包 scripts/requirements.txt", file=sys.stderr)
     sys.exit(1)
 
-DEFAULT_CONFIG = Path.home() / ".config" / "mqtt-publisher" / "config.yaml"
+DEFAULT_CONFIG = Path.home() / "agent-data" / "skills" / "mqtt-publisher" / "config.yaml"
 
 
 class ConfigError(Exception):

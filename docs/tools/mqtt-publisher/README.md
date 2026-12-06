@@ -11,7 +11,7 @@
 - “添加接收方测试设备，使用测试环境，主题是 `devices/test/messages`，IP 是 `192.168.1.101`。”
 - “给测试设备发送 `hello`。”
 
-配置默认保存在用户目录，可指定独立 YAML 文件。接收方 IP 是备注，消息实际由 Broker 按主题分发；设备必须订阅相应主题。QoS 0 无 Broker 确认；QoS 1/2 的发布确认也不代表设备已处理消息。
+配置默认保存在用户目录下的 `agent-data/skills/mqtt-publisher/config.yaml`，可指定独立 YAML 文件。接收方 IP 是备注，消息实际由 Broker 按主题分发；设备必须订阅相应主题。QoS 0 无 Broker 确认；QoS 1/2 的发布确认也不代表设备已处理消息。
 
 ## 常见问题
 

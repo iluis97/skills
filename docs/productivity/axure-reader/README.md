@@ -14,6 +14,8 @@ $axure-reader https://example.axshare.com/abc
 
 每个链接是独立分析对象，按输入顺序分别定位、提取和整理；某个链接失败不妨碍其他链接。默认只分析链接所指页面，需要全项目时明确说明。
 
+默认把依赖缓存和抓取产物放在用户目录下的 `agent-data/skills/axure-reader/`：依赖在 `cache/`，输出在 `output/`。可用 `--output` 指定其他输出目录。
+
 ## 常见问题
 
 - **读取失败或内容不完整怎么办？** 脚本采集成功不代表目标匹配；查看 `references/troubleshooting.md` 处理登录、权限、页面不匹配等问题，无法读取的部分会如实报告。

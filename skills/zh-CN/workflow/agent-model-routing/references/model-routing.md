@@ -7,12 +7,11 @@
 配置按以下顺序合并，越靠前优先：
 
 1. 用户在对话中的明确指定，例如“这次 reviewer 用 opus，思考强度 high”。
-2. 环境变量 `AGENT_TEAM_ROLES` 指向的文件。设置后只读该文件作为用户配置，不再读取项目级和用户级默认路径。
-3. 项目级 `<项目根>/.agent-team/roles.json`。
-4. 用户级 `~/.agent-team/roles.json`；Windows 为 `%USERPROFILE%\.agent-team\roles.json`。
-5. 技能包内 [assets/roles.json](../assets/roles.json)。这是内置默认，升级技能时会被覆盖，不直接编辑。
+2. 项目级 `<项目根>/.agent-team/roles.json`。
+3. 全局级 `~/agent-data/skills/agent-model-routing/roles.json`；Windows 为 `%USERPROFILE%\agent-data\skills\agent-model-routing\roles.json`。
+4. 技能包内 [assets/roles.json](../assets/roles.json)。这是内置默认，升级技能时会被覆盖，不直接编辑。
 
-用户配置可以只写需要覆盖的字段，未写的字段继续向下回退。项目级和用户级同时存在时按字段合并，项目级优先。
+用户配置文件只有项目级和全局级两个位置；对话指定是运行时覆盖，技能包内 `assets/roles.json` 是内置兜底。配置可以只写需要覆盖的字段，未写的字段继续向下回退。项目级和全局级同时存在时按字段合并，项目级优先。
 
 配置文件不存在时正常使用内置默认，不报错。文件存在但无法读取、JSON 无效或关键字段类型错误时，报告具体路径和键，暂停受影响角色的路由解析；其他独立工作可以继续。用户授权后才改用内置默认。
 

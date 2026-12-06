@@ -37,12 +37,11 @@ reviewer: model=opus,    effort=high（hosts.claude-code.roles + roles）
 优先级从高到低：
 
 1. 用户在对话中的明确指定。
-2. 环境变量 `AGENT_TEAM_ROLES` 指向的文件（设置后不再读默认路径）。
-3. 项目级 `<项目根>/.agent-team/roles.json`。
-4. 用户级 `~/.agent-team/roles.json`；Windows 为 `%USERPROFILE%\.agent-team\roles.json`。
-5. 技能包内 `assets/roles.json`（内置默认，只读，升级会覆盖）。
+2. 项目级 `<项目根>/.agent-team/roles.json`。
+3. 全局级 `~/agent-data/skills/agent-model-routing/roles.json`；Windows 为 `%USERPROFILE%\agent-data\skills\agent-model-routing\roles.json`。
+4. 技能包内 `assets/roles.json`（内置默认，只读，升级会覆盖）。
 
-配置可以只写需要覆盖的字段；项目级和用户级按字段合并，项目级优先。完整格式和宿主示例见[配置资料](../../../skills/zh-CN/workflow/agent-model-routing/references/model-routing.md)，可复制模板见[roles.example.json](../../../skills/zh-CN/workflow/agent-model-routing/assets/roles.example.json)。
+用户配置文件只有项目级和全局级两个位置；对话指定是运行时覆盖，技能包内 `assets/roles.json` 是内置兜底。配置可以只写需要覆盖的字段；项目级和全局级按字段合并，项目级优先。完整格式和宿主示例见[配置资料](../../../skills/zh-CN/workflow/agent-model-routing/references/model-routing.md)，可复制模板见[roles.example.json](../../../skills/zh-CN/workflow/agent-model-routing/assets/roles.example.json)。
 
 最小示例：
 
@@ -132,7 +131,7 @@ reviewer: model=opus,    effort=high（hosts.claude-code.roles + roles）
 
 ## 如何判断符合预期
 
-- **配置按层生效**：项目级覆盖用户级，复杂度覆盖角色默认，宿主专属覆盖通用段；只覆盖 effort 时 model 不丢。
+- **配置按层生效**：项目级覆盖全局级，复杂度覆盖角色默认，宿主专属覆盖通用段；只覆盖 effort 时 model 不丢。
 - **缺失走默认**：没有配置文件时使用内置默认，不报错、不阻塞；配置存在但无效时报告具体问题。
 - **不支持不静默替换**：宿主不支持的模型、档位、完整 ID、fork 场景都如实说明；没有擅自降档或换模型。
 - **不越界**：路由表没有改变角色职责、调度、写入边界或审查独立性；没有自动创建宿主 agent 定义。
