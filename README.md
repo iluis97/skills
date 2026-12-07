@@ -7,6 +7,7 @@
 | 分类 | 技能 | 使用说明 |
 | --- | --- | --- |
 | coding | `code-like-me` | [说明](docs/coding/code-like-me/README.md) |
+| coding | `acceptance` | [说明](docs/coding/acceptance/README.md) |
 | workflow | `agent-team` | [说明](docs/workflow/agent-team/README.md) |
 | workflow | `agent-model-routing` | [说明](docs/workflow/agent-model-routing/README.md) |
 | workflow | `gets-me` | [说明](docs/workflow/gets-me/README.md) |
