@@ -18,7 +18,7 @@ disable-model-invocation: true
 | 分类 | 技能 | 适合的任务 |
 |---|---|---|
 | coding | `code-like-me` | 功能实现、缺陷修复、重构、性能优化；需要实际写代码或改代码 |
-| coding | `acceptance` | 验收验证目标、设计方案或代码变更；需要用户手动调用 |
+| coding | `acceptance` | 验收目标、设计方案或代码变更；需要用户手动调用 |
 | workflow | `agent-team` | 需要调研、方案、实现与独立审查分工的软件开发任务 |
 | workflow | `gets-me` | 任务较大、方向可能偏离或需求含糊，需要检查目标、问题与本次范围的理解 |
 | workflow | `agent-model-routing` | 多角色工作流派发前，解析各角色的模型与思考强度 |
