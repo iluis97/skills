@@ -1,5 +1,5 @@
 interface:
   display_name: "验收"
-  short_description: "验收目标、设计方案或代码变更；用户手动调用"
+  short_description: "独立检查目标、方案或代码，按标准与实际证据给出结论和未覆盖项"
 policy:
   allow_implicit_invocation: false

@@ -54,3 +54,5 @@ nbdist/
 .vscode/
 
 docs/adr/
+
+.claude/

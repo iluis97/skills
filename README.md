@@ -6,6 +6,7 @@
 
 | 分类 | 技能 | 使用说明 |
 | --- | --- | --- |
+| coding | `design-plan` | [说明](docs/coding/design-plan/README.md) |
 | coding | `code-like-me` | [说明](docs/coding/code-like-me/README.md) |
 | coding | `acceptance` | [说明](docs/coding/acceptance/README.md) |
 | workflow | `agent-team` | [说明](docs/workflow/agent-team/README.md) |
@@ -39,6 +40,8 @@
 3. 在新会话按名称显式调用；是否允许自动触发以该技能的 `agents/openai.yaml` 为准。
 
 每个宿主默认只安装同一技能的一种语言；切换语言时更新同一安装位置，避免并存同名技能。
+
+使用 `agent-team` 完成代码交付时，同时安装 `design-plan`、`code-like-me` 和 `acceptance` 的完整包。团队负责为角色显式调用这些技能；三个专业技能也可独立使用。局部任务仅需本次实际使用的技能。
 
 ## 维护
 
