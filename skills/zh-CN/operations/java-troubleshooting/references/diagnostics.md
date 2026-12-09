@@ -29,6 +29,11 @@
 docker stats <container>
 
 # CPU throttling（值持续非零说明被限流）
+# 先确认 cgroup 版本：cgroup2fs 为 v2，tmpfs 通常为 v1
+stat -fc %T /sys/fs/cgroup
+# cgroup v2（新系统）
+cat /sys/fs/cgroup/cpu.stat | grep throttled
+# cgroup v1（旧系统）
 cat /sys/fs/cgroup/cpu/cpu.stat | grep throttled
 
 # 内存 limit

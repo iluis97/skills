@@ -147,7 +147,7 @@ Claude Code 的 `--agents` JSON 可以在当前会话定义角色表，字段与
 | 继承 | 省略字段，不使用 `inherit` 关键字。 |
 | 思考强度 | `model_reasoning_effort`，常用 `low`、`medium`、`high`、`xhigh`；扩展档位按宿主版本校验。 |
 | 版本差异 | per-spawn 传 model/effort 的支持随版本变化；稳定面是 per-agent TOML。派发前核对当前宿主能力，不支持时报告。 |
-| 已知问题 | issue #13849 中父 profile 可能覆盖角色 effort；需要时在角色 TOML 中写明确的 profile/model_provider，或报告限制。 |
+| 已知问题 | 父 profile 可能覆盖角色 effort；需要时在角色 TOML 中写明确的 profile/model_provider，或报告限制。 |
 
 Codex agent TOML 模板：
 
