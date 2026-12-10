@@ -22,7 +22,7 @@
 
 | 位置 | 承担的内容 |
 |---|---|
-| [技能架构](../skill-architecture.md#6-治理) | 规则生命周期、流程投入和效果评估原则 |
+| [维护与治理](../maintenance.md#4-治理) | 规则生命周期、流程投入和效果评估原则 |
 | [prompt-refine](../../skills/zh-CN/productivity/prompt-refine/SKILL.md) | 删除无意义强调，保留必要约束，给执行方法留空间 |
 | [design-plan](../../skills/zh-CN/coding/design-plan/SKILL.md) | 按用户要求探索替代计划，用实验检验瓶颈，事先定义试验退出条件 |
 | [agent-team](../../skills/zh-CN/workflow/agent-team/SKILL.md) | 按本轮范围组织角色，减少重复调查和审查，保留有效上下文，传达真实资源与阻塞 |

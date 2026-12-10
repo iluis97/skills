@@ -1,3 +1,17 @@
 # 技能仓库
 
-新增或修改技能后运行 `python3 scripts/validate_skills.py .` 与 `python3 -m unittest discover -s tests`。
+新增或修改技能后运行 `python3 scripts/validate_skills.py .` 与 `python3 -m unittest discover -s tests`。会改变技能行为的规则调整另做同一任务的前后对比。
+
+## 技能维护原则
+
+新增或修改技能必须遵守；冲突的旧规则应删除或改写。
+
+- **目标优先**：写清目标、边界、完成条件和原因；只有顺序或完整性影响结果时才固定步骤。
+- **量级决定结构**：2x/5x 在现有结构内优化；10x 重新评估计划与结构；100x 通常需要改变产品、架构或协作方式。默认最小充分改动；目标要求数量级变化、现有模型装不下或反复补丁触顶时，才提议结构性重写并取得授权。
+- **删过时结构，留必要护栏**：模型或工具能力变化后，删除不再需要的规则、固定角色、窄流程和 booster；权限、密钥、不可逆操作和用户授权等安全边界不删。保留的规则说明适用条件和原因。
+- **不强制推理和委派**：不用 IMPORTANT/MUST/CRITICAL、务必、极其重要等词；不强制逐步输出推理或委派子代理；角色是职责，按需启用；使用真实 effort/time/token 限制，不编造预算。
+- **验证最终成果**：按完成条件检查最终成果；不默认审查每次工具调用或中间产物；修复后只复核受影响范围，无新疑点不重复检查。
+- **行为评估决定删改**：同一任务、可比配置、明确完成条件，改前改后各跑一次；结构校验和单测不能证明行为更好；没有对比数据时，规则删减先标为候选。
+- **单一事实来源**：规则只留在 SKILL.md 和 references；README 和索引只做导航、示例和 FAQ，不重复规则。
+
+依据：[Addy Osmani](https://x.com/addyosmani/status/2128026328871952420)、[Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/)。详见[维护与治理](docs/maintenance.md)与[契约](docs/contract.md)。
