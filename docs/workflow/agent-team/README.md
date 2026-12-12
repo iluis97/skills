@@ -67,6 +67,8 @@ python3 scripts/patch_id.py compare --verified <verified-sha> --head HEAD
 
 各角色输入、问题归属和复核方式见 [SKILL.md](../../../skills/zh-CN/workflow/agent-team/SKILL.md) 与[交接与返工细则](../../../skills/zh-CN/workflow/agent-team/references/handoffs.md)，本说明不重复。
 
+结束、换人或需要新会话接续时，按一页交接格式输出：决定及原因、完成/剩余、关键文件、试过且失败的方法。并行代码任务使用独立 worktree，非代码任务使用独立目录。
+
 ## 常见问题
 
 - **四种角色必须由四个 Agent 承担吗？** 不必。人数和调度由宿主决定，同一执行者可以先设计再实现，但不能独立审查自己编写的对象。

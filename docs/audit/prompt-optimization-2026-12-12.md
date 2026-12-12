@@ -48,3 +48,21 @@
 - `ask-me` 的 5 个“死引用”在仓库中存在（`agent-factory`、`java-troubleshooting`、`log-troubleshooting`、`mqtt-publisher`、`axure-reader`），只是本机未安装；不是缺陷，未删除。
 - 20%–25% 的字符削减目标未达到：实际技能正文净减约 980 字符（约 3.4%）。剩余内容主要是技能特有契约与安全边界，继续削减需要先有行为对比数据，不符合维护规则中的删改门槛。
 - 交付模板的逐字段审计尚未执行；哪些字段有下游消费者需由维护者确认。
+
+## 第二批：从代理指南落地的优化
+
+来源：Greg Isenberg《How to get dangerously good with AI agents》中可迁移的操作规则。未引入行为 evals 目录。
+
+| 位置 | 改动 |
+| --- | --- |
+| `shared/handoff.md`、两个包内 `references/handoff-format.md` | 抽出四行交接格式；单测 `tests/test_shared_handoff.py` 校验三份一致 |
+| `agent-team` | 结束/换人/新会话按一页交接；并行代码任务使用独立 `git worktree`；批量审阅；执行者从 2–3 个起步 |
+| `agent-session` | 需要接续时要求代理输出一页交接，并报告路径或摘要 |
+| `prompt-refine` | 补“已试过且失败的方案”“一好一坏样例”“授权提问”“改 brief 不改输出” |
+| `routine-automation` | 补手工基线、草稿模式与 10 次毕业条件、运行复盘、工具接入与凭据边界 |
+| `sharpen` | 补“如果是你自己的项目会怎么做”和“先要三种替代做法” |
+| `acceptance` | `goal-acceptance.md` 补 3–6 个 yes/no 检查项、独立判定校准、盲评 A/B |
+| `agent-model-routing` | reviewer 尽量与 builder 不同模型或供应商；同源时报告限制 |
+| `code-like-me` | 风格优先对齐同模块 2–3 个实现；Java 三条禁令补充原因 |
+
+待行为对比：`prompt-refine` 的新增字段、`routine-automation` 的草稿/毕业规则、`sharpen` 的两个追问、`acceptance` 的评分设计、`agent-model-routing` 的 reviewer 分离；均属新增约束，暂未做前后对比。

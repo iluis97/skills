@@ -35,6 +35,7 @@ $agent-model-routing $agent-team 完成这个需求：……
 - **不静默替换**：宿主不支持指定模型或档位、配置无效、环境变量覆盖时，报告具体值、来源和影响，不擅自换模型、降档或忽略覆盖。用户已授权替代配置时说明变化。
 - **先核对宿主 schema**：Claude Code 的调用参数 `model` 只接受别名，完整 ID 和 `inherit` 需要 agent 定义；思考强度字段是 `effort`，不是 `reasoning_effort`，写 `thinking` 会被静默忽略。Codex 的稳定面是 per-agent TOML，spawn 参数支持随版本变化。按实际 schema 传值，不猜参数。
 - **不改变职责与调度**：路由表不启用或禁用角色，不改变复杂度判断、并行方式、写入所有权或审查独立性。角色组合仍由 `agent-team` / 宿主决定。
+- **审查独立性**：reviewer 尽量使用与 builder 不同的模型或供应商；只能同源时报告限制，不把同源自评当作独立审查。
 - **不自动写宿主配置**：不擅自创建或修改 `.claude/agents/*.md`、`~/.codex/agents/*.toml` 或用户配置；需要宿主定义时报告并提供模板或请用户授权。
 - **路由给的是档位不是费用**：这里指模型档位和思考强度上限，不是 token/费用配额；宿主自己的 `maxEffortLevel` 等限制仍然生效，二者取较低值。
 
