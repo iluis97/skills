@@ -1,6 +1,10 @@
 # 盲測計分卡與稽核結果
 
-日期：2026-12-04。預先登記規則見 [pre-registration.md](pre-registration.md)；原始評分見 `raw/`。
+日期：2026-12-04。
+
+> 歷史快照：記錄 2026-12-04 的評測結果；之後的提交可能改變被測文字，不作當前事實源。
+
+預先登記規則見 [pre-registration.md](pre-registration.md)；原始評分見 `raw/`。
 
 ## 結論
 
