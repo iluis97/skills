@@ -50,7 +50,16 @@ def add_skill(
     )
     readme = root / "README.md"
     existing = readme.read_text(encoding="utf-8") if readme.exists() else "# 测试仓库\n\n"
-    write(readme, existing + f"- [{name}](docs/{category}/{name}/README.md)\n")
+    if "| 分类 | 技能 |" not in existing:
+        existing += "| 分类 | 技能 | 用途 | 调用 | 使用说明 |\n| --- | --- | --- | --- | --- |\n"
+    invocation = "手动" if manual else "自动"
+    row = (
+        f"| {category} | `{name}` | 测试技能 | {invocation} | "
+        f"[说明](docs/{category}/{name}/README.md) |\n"
+    )
+    if row not in existing:
+        existing += row
+    write(readme, existing)
     return package
 
 
@@ -162,16 +171,22 @@ class ValidatorTests(unittest.TestCase):
         root = Path(self.tmp.name) / "guide"
         add_skill(root, name="foo")
         guide = add_skill(root, name="ask-me", category="workflow")
+        table = (
+            "| 分类 | 技能 | 适合的任务 |\n"
+            "| --- | --- | --- |\n"
+            "| productivity | `foo` | 测试 |\n"
+            "| workflow | `ask-me` | 导航 |"
+        )
         write(
             guide / "SKILL.md",
-            (guide / "SKILL.md").read_text(encoding="utf-8").replace(
-                "- 按步骤执行。", "- 技能总览：`foo`、`ask-me`。"
-            ),
+            (guide / "SKILL.md").read_text(encoding="utf-8").replace("- 按步骤执行。", table),
         )
         self.assertEqual(errors(root), [])
         write(
             guide / "SKILL.md",
-            (guide / "SKILL.md").read_text(encoding="utf-8").replace("`foo`、", ""),
+            (guide / "SKILL.md")
+            .read_text(encoding="utf-8")
+            .replace("| productivity | `foo` | 测试 |\n", ""),
         )
         self.assertTrue(any("ask-me" in issue or "技能总览" in issue for issue in errors(root)))
 
@@ -194,6 +209,104 @@ class ValidatorTests(unittest.TestCase):
     def test_root_agents_size_is_bounded(self) -> None:
         write(self.root / "AGENTS.md", "x" * 2001)
         self.assertTrue(any("根指示" in issue for issue in errors(self.root)))
+
+    def test_docs_broken_link_fails(self) -> None:
+        docs = self.root / "docs/productivity/foo/README.md"
+        write(docs, docs.read_text(encoding="utf-8") + "\n[缺失](../../../nope.md)\n")
+        self.assertTrue(any("不存在" in issue for issue in errors(self.root)))
+
+    def test_docs_broken_anchor_fails(self) -> None:
+        docs = self.root / "docs/productivity/foo/README.md"
+        write(docs, docs.read_text(encoding="utf-8") + "\n[安装](../../../README.md#不存在)\n")
+        self.assertTrue(any("锚点" in issue for issue in errors(self.root)))
+
+    def test_automatic_entry_must_be_code_like_me(self) -> None:
+        root = Path(self.tmp.name) / "auto-entry"
+        add_skill(root, name="code-like-me", category="coding", manual=False)
+        add_skill(root, name="extra", category="productivity", manual=False)
+        self.assertTrue(any("自动入口" in issue for issue in errors(root)))
+
+    def test_code_like_me_may_be_the_only_automatic_entry(self) -> None:
+        root = Path(self.tmp.name) / "auto-only"
+        add_skill(root, name="code-like-me", category="coding", manual=False)
+        self.assertEqual(errors(root), [])
+
+    def test_unknown_frontmatter_key_fails(self) -> None:
+        skill = self.package / "SKILL.md"
+        write(
+            skill,
+            skill.read_text(encoding="utf-8").replace(
+                "disable-model-invocation: true",
+                "disable-model-invocation: true\nunknown-key: value",
+                1,
+            ),
+        )
+        self.assertTrue(any("frontmatter" in issue for issue in errors(self.root)))
+
+    def test_required_section_needs_applicability(self) -> None:
+        skill = self.package / "SKILL.md"
+        write(skill, skill.read_text(encoding="utf-8").replace("- 不适用：其他场景。", "- 其他场景。"))
+        self.assertTrue(any("不适用" in issue for issue in errors(self.root)))
+
+    def test_delivery_needs_structure(self) -> None:
+        skill = self.package / "SKILL.md"
+        write(skill, skill.read_text(encoding="utf-8").replace("## 交付\n\n- 说明结果。", "## 交付\n\n说明结果。"))
+        self.assertTrue(any("列表或代码块" in issue for issue in errors(self.root)))
+
+    def test_inline_package_path_must_exist(self) -> None:
+        skill = self.package / "SKILL.md"
+        write(
+            skill,
+            skill.read_text(encoding="utf-8").replace(
+                "- 按步骤执行。", "- 按步骤执行，运行 `scripts/missing.py`。"
+            ),
+        )
+        self.assertTrue(any("包内路径" in issue for issue in errors(self.root)))
+
+    def test_skill_line_limit(self) -> None:
+        skill = self.package / "SKILL.md"
+        write(skill, skill.read_text(encoding="utf-8") + "\n" + "x\n" * 500)
+        self.assertTrue(any("超过 500" in issue for issue in errors(self.root)))
+
+    def test_invalid_json_fails(self) -> None:
+        write(self.package / "assets" / "bad.json", "{")
+        self.assertTrue(any("JSON" in issue for issue in errors(self.root)))
+
+    def test_orphan_docs_fails(self) -> None:
+        write(self.root / "docs/productivity/ghost/README.md", "# ghost\n")
+        self.assertTrue(any("docs 目录没有对应技能" in issue for issue in errors(self.root)))
+
+    def test_index_invocation_must_match_frontmatter(self) -> None:
+        readme = self.root / "README.md"
+        write(
+            readme,
+            readme.read_text(encoding="utf-8").replace(
+                "| productivity | `foo` | 测试技能 | 手动 |",
+                "| productivity | `foo` | 测试技能 | 自动 |",
+            ),
+        )
+        self.assertTrue(any("调用方式" in issue for issue in errors(self.root)))
+
+    def test_agent_session_definition_rejects_provider_names(self) -> None:
+        root = Path(self.tmp.name) / "agent-session"
+        package = add_skill(root, name="agent-session", category="workflow")
+        skill = package / "SKILL.md"
+        write(skill, skill.read_text(encoding="utf-8") + "\nherdr\n")
+        self.assertTrue(any("具体后端名称" in issue for issue in errors(root)))
+
+    def test_exact_duplicate_paragraph_warns(self) -> None:
+        paragraph = "这是一段足够长的规则说明，用来验证文档与技能入口不会重复维护同一段文字，也不应把同一份规则写在两个地方。"
+        skill = self.package / "SKILL.md"
+        write(skill, skill.read_text(encoding="utf-8").replace("## 交付", f"{paragraph}\n\n## 交付"))
+        docs = self.root / "docs/productivity/foo/README.md"
+        write(docs, docs.read_text(encoding="utf-8") + f"\n{paragraph}\n")
+        issues = v.validate_repo(self.root)
+        self.assertTrue(
+            any(
+                issue.level == "warning" and issue.code == "docs-skill-duplicate"
+                for issue in issues
+            )
+        )
 
 
 if __name__ == "__main__":

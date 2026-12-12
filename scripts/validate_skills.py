@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the skill repository's structure, metadata, links, and indexes.
+"""Validate the skill repository's structure, metadata, links, indexes, and contracts.
 
 The rules encoded here used to live as prose in the repository's maintenance
 docs.  Keeping them executable makes drift visible in CI instead of relying on
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import posixpath
 import re
 import subprocess
 import sys
@@ -28,11 +29,28 @@ CATEGORIES = {
     "tools",
 }
 SUBDIRS = {"references", "agents", "scripts", "assets"}
+NON_SKILL_DOCS = {"_archive", "audit", "notes"}
+ALLOWED_FRONTMATTER_KEYS = {"name", "description", "disable-model-invocation"}
+AUTO_ENTRY = "code-like-me"
+PACKAGE_PATH_PREFIXES = ("scripts/", "references/", "assets/", "agents/")
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*$", re.MULTILINE)
 LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+FENCE_RE = re.compile(r"(?ms)^[ \t]*(`{3,}|~{3,})[^\n]*\n.*?^[ \t]*\1[^\n]*(?:\n|$)")
+INLINE_CODE_RE = re.compile(r"`([^`\n]*)`")
+SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 REQUIRED_SECTIONS = ("适用与不适用", "交付")
 EXECUTION_HEADINGS = {"适用与不适用", "交付"}
+PROVIDER_NAMES = re.compile(r"\b(herdr|rex|hc|plain)\b", re.IGNORECASE)
+AGENT_NAMES = re.compile(r"\b(pi|codex|claude|opencode|gemini|aider)\b", re.IGNORECASE)
+IMPLEMENTATION_MARKERS = (
+    "HC_TERMINAL_ID",
+    "REX_BLOCK",
+    "herdr-app",
+    "rex run",
+    "hc attach",
+    "hc run",
+)
 SECRET_PATTERNS = (
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----"),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
@@ -123,15 +141,68 @@ def iter_links(text: str) -> Iterable[str]:
 
 def heading_slugs(text: str) -> set[str]:
     slugs: set[str] = set()
+    occurrences: dict[str, int] = {}
     for _, title in HEADING_RE.findall(text):
         title = re.sub(r"`([^`]*)`", r"\1", title)
         title = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", title)
         title = re.sub(r"[*_~]", "", title).strip().lower()
         title = re.sub(r"[^\w\u4e00-\u9fff\s-]", "", title)
         slug = re.sub(r"\s+", "-", title).strip("-")
-        if slug:
-            slugs.add(slug)
+        if not slug:
+            continue
+        count = occurrences.get(slug, 0)
+        occurrences[slug] = count + 1
+        slugs.add(slug if count == 0 else f"{slug}-{count}")
     return slugs
+
+
+def strip_fenced_code(text: str) -> str:
+    return FENCE_RE.sub("", text)
+
+
+def strip_markdown_code(text: str) -> str:
+    return INLINE_CODE_RE.sub("", strip_fenced_code(text))
+
+
+def section_body(body: str, title: str) -> str:
+    pattern = re.compile(
+        rf"^##\s+(?:\d+\.\s*)?{re.escape(title)}\s*$(.*?)(?=^##\s+|\Z)",
+        re.MULTILINE | re.DOTALL,
+    )
+    match = pattern.search(body)
+    return match.group(1) if match else ""
+
+
+def split_table_row(line: str) -> list[str]:
+    stripped = line.strip()
+    if not stripped.startswith("|"):
+        return []
+    return [cell.strip() for cell in stripped.strip("|").split("|")]
+
+
+def parse_table(text: str, required_headers: set[str]) -> list[list[str]] | None:
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
+        header = split_table_row(line)
+        if not required_headers.issubset(header):
+            continue
+        rows: list[list[str]] = []
+        for row in lines[index + 1 :]:
+            cells = split_table_row(row)
+            if not cells:
+                break
+            if all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells):
+                continue
+            rows.append(cells)
+        return rows
+    return None
+
+
+def iter_repo_files(root: Path, suffix: str) -> Iterable[Path]:
+    for path in sorted(root.rglob(f"*{suffix}")):
+        if ".git" in path.parts or not path.is_file():
+            continue
+        yield path
 
 
 def is_within(path: Path, parent: Path) -> bool:
@@ -204,6 +275,9 @@ def check_skill_identity(skill: Skill, issues: list[Issue]) -> None:
         issues.append(Issue("error", "description-length", path, "description 超过 400 字符"))
     elif description in skill.body:
         issues.append(Issue("error", "description-repeat", path, "正文重复了 frontmatter description"))
+    for key in sorted(skill.frontmatter):
+        if key not in ALLOWED_FRONTMATTER_KEYS:
+            issues.append(Issue("error", "frontmatter-key", path, f"未知 frontmatter 字段 {key!r}"))
 
 
 def check_package_layout(skill: Skill, issues: list[Issue]) -> None:
@@ -224,11 +298,50 @@ def check_package_layout(skill: Skill, issues: list[Issue]) -> None:
         if not pattern.search(skill.body):
             issues.append(Issue("error", "section", path, f"缺少章节 ## {section}"))
 
+    applicable = section_body(skill.body, "适用与不适用")
+    if not re.search(r"(?m)^\s*[-*]?\s*适用[:：]", applicable):
+        issues.append(Issue("error", "section-applicable", path, "## 适用与不适用 缺少“适用”说明"))
+    if not re.search(r"(?m)^\s*[-*]?\s*不适用[:：]", applicable):
+        issues.append(Issue("error", "section-not-applicable", path, "## 适用与不适用 缺少“不适用”说明"))
+
+    delivery = section_body(skill.body, "交付")
+    if not delivery.strip():
+        issues.append(Issue("error", "section-delivery-empty", path, "## 交付 内容为空"))
+    elif "```" not in delivery and not re.search(r"(?m)^\s*[-*]\s+\S", delivery):
+        issues.append(Issue("error", "section-delivery-structure", path, "## 交付 需要列表或代码块"))
+
+    headings = [match.group(2).strip() for match in HEADING_RE.finditer(skill.body) if len(match.group(1)) == 2]
+    duplicates = sorted({heading for heading in headings if headings.count(heading) > 1})
+    for heading in duplicates:
+        issues.append(Issue("error", "duplicate-section", path, f"重复的二级标题 ## {heading}"))
+
+    line_count = len(skill.text.splitlines())
+    if line_count > 500:
+        issues.append(Issue("error", "skill-too-many-lines", path, f"{line_count} 行，超过 500"))
+
+    check_package_paths(skill, issues)
+
     byte_size = len(skill.text.encode("utf-8"))
     if byte_size > 12000:
         issues.append(Issue("error", "skill-too-large", path, f"{byte_size} 字节，超过 12000"))
     elif byte_size > 8000:
         issues.append(Issue("warning", "skill-large", path, f"{byte_size} 字节，建议拆分 references/"))
+
+
+def check_package_paths(skill: Skill, issues: list[Issue]) -> None:
+    path = str(skill.skill_md)
+    text = strip_fenced_code(skill.text)
+    for raw in INLINE_CODE_RE.findall(text):
+        candidate = raw.strip()
+        while candidate.startswith("./"):
+            candidate = candidate[2:]
+        candidate = candidate.partition("#")[0]
+        if not candidate.startswith(PACKAGE_PATH_PREFIXES):
+            continue
+        if any(char in candidate for char in "<>*?[]{}$~%:") or " " in candidate:
+            continue
+        if not (skill.package / candidate).exists():
+            issues.append(Issue("error", "package-path", path, f"包内路径不存在: {raw}"))
 
 
 def check_invocation(skill: Skill, issues: list[Issue]) -> None:
@@ -269,8 +382,8 @@ def check_invocation(skill: Skill, issues: list[Issue]) -> None:
 def check_links(skill: Skill, issues: list[Issue]) -> None:
     path = str(skill.skill_md)
     linked: set[Path] = set()
-    for target in iter_links(skill.text):
-        if target.startswith(("http://", "https://", "mailto:", "#")):
+    for target in iter_links(strip_markdown_code(skill.text)):
+        if target.startswith("#") or target.startswith("//") or SCHEME_RE.match(target):
             continue
         target, _, anchor = target.partition("#")
         target = unquote(target)
@@ -303,6 +416,25 @@ def check_links(skill: Skill, issues: list[Issue]) -> None:
             )
 
 
+def normalized_paragraphs(text: str) -> set[str]:
+    paragraphs: set[str] = set()
+    for block in re.split(r"\n\s*\n", strip_markdown_code(text)):
+        lines = [
+            line
+            for line in block.splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        ]
+        if not lines or all(line.lstrip().startswith("|") for line in lines):
+            continue
+        block = "\n".join(lines)
+        block = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", block)
+        block = re.sub(r"^[\s>*+\-\d.]+", "", block)
+        normalized = re.sub(r"\s+", "", block)
+        if len(normalized) >= 40:
+            paragraphs.add(normalized)
+    return paragraphs
+
+
 def check_docs(skill: Skill, root: Path, issues: list[Issue]) -> None:
     docs_path = root / "docs" / skill.category / skill.name / "README.md"
     if not docs_path.is_file():
@@ -318,6 +450,86 @@ def check_docs(skill: Skill, root: Path, issues: list[Issue]) -> None:
             issues.append(
                 Issue("error", "docs-duplicate-rules", str(docs_path), f"使用说明重复执行章节 {clean!r}")
             )
+    duplicated = normalized_paragraphs(skill.body) & normalized_paragraphs(text)
+    for _ in duplicated:
+        issues.append(
+            Issue(
+                "warning",
+                "docs-skill-duplicate",
+                str(docs_path),
+                "使用说明与 SKILL.md 有完全相同的段落；规则只在 SKILL.md 维护",
+            )
+        )
+
+
+def check_skill_table(
+    path: Path,
+    text: str,
+    skills: list[Skill],
+    label: str,
+    issues: list[Issue],
+    require_invocation: bool,
+) -> None:
+    headers = {"分类", "技能"}
+    if require_invocation:
+        headers |= {"调用", "使用说明"}
+    else:
+        headers |= {"适合的任务"}
+    rows = parse_table(text, headers)
+    if rows is None:
+        issues.append(Issue("error", "index-table", str(path), f"{label}缺少技能表"))
+        return
+
+    expected = {(skill.category, skill.name) for skill in skills}
+    seen: set[tuple[str, str]] = set()
+    expected_columns = 5 if require_invocation else 3
+    for cells in rows:
+        if len(cells) < expected_columns:
+            issues.append(Issue("error", "index-row", str(path), f"{label}表格列数不足: {cells}"))
+            continue
+        category = cells[0].strip().strip("*`")
+        name_match = re.search(r"`([^`]+)`", cells[1])
+        name = name_match.group(1) if name_match else cells[1].strip().strip("*`")
+        key = (category, name)
+        if key in seen:
+            issues.append(Issue("error", "index-duplicate", str(path), f"{label}重复技能 {category}/{name}"))
+            continue
+        seen.add(key)
+        variants = [skill for skill in skills if skill.category == category and skill.name == name]
+        if not variants:
+            issues.append(Issue("error", "index-unknown", str(path), f"{label}包含未知技能 {category}/{name}"))
+            continue
+        if not require_invocation:
+            continue
+
+        invocation = cells[3].strip().strip("*`")
+        expected_invocations = {
+            "手动" if skill.frontmatter.get("disable-model-invocation") == "true" else "自动"
+            for skill in variants
+        }
+        if len(expected_invocations) > 1:
+            issues.append(Issue("error", "index-invocation", str(path), f"{name} 的双语调用策略不一致"))
+        elif invocation not in expected_invocations:
+            expected_value = next(iter(expected_invocations))
+            issues.append(
+                Issue(
+                    "error",
+                    "index-invocation",
+                    str(path),
+                    f"{name} 调用方式应为 {expected_value}，实际 {invocation!r}",
+                )
+            )
+        expected_link = f"docs/{category}/{name}/README.md"
+        targets = {
+            posixpath.normpath(unquote(target.partition("#")[0]))
+            for target in iter_links("|".join(cells))
+            if not target.startswith(("#", "//")) and not SCHEME_RE.match(target)
+        }
+        if expected_link not in targets:
+            issues.append(Issue("error", "index-link", str(path), f"{label}缺少或错误链接 {expected_link}"))
+
+    for category, name in sorted(expected - seen):
+        issues.append(Issue("error", "index-missing", str(path), f"{label}缺少技能 {category}/{name}"))
 
 
 def check_indexes(root: Path, skills: list[Skill], issues: list[Issue]) -> None:
@@ -347,14 +559,171 @@ def check_indexes(root: Path, skills: list[Skill], issues: list[Issue]) -> None:
         if "_archive/" in link:
             issues.append(Issue("error", "archive-index", "README.md", f"索引链接到归档内容: {link}"))
 
+    check_skill_table(readme, text, skills, "索引", issues, require_invocation=True)
+
     guide = root / "skills/zh-CN/workflow/ask-me/SKILL.md"
     if guide.is_file():
-        guide_text = guide.read_text(encoding="utf-8")
-        for skill in skills:
-            if f"`{skill.name}`" not in guide_text:
-                issues.append(
-                    Issue("error", "ask-me-index", str(guide), f"技能总览缺少 `{skill.name}`")
+        check_skill_table(
+            guide,
+            guide.read_text(encoding="utf-8"),
+            skills,
+            "技能总览",
+            issues,
+            require_invocation=False,
+        )
+
+
+def check_auto_entry(skills: list[Skill], issues: list[Issue]) -> None:
+    if not any(skill.name == AUTO_ENTRY for skill in skills):
+        return
+    automatic = sorted(
+        {
+            skill.name
+            for skill in skills
+            if skill.frontmatter.get("disable-model-invocation") != "true"
+        }
+    )
+    if automatic != [AUTO_ENTRY]:
+        issues.append(
+            Issue(
+                "error",
+                "auto-entry",
+                "skills",
+                f"自动入口必须仅为 {AUTO_ENTRY}；实际: {', '.join(automatic) or '无'}",
+            )
+        )
+
+
+def check_docs_tree(root: Path, skills: list[Skill], issues: list[Issue]) -> None:
+    expected = {(skill.category, skill.name) for skill in skills}
+    docs_root = root / "docs"
+    if not docs_root.is_dir():
+        return
+    for category_dir in sorted(path for path in docs_root.iterdir() if path.is_dir()):
+        if category_dir.name in NON_SKILL_DOCS:
+            continue
+        if category_dir.name not in CATEGORIES:
+            issues.append(
+                Issue(
+                    "error",
+                    "orphan-docs",
+                    str(category_dir),
+                    f"docs 目录使用未知分类: {category_dir.name}",
                 )
+            )
+            continue
+        for name_dir in sorted(path for path in category_dir.iterdir() if path.is_dir()):
+            if (category_dir.name, name_dir.name) in expected:
+                continue
+            target = name_dir / "README.md"
+            issues.append(
+                Issue(
+                    "error",
+                    "orphan-docs",
+                    str(target if target.exists() else name_dir),
+                    f"docs 目录没有对应技能: {category_dir.name}/{name_dir.name}",
+                )
+            )
+
+
+def check_markdown_links(root: Path, skills: list[Skill], issues: list[Issue]) -> None:
+    already_checked = {skill.skill_md.resolve() for skill in skills}
+    for path in iter_repo_files(root, ".md"):
+        if path.resolve() in already_checked:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        for target in iter_links(strip_markdown_code(text)):
+            if target.startswith("#") or target.startswith("//") or SCHEME_RE.match(target):
+                continue
+            target, _, anchor = target.partition("#")
+            target = unquote(target)
+            if not target:
+                continue
+            resolved = (path.parent / target).resolve()
+            if not is_within(resolved, root):
+                issues.append(Issue("error", "md-link-escape", str(path), f"链接越出仓库: {target}"))
+                continue
+            if not resolved.exists():
+                issues.append(Issue("error", "md-link-missing", str(path), f"链接目标不存在: {target}"))
+                continue
+            if anchor and resolved.suffix == ".md":
+                try:
+                    slugs = heading_slugs(resolved.read_text(encoding="utf-8"))
+                except UnicodeDecodeError:
+                    continue
+                if anchor not in slugs:
+                    issues.append(Issue("error", "md-link-anchor", str(path), f"锚点不存在: {target}#{anchor}"))
+
+
+def check_json_files(root: Path, issues: list[Issue]) -> None:
+    for path in iter_repo_files(root, ".json"):
+        try:
+            json.loads(path.read_text(encoding="utf-8"))
+        except UnicodeDecodeError:
+            continue
+        except json.JSONDecodeError as exc:
+            issues.append(
+                Issue(
+                    "error",
+                    "json-invalid",
+                    str(path),
+                    f"JSON 解析失败: {exc.msg}（第 {exc.lineno} 行）",
+                )
+            )
+
+
+def check_definition_separation(root: Path, skills: list[Skill], issues: list[Issue]) -> None:
+    for skill in skills:
+        if skill.name != "agent-session":
+            continue
+        paths = [skill.skill_md, skill.package / "agents" / "openai.yaml"]
+        references = skill.package / "references"
+        if references.is_dir():
+            paths.extend(sorted(references.rglob("*.md")))
+        docs_path = root / "docs" / skill.category / skill.name / "README.md"
+        if docs_path.is_file():
+            paths.append(docs_path)
+        for path in paths:
+            if not path.is_file():
+                continue
+            text = path.read_text(encoding="utf-8")
+            provider = PROVIDER_NAMES.search(text)
+            agent = AGENT_NAMES.search(text)
+            if provider:
+                issues.append(
+                    Issue("error", "definition-separation", str(path), f"定义文件出现具体后端名称: {provider.group(0)}")
+                )
+            if agent:
+                issues.append(
+                    Issue("error", "definition-separation", str(path), f"定义文件出现具体代理名称: {agent.group(0)}")
+                )
+            for marker in IMPLEMENTATION_MARKERS:
+                if marker in text:
+                    issues.append(
+                        Issue("error", "definition-separation", str(path), f"定义文件出现实现细节: {marker}")
+                    )
+                    break
+
+    index_paths = [
+        root / "README.md",
+        root / "skills/zh-CN/workflow/ask-me/SKILL.md",
+        root / "docs/maintenance.md",
+    ]
+    for path in index_paths:
+        if not path.is_file():
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if "agent-session" not in line:
+                continue
+            provider = PROVIDER_NAMES.search(line)
+            agent = AGENT_NAMES.search(line)
+            if provider:
+                issues.append(Issue("error", "index-separation", str(path), f"索引出现具体后端名称: {line.strip()}"))
+            if agent:
+                issues.append(Issue("error", "index-separation", str(path), f"索引出现具体代理名称: {line.strip()}"))
 
 
 def check_uniqueness(skills: list[Skill], issues: list[Issue]) -> None:
@@ -465,7 +834,12 @@ def validate_repo(root: Path) -> list[Issue]:
         check_docs(skill, root, issues)
     check_uniqueness(skills, issues)
     check_bilingual(skills, issues)
+    check_auto_entry(skills, issues)
+    check_docs_tree(root, skills, issues)
     check_indexes(root, skills, issues)
+    check_definition_separation(root, skills, issues)
+    check_markdown_links(root, skills, issues)
+    check_json_files(root, issues)
     check_tracked_hygiene(root, issues)
     return issues
 
