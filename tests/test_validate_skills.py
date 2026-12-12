@@ -308,6 +308,44 @@ class ValidatorTests(unittest.TestCase):
             )
         )
 
+    def test_emphasis_word_fails(self) -> None:
+        skill = self.package / "SKILL.md"
+        write(skill, skill.read_text(encoding="utf-8").replace("## 交付", "IMPORTANT：先备份。\n\n## 交付"))
+        self.assertTrue(any(issue.code == "emphasis-word" for issue in v.validate_repo(self.root)))
+
+    def test_quoted_emphasis_example_is_allowed(self) -> None:
+        skill = self.package / "SKILL.md"
+        write(
+            skill,
+            skill.read_text(encoding="utf-8").replace(
+                "## 交付", "删除空话，例如“务必再仔细检查”。\n\n## 交付"
+            ),
+        )
+        self.assertFalse(any(issue.code == "emphasis-word" for issue in v.validate_repo(self.root)))
+
+    def test_forced_reasoning_fails(self) -> None:
+        skill = self.package / "SKILL.md"
+        write(skill, skill.read_text(encoding="utf-8").replace("## 交付", "请先逐步推理再回答。\n\n## 交付"))
+        self.assertTrue(any(issue.code == "forced-reasoning" for issue in v.validate_repo(self.root)))
+
+    def test_non_auto_entry_must_be_manual(self) -> None:
+        root = Path(self.tmp.name) / "manual-entry"
+        add_skill(root, name="code-like-me", category="coding", manual=False)
+        package = add_skill(root, name="extra", category="productivity", manual=True)
+        skill = package / "SKILL.md"
+        write(
+            skill,
+            skill.read_text(encoding="utf-8").replace("disable-model-invocation: true\n", "", 1),
+        )
+        self.assertTrue(any(issue.code == "manual-entry" for issue in v.validate_repo(root)))
+
+    def test_root_readme_must_not_repeat_rule_sections(self) -> None:
+        readme = self.root / "README.md"
+        write(readme, readme.read_text(encoding="utf-8") + "\n## 交付\n\n- 规则。\n")
+        self.assertTrue(
+            any(issue.code == "readme-duplicate-rules" for issue in v.validate_repo(self.root))
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

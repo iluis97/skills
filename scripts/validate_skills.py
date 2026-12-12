@@ -43,6 +43,14 @@ REQUIRED_SECTIONS = ("适用与不适用", "交付")
 EXECUTION_HEADINGS = {"适用与不适用", "交付"}
 PROVIDER_NAMES = re.compile(r"\b(herdr|rex|hc|plain)\b", re.IGNORECASE)
 AGENT_NAMES = re.compile(r"\b(pi|codex|claude|opencode|gemini|aider)\b", re.IGNORECASE)
+QUOTED_RE = re.compile(r"“[^”]*”|「[^」]*」|『[^』]*』|\"[^\"\n]*\"")
+EMPHASIS_PATTERNS = (
+    re.compile(r"\b(?:IMPORTANT|MUST|CRITICAL)\b"),
+    re.compile(r"务必|极其重要"),
+)
+FORCED_REASONING_RE = re.compile(
+    r"逐步推理|逐步思考|输出思考过程|展示推理过程|先思考再回答|必须先推理|必须委派|务必委派|强制委派"
+)
 IMPLEMENTATION_MARKERS = (
     "HC_TERMINAL_ID",
     "REX_BLOCK",
@@ -548,6 +556,17 @@ def check_indexes(root: Path, skills: list[Skill], issues: list[Issue]) -> None:
         issues.append(Issue("error", "missing-readme", "README.md", "缺少根目录 README.md"))
         return
     text = readme.read_text(encoding="utf-8")
+    for _, title in HEADING_RE.findall(text):
+        clean = re.sub(r"^\d+\.\s*", "", title).strip()
+        if clean in EXECUTION_HEADINGS:
+            issues.append(
+                Issue(
+                    "error",
+                    "readme-duplicate-rules",
+                    "README.md",
+                    f"索引重复执行章节 {clean!r}；规则只在 SKILL.md 维护",
+                )
+            )
     links = {unquote(t.partition("#")[0]) for t in iter_links(text)}
     for skill in skills:
         docs_rel = f"docs/{skill.category}/{skill.name}/README.md"
@@ -576,6 +595,27 @@ def check_indexes(root: Path, skills: list[Skill], issues: list[Issue]) -> None:
 def check_auto_entry(skills: list[Skill], issues: list[Issue]) -> None:
     if not any(skill.name == AUTO_ENTRY for skill in skills):
         return
+    for skill in skills:
+        manual = skill.frontmatter.get("disable-model-invocation")
+        if skill.name == AUTO_ENTRY:
+            if manual == "true":
+                issues.append(
+                    Issue(
+                        "error",
+                        "auto-entry",
+                        str(skill.skill_md),
+                        f"自动入口 {AUTO_ENTRY} 不得设置 disable-model-invocation: true",
+                    )
+                )
+        elif manual != "true":
+            issues.append(
+                Issue(
+                    "error",
+                    "manual-entry",
+                    str(skill.skill_md),
+                    "非自动入口技能必须设置 disable-model-invocation: true",
+                )
+            )
     automatic = sorted(
         {
             skill.name
@@ -726,6 +766,37 @@ def check_definition_separation(root: Path, skills: list[Skill], issues: list[Is
                 issues.append(Issue("error", "index-separation", str(path), f"索引出现具体代理名称: {line.strip()}"))
 
 
+def check_wording(skill: Skill, issues: list[Issue]) -> None:
+    paths = [skill.skill_md]
+    references = skill.package / "references"
+    if references.is_dir():
+        paths.extend(sorted(references.rglob("*.md")))
+    for path in paths:
+        prose = QUOTED_RE.sub("", strip_markdown_code(path.read_text(encoding="utf-8")))
+        for pattern in EMPHASIS_PATTERNS:
+            match = pattern.search(prose)
+            if match:
+                issues.append(
+                    Issue(
+                        "error",
+                        "emphasis-word",
+                        str(path),
+                        f"使用强制词 {match.group(0)!r}；改为说明适用条件",
+                    )
+                )
+                break
+        match = FORCED_REASONING_RE.search(prose)
+        if match:
+            issues.append(
+                Issue(
+                    "error",
+                    "forced-reasoning",
+                    str(path),
+                    f"强制推理或委派 {match.group(0)!r}；角色和推理按需使用",
+                )
+            )
+
+
 def check_uniqueness(skills: list[Skill], issues: list[Issue]) -> None:
     seen: dict[tuple[str, str], Skill] = {}
     for skill in skills:
@@ -831,6 +902,7 @@ def validate_repo(root: Path) -> list[Issue]:
         check_package_layout(skill, issues)
         check_invocation(skill, issues)
         check_links(skill, issues)
+        check_wording(skill, issues)
         check_docs(skill, root, issues)
     check_uniqueness(skills, issues)
     check_bilingual(skills, issues)

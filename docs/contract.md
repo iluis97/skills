@@ -22,11 +22,12 @@
 - **相邻与组合**：在职责、交接或依赖段落说明与谁重叠、何时交接；专业技能只声明自身输入输出，不维护调用方角色。
 - **调用**：手动/自动写在 frontmatter 的 `disable-model-invocation`，宿主展示与隐式调用策略写在 `agents/openai.yaml`。
 - **单一来源**：具体契约只写在 `SKILL.md`；README 只做导航，本文件只做检查项，不重复技能内容。
+- **可执行边界**：校验器检查章节是否存在、`交付` 是否用列表或代码块、调用字段和链接是否成立；内容是否准确、证据是否充分、相邻边界是否合理由评审判断。
 
 ## 新增或修改技能
 
 1. 先回答检查项，再写 `SKILL.md`。
 2. 与现有技能重叠时，先改边界或合并，不直接新增。
-3. 修改后运行 `python3 scripts/validate_skills.py .` 与 `python3 -m unittest discover -s tests`；会改变行为的规则另做同一任务的前后对比。
+3. 修改后运行 `python3 scripts/validate_skills.py .` 与 `python3 -m unittest discover -s tests`；结构、调用、索引、链接与措辞的可执行检查见根 [AGENTS.md](../AGENTS.md#可执行校验)，会改变行为的规则另做同一任务的前后对比。
 
 能力地图见根 [README](../README.md)，调用模型、单一事实来源、术语与治理见[维护与治理](maintenance.md)。
