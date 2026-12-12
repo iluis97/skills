@@ -21,6 +21,7 @@ disable-model-invocation: true
 | coding | `code-like-me` | 功能实现、缺陷修复、重构、性能优化；需要实际写代码或改代码 |
 | coding | `acceptance` | 对目标、设计方案或代码变更做独立验收 |
 | workflow | `agent-team` | 组织角色调用设计、编码和验收技能，统筹软件开发交付 |
+| workflow | `agent-factory` | 用户提交需求，需要创建 issue、隔离执行、独立验收并自动合并的端到端交付 |
 | workflow | `agent-session` | 把外部 CLI 代理任务放进可见或可进入的会话并确认送达 |
 | workflow | `gets-me` | 任务较大、方向可能偏离或需求含糊，需要检查目标、问题与本次范围的理解 |
 | workflow | `agent-model-routing` | 多角色工作流派发前，解析各角色的模型与思考强度 |

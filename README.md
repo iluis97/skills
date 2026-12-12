@@ -10,6 +10,7 @@
 | coding | `code-like-me` | 功能实现、缺陷修复、重构、性能优化 | 自动 | [说明](docs/coding/code-like-me/README.md) |
 | coding | `acceptance` | 独立验收目标、方案或代码 | 手动 | [说明](docs/coding/acceptance/README.md) |
 | workflow | `agent-team` | 多角色组织设计、实现与检查 | 手动 | [说明](docs/workflow/agent-team/README.md) |
+| workflow | `agent-factory` | 需求变成 issue 合同、隔离执行、独立验收与合并 | 手动 | [说明](docs/workflow/agent-factory/README.md) |
 | workflow | `agent-session` | 把外部 CLI 代理任务放进可见或可进入的会话并确认送达 | 手动 | [说明](docs/workflow/agent-session/README.md) |
 | workflow | `agent-model-routing` | 解析多角色模型与思考强度 | 手动 | [说明](docs/workflow/agent-model-routing/README.md) |
 | workflow | `gets-me` | 对齐目标、问题、范围 | 手动 | [说明](docs/workflow/gets-me/README.md) |

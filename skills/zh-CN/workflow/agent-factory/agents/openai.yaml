@@ -1,0 +1,5 @@
+interface:
+  display_name: "Agent 工厂"
+  short_description: "把需求变成 issue 合同，隔离执行并在验收通过后合并"
+policy:
+  allow_implicit_invocation: false
