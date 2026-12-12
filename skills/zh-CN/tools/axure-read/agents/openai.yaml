@@ -1,0 +1,5 @@
+interface:
+  display_name: "读 Axure 原型"
+  short_description: "逐链接读取 Axure、Axhub 原型的页面内容、批注与交互，分别整理需求"
+policy:
+  allow_implicit_invocation: false

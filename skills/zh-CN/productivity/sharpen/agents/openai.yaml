@@ -1,5 +1,0 @@
-interface:
-  display_name: "任务加深"
-  short_description: "把任务做深而不是做大：补专家做法、一手材料、具体方法与独立验证，再重写提示词"
-policy:
-  allow_implicit_invocation: false

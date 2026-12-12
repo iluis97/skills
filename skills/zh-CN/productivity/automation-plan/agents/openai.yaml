@@ -1,0 +1,5 @@
+interface:
+  display_name: "自动化设计"
+  short_description: "从目标出发，四步把日常重复流程交给 AI 设计自动化"
+policy:
+  allow_implicit_invocation: false

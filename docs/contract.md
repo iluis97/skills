@@ -24,6 +24,14 @@
 - **单一来源**：具体契约只写在 `SKILL.md`；README 只做导航，本文件只做检查项，不重复技能内容。
 - **可执行边界**：校验器检查章节是否存在、`交付` 是否用列表或代码块、调用字段和链接是否成立；内容是否准确、证据是否充分、相邻边界是否合理由评审判断。
 
+## 命名
+
+- 技能 ID 用小写 kebab-case，优先 `<领域>-<动作|对象>`；同领域共享前缀，在宿主 `/` 列表中按字母聚在一起，便于定位：`agent-*`、`git-*`、`ops-*`、`prompt-*`、`mqtt-*`、`axure-*`、`automation-*`。
+- 没有自然领域的技能用简短描述名，如 `plain-summary`、`work-summary`；后缀优先用动词（`commit`、`rewrite`、`refine`、`deepen`、`publish`、`read`）或名词（`team`、`factory`、`session`、`ssh`、`java`、`log`）。
+- 不用第一人称（`me`/`you`）、隐喻动词和 `-er`/`-or` 名词；领域前缀已表达范围时，后缀不再重复领域，也不用 `troubleshooting`、`automation`、`routing` 这类长后缀。
+- 保留名：`acceptance`、`code-like-me`、`gets-me`、`work-summary`。`code-like-me` 是唯一自动入口，`pick-skill` 是导航入口；两者改名需同步 `scripts/validate_skills.py` 与测试。
+- 显示名用简短中文动作短语，与 ID 同义；ID 是调用名，中文只放 `agents/openai.yaml` 的 `display_name`。
+
 ## 新增或修改技能
 
 1. 先回答检查项，再写 `SKILL.md`。

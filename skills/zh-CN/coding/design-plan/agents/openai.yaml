@@ -1,5 +1,0 @@
-interface:
-  display_name: "设计方案"
-  short_description: "基于项目现状制定技术方案，明确关键取舍、实施边界和验证计划"
-policy:
-  allow_implicit_invocation: false

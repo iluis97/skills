@@ -7,7 +7,7 @@
 | 角色 | 使用的技能 | 主要产出 |
 |---|---|---|
 | Leader | `agent-team` | 有效目标、组织安排、交接与最终汇总 |
-| Designer | [design-plan](../../coding/design-plan/README.md) | 方案、取舍、实施与验证安排 |
+| Designer | [design](../../coding/design/README.md) | 方案、取舍、实施与验证安排 |
 | Builder | [code-like-me](../../coding/code-like-me/README.md) | 实际变更与自检证据 |
 | Reviewer | [acceptance](../../coding/acceptance/README.md) | 独立检查结论、缺陷与证据 |
 
@@ -43,7 +43,7 @@ $agent-team
 
 可以用 `$agent-team（常规）：……` 指定档位；未指定时依据现场判断。指定档位不被静默降级，档位不等于固定人数。
 
-模型解析另由 [agent-model-routing](../agent-model-routing/README.md) 在显式调用时提供，不因启用团队自动加载。
+模型解析另由 [model-routing](../model-routing/README.md) 在显式调用时提供，不因启用团队自动加载。
 
 ## 决策日志与合并闸门
 

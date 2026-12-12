@@ -1,5 +1,0 @@
-interface:
-  display_name: "MQTT 消息发送"
-  short_description: "管理 MQTT 环境与接收方配置，并向指定主题发布文本或文件消息"
-policy:
-  allow_implicit_invocation: false

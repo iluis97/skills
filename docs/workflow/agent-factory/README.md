@@ -8,7 +8,7 @@
 
 ## 依赖
 
-需要安装 `agent-team` 及其角色使用的 `design-plan`、`code-like-me`、`acceptance` 完整包。`agent-factory` 只负责合同、issue、worktree 和状态，不重复实现角色、验收或合并规则。
+需要安装 `agent-team` 及其角色使用的 `design`、`code-like-me`、`acceptance` 完整包。`agent-factory` 只负责合同、issue、worktree 和状态，不重复实现角色、验收或合并规则。
 
 ## 两个入口
 

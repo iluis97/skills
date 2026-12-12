@@ -7,8 +7,8 @@
 当前是 manual-first，只有一个窄自动入口：
 
 - 自动技能仅 `code-like-me`；其余技能（含 `agent-session`）设置 `disable-model-invocation: true`。
-- 用户可直接显式调用目标技能；`ask-me` 是手工导航入口，只推荐，不执行被推荐技能。
-- 默认技能之间不自动调用、不互相读取正文。用户显式调用 `agent-team` 后，允许其在任务范围内为 Designer、Builder、Reviewer 分别显式调用 `design-plan`、`code-like-me`、`acceptance`，无需逐个再次取得用户调用。
+- 用户可直接显式调用目标技能；`pick-skill` 是手工导航入口，只推荐，不执行被推荐技能。
+- 默认技能之间不自动调用、不互相读取正文。用户显式调用 `agent-team` 后，允许其在任务范围内为 Designer、Builder、Reviewer 分别显式调用 `design`、`code-like-me`、`acceptance`，无需逐个再次取得用户调用。
 - 这项组合授权由 `agent-team` 单向维护。专业技能只声明自身输入、输出和适用边界，不需要了解团队角色、读取调用方技能或依赖其安装。
 - 角色必须取得具体技能位置并实际加载完整入口及适用引用；宿主不支持时如实报告。手动元数据保持现状，不将组合调用改成无条件自动发现；组合规则不能覆盖宿主限制或扩大外部操作授权。
 - `code-like-me` 是唯一的自动入口；`agent-session` 改为手动，仅在用户显式调用时把任务交给外部 CLI 代理。两者的 description 都必须保持“做什么 + 何时用”准确。
@@ -22,7 +22,7 @@
 - 显式使用 `agent-session` 委派外部代理时，由它负责启动，不因任务内容是编码而叠加 `code-like-me`；宿主自己改代码时只用 `code-like-me`。
 - 用户要求一次性 print/exec 模式、后台静默执行，或只要一条启动命令时，不调用 `agent-session`。
 - `agent-session` 的说明变化时，必须跑[使用说明](workflow/agent-session/README.md)中的边界用例；没有行为对比数据时先保留旧描述。
-- `agent-session` 的技能定义文件（`SKILL.md`、`agents/openai.yaml`、`references/`、`docs/`）不得出现具体会话后端名称或具体代理名称；代理预设、后端名称、检测逻辑和命令只允许出现在实现层 `scripts/` 与测试中。新增代理或后端只改实现层，不修改技能契约。`agent-model-routing` 的宿主适配内容可以写明宿主名称，因为它描述路由适配，不绑定会话后端。
+- `agent-session` 的技能定义文件（`SKILL.md`、`agents/openai.yaml`、`references/`、`docs/`）不得出现具体会话后端名称或具体代理名称；代理预设、后端名称、检测逻辑和命令只允许出现在实现层 `scripts/` 与测试中。新增代理或后端只改实现层，不修改技能契约。`model-routing` 的宿主适配内容可以写明宿主名称，因为它描述路由适配，不绑定会话后端。
 
 ### 团队交接与依赖
 
@@ -34,7 +34,7 @@
 
 - **Agent 规范**：`SKILL.md` + `references/`。规则只在这里维护。
 - **人类导览**：`docs/<分类>/<技能>/README.md`。只写“做什么、何时用、例子、常见问题、链接”，不重复规则。
-- **索引**：根 `README.md` 和 `ask-me` 总览。只做导航，不写规则。
+- **索引**：根 `README.md` 和 `pick-skill` 总览。只做导航，不写规则。
 - **变更顺序**：先改 `SKILL.md` / `references/`，再同步导览和索引。
 - **验证**：结构、契约、调用、索引、链接、JSON 与措辞的可执行检查见 [AGENTS.md 的可执行校验](../AGENTS.md#可执行校验)；完全相同的文档段落会告警，语义重复和边界冲突仍靠评审。
 - **跨技能行为规范**：进度更新、独立判断、遇阻换方法等跨技能行为放在宿主全局指令（如 `~/.claude/CLAUDE.md`）和仓库 `AGENTS.md`，不写入各技能；技能只保留自身特有的失败模式和交付契约。
@@ -72,7 +72,7 @@
 上述原则的来源：[Addy Osmani](https://x.com/addyosmani/status/2128026328871952420)、[Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/)。
 
 - **决策记录**：影响多个技能的决策（调用模型、技能拆分、验收模式）记录在本文或 `docs/adr/`。
-- **弃用**：归档到 `skills/zh-CN/_archive/`，并在原索引和文档中说明替代技能。
+- **弃用**：直接从仓库删除技能包和对应 `docs/` 说明，并在原索引中说明替代技能；不在仓库内保留归档副本。
 - **指标**：入口行数 <500、技能重叠对数、触发歧义案例、docs/SKILL 重复率、验收 eval 通过率。
 - **评审**：新增技能先回答契约；与现有技能重叠时，先改边界或合并，不直接新增。
 - **规则生命周期**：规则说明适用条件和所解决的问题；模型或工具能力变化后，以实际任务评估必要性，删除失效或重复的约束。

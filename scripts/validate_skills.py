@@ -580,7 +580,7 @@ def check_indexes(root: Path, skills: list[Skill], issues: list[Issue]) -> None:
 
     check_skill_table(readme, text, skills, "索引", issues, require_invocation=True)
 
-    guide = root / "skills/zh-CN/workflow/ask-me/SKILL.md"
+    guide = root / "skills/zh-CN/workflow/pick-skill/SKILL.md"
     if guide.is_file():
         check_skill_table(
             guide,
@@ -749,7 +749,7 @@ def check_definition_separation(root: Path, skills: list[Skill], issues: list[Is
 
     index_paths = [
         root / "README.md",
-        root / "skills/zh-CN/workflow/ask-me/SKILL.md",
+        root / "skills/zh-CN/workflow/pick-skill/SKILL.md",
         root / "docs/maintenance.md",
     ]
     for path in index_paths:

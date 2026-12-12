@@ -3,8 +3,8 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-ASSETS = REPO_ROOT / "skills/zh-CN/workflow/agent-model-routing/assets"
-REFERENCE = REPO_ROOT / "skills/zh-CN/workflow/agent-model-routing/references/model-routing.md"
+ASSETS = REPO_ROOT / "skills/zh-CN/workflow/model-routing/assets"
+REFERENCE = REPO_ROOT / "skills/zh-CN/workflow/model-routing/references/model-routing.md"
 ROLES = {"leader", "designer", "builder", "reviewer"}
 LEVELS = {"small", "medium", "large"}
 EFFORTS = {"inherit", "low", "medium", "high", "xhigh", "max"}
