@@ -19,7 +19,7 @@ hosts:
     host: 192.0.2.10
     user: deploy
     port: 22
-    identity_file: ~/.ssh/id_ed25519   # 可选
+    identity_file: ~/.ssh/id_ed25519
 ```
 
 | 字段 | 必填 | 规则 |
@@ -54,7 +54,7 @@ hosts:
 
 ## sudo 认证
 
-- 不保存 sudo 密码，也不把密码写入命令、环境变量或文件。
+- 不保存 sudo 密码，也不把密码写入命令或文件。
 - 需要 sudo 时先用 `sudo -n` 检查免密是否可用；需要密码时，请用户在自己的终端完成认证（如 `sudo -v`）或为特定命令配置 `NOPASSWD`，再重试。
 - 技能不通过聊天索要 sudo 密码，不把交互式密码提示嵌入非交互命令。
 

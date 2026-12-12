@@ -1,0 +1,46 @@
+version: 1
+
+environments:
+  test:
+    broker:
+      host: mqtt-test.example.com
+      port: 1883
+      username: test
+      password: CHANGE_ME
+      tls:
+        enabled: false
+    defaults:
+      qos: 1
+      retain: false
+  prod:
+    broker:
+      host: mqtt-prod.example.com
+      port: 1883
+      username: prod
+      password: CHANGE_ME
+      tls:
+        enabled: true
+    defaults:
+      qos: 1
+      retain: false
+
+recipients:
+  test-device:
+    environment: test
+    topic: devices/test/messages
+    ip: 192.168.1.101
+
+sources:
+  test-source:
+    environment: test
+    topics:
+      - devices/+/state
+      - devices/+/event
+    qos: 1
+
+targets:
+  test-target:
+    environment: test
+    topic: mirror/devices/#
+    qos: 1
+    retain: false

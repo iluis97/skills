@@ -1,12 +1,10 @@
 import importlib.util
 import json
-import os
 import subprocess
 import sys
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / "skills/zh-CN/tools/mqtt/scripts/mqtt.py"
@@ -22,7 +20,6 @@ def connection_args(**overrides):
         "host": "broker.local",
         "port": None,
         "username": None,
-        "password_env": None,
         "tls": None,
         "ca_file": None,
         "client_id": None,
@@ -32,6 +29,7 @@ def connection_args(**overrides):
         "source_env": None,
         "dest_env": None,
         "topic": None,
+        "qos": None,
         "dest_topic": None,
         "source_qos": None,
         "dest_qos": None,
@@ -55,6 +53,13 @@ class MqttParserTests(unittest.TestCase):
         args = self.parse("subscribe", "--env", "test", "--topic", "a/+", "--topic", "b/#", "--format", "jsonl")
         self.assertEqual(args.topic, ["a/+", "b/#"])
         self.assertEqual(args.format, "jsonl")
+        self.assertIsNone(args.qos)
+
+    def test_subscribe_accepts_named_source(self) -> None:
+        args = self.parse("subscribe", "--source", "prod-sensors", "--count", "3")
+        self.assertEqual(args.source, "prod-sensors")
+        self.assertIsNone(args.topic)
+        self.assertIsNone(args.qos)
 
     def test_relay_defaults_to_jsonl(self) -> None:
         args = self.parse(
@@ -82,7 +87,7 @@ class MqttConnectionTests(unittest.TestCase):
         self.assertEqual(connection.port, 1883)
         self.assertFalse(connection.tls_enabled)
 
-    def test_environment_connection_reads_password_env(self) -> None:
+    def test_environment_connection_reads_password(self) -> None:
         config = {
             "environments": {
                 "test": {
@@ -90,23 +95,68 @@ class MqttConnectionTests(unittest.TestCase):
                         "host": "env.local",
                         "port": 1884,
                         "username": "user",
-                        "password_env": "MQTT_TEST_PASSWORD",
+                        "password": "secret",
                     }
                 }
             },
             "recipients": {},
         }
         args = connection_args(env="test", host=None, port=None)
-        with patch.dict(os.environ, {"MQTT_TEST_PASSWORD": "secret"}):
-            connection = mqtt_skill.connection_from_args(config, args)
+        connection = mqtt_skill.connection_from_args(config, args)
         self.assertEqual(connection.host, "env.local")
         self.assertEqual(connection.port, 1884)
         self.assertEqual(connection.username, "user")
         self.assertEqual(connection.password, "secret")
 
+    def test_password_env_is_rejected(self) -> None:
+        config = {
+            "environments": {
+                "test": {
+                    "broker": {
+                        "host": "env.local",
+                        "username": "user",
+                        "password_env": "MQTT_TEST_PASSWORD",
+                    }
+                }
+            },
+            "recipients": {},
+        }
+        args = connection_args(env="test", host=None)
+        with self.assertRaises(mqtt_skill.ConfigError):
+            mqtt_skill.connection_from_args(config, args)
+
     def test_missing_host_fails(self) -> None:
         with self.assertRaises(mqtt_skill.ConfigError):
             mqtt_skill.connection_from_args({}, connection_args(host=None))
+
+    def test_environments_use_independent_passwords(self) -> None:
+        config = {
+            "environments": {
+                "test": {
+                    "broker": {
+                        "host": "test.local",
+                        "username": "test-user",
+                        "password": "test-secret",
+                    }
+                },
+                "prod": {
+                    "broker": {
+                        "host": "prod.local",
+                        "username": "prod-user",
+                        "password": "prod-secret",
+                    }
+                },
+            },
+            "recipients": {},
+        }
+        test_connection = mqtt_skill.connection_from_args(
+            config, connection_args(env="test", host=None)
+        )
+        prod_connection = mqtt_skill.connection_from_args(
+            config, connection_args(env="prod", host=None)
+        )
+        self.assertEqual(test_connection.password, "test-secret")
+        self.assertEqual(prod_connection.password, "prod-secret")
 
     def test_ca_file_implies_tls(self) -> None:
         connection = mqtt_skill.connection_from_args({}, connection_args(ca_file="/tmp/ca.pem"))
@@ -155,6 +205,26 @@ class MqttConfigTests(unittest.TestCase):
         self.assertEqual(topic, "sink/messages")
         self.assertEqual(target_qos, 0)
         self.assertFalse(retain)
+
+    def test_subscribe_reuses_named_source(self) -> None:
+        args = connection_args(source="prod-sensors")
+        source_env, topics, qos = mqtt_skill.subscribe_source(self.config(), args)
+        self.assertEqual(source_env, "prod")
+        self.assertEqual(topics, ["sensors/#"])
+        self.assertEqual(qos, 1)
+
+    def test_subscribe_cli_topic_and_qos_override_named_source(self) -> None:
+        args = connection_args(source="prod-sensors", topic=["override/#"], qos=2)
+        _, topics, qos = mqtt_skill.subscribe_source(self.config(), args)
+        self.assertEqual(topics, ["override/#"])
+        self.assertEqual(qos, 2)
+
+    def test_subscribe_direct_defaults_to_qos_zero(self) -> None:
+        args = connection_args(topic=["a/#"])
+        source_env, topics, qos = mqtt_skill.subscribe_source(self.config(), args)
+        self.assertIsNone(source_env)
+        self.assertEqual(topics, ["a/#"])
+        self.assertEqual(qos, 0)
 
     def test_cli_source_topic_overrides_named_source(self) -> None:
         args = connection_args(

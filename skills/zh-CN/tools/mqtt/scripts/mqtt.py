@@ -150,7 +150,7 @@ def update_environment(config, args):
     broker = mapping(env.setdefault("broker", {}), "broker")
     defaults = mapping(env.setdefault("defaults", {}), "defaults")
     tls = mapping(broker.setdefault("tls", {}), "tls")
-    for key in ("host", "port", "username", "password_env"):
+    for key in ("host", "port", "username"):
         value = getattr(args, key)
         if value is not None:
             broker[key] = value
@@ -227,7 +227,6 @@ def add_connection_args(parser, prefix="", env_help="使用已保存环境"):
     parser.add_argument(f"--{dash}host", dest=f"{prefix}host", help="Broker 地址；给出后可不使用环境")
     parser.add_argument(f"--{dash}port", dest=f"{prefix}port", type=int, help="Broker 端口，默认 1883")
     parser.add_argument(f"--{dash}username", dest=f"{prefix}username")
-    parser.add_argument(f"--{dash}password-env", dest=f"{prefix}password_env", help="保存密码的环境变量名")
     parser.add_argument(f"--{dash}tls", dest=f"{prefix}tls", action=argparse.BooleanOptionalAction, default=None)
     parser.add_argument(f"--{dash}ca-file", dest=f"{prefix}ca_file")
     parser.add_argument(f"--{dash}client-id", dest=f"{prefix}client_id")
@@ -241,7 +240,6 @@ def connection_from_args(config, args, prefix="", env_name=None):
     host = getattr(args, f"{prefix}host")
     port = getattr(args, f"{prefix}port")
     username = getattr(args, f"{prefix}username")
-    password_env = getattr(args, f"{prefix}password_env")
     tls_flag = getattr(args, f"{prefix}tls")
     ca_file = getattr(args, f"{prefix}ca_file")
     client_id = getattr(args, f"{prefix}client_id")
@@ -251,19 +249,12 @@ def connection_from_args(config, args, prefix="", env_name=None):
     if env_name:
         env = entry(config, "environments", env_name)
         broker = mapping(env.get("broker"), "broker")
+        if "password_env" in broker:
+            raise ConfigError("配置不再支持 password_env；请把密码写入 broker.password")
         host = host if host is not None else broker.get("host")
         port = port if port is not None else broker.get("port", 1883)
         username = username if username is not None else broker.get("username")
-        if password_env:
-            password = os.environ.get(password_env)
-            if password is None:
-                raise ConfigError(f"密码环境变量未设置：{password_env}")
-        else:
-            password = broker.get("password")
-            if password is None and broker.get("password_env"):
-                password = os.environ.get(broker["password_env"])
-                if password is None:
-                    raise ConfigError(f"密码环境变量未设置：{broker['password_env']}")
+        password = broker.get("password")
         tls = mapping(broker.get("tls", {}), "tls")
         tls_enabled = tls_flag if tls_flag is not None else tls.get("enabled", False)
         ca_file = ca_file if ca_file is not None else tls.get("ca_file")
@@ -276,10 +267,6 @@ def connection_from_args(config, args, prefix="", env_name=None):
         port = 1883 if port is None else port
         keepalive = 30 if keepalive is None else keepalive
         tls_enabled = bool(tls_flag)
-        if password_env:
-            password = os.environ.get(password_env)
-            if password is None:
-                raise ConfigError(f"密码环境变量未设置：{password_env}")
         label = f"直连={host}"
 
     if ca_file and tls_flag is False:
@@ -490,12 +477,34 @@ def publish(config, args):
         client.loop_stop()
 
 
-def subscribe(config, args):
-    mqtt = require_paho()
-    connection = connection_from_args(config, args)
-    topics = list(args.topic)
+def resolve_source(config, name, env_name=None, topics=None, qos=None):
+    item = entry(config, "sources", name) if name else {}
+    env_name = env_name or item.get("environment")
+    topics = list(topics) if topics else []
+    if not topics:
+        configured = item.get("topics")
+        if isinstance(configured, list):
+            topics = list(configured)
+        elif item.get("topic"):
+            topics = [item["topic"]]
+    if not topics:
+        raise ConfigError("请指定 --topic 或已保存的 --source")
     for topic in topics:
         validate_subscribe_filter(topic)
+    qos = qos if qos is not None else item.get("qos", 0)
+    if type(qos) is not int or qos not in (0, 1, 2):
+        raise ConfigError("source 的 QoS 必须是 0、1 或 2")
+    return env_name, topics, qos
+
+
+def subscribe_source(config, args):
+    return resolve_source(config, args.source, args.env, args.topic, args.qos)
+
+
+def subscribe(config, args):
+    mqtt = require_paho()
+    env_name, topics, qos = subscribe_source(config, args)
+    connection = connection_from_args(config, args, env_name=env_name)
     client = create_client(mqtt, connection)
     stop = threading.Event()
     output_lock = threading.Lock()
@@ -504,7 +513,7 @@ def subscribe(config, args):
     def on_connect(client, userdata, flags, reason_code, properties):
         if reason_code.is_failure:
             return
-        client.subscribe([(topic, args.qos) for topic in topics])
+        client.subscribe([(topic, qos) for topic in topics])
         print(f"已连接 {connection.host}:{connection.port}，订阅 {', '.join(topics)}", file=sys.stderr, flush=True)
 
     def on_message(client, userdata, msg):
@@ -532,23 +541,7 @@ def subscribe(config, args):
 
 
 def relay_source(config, args):
-    item = entry(config, "sources", args.source) if args.source else {}
-    env_name = args.source_env or item.get("environment")
-    topics = list(args.topic) if args.topic else []
-    if not topics:
-        configured = item.get("topics")
-        if isinstance(configured, list):
-            topics = list(configured)
-        elif item.get("topic"):
-            topics = [item["topic"]]
-    if not topics:
-        raise ConfigError("请指定 --topic 或已保存的 --source")
-    for topic in topics:
-        validate_subscribe_filter(topic)
-    qos = args.source_qos if args.source_qos is not None else item.get("qos", 0)
-    if type(qos) is not int or qos not in (0, 1, 2):
-        raise ConfigError("source 的 QoS 必须是 0、1 或 2")
-    return env_name, topics, qos
+    return resolve_source(config, args.source, args.source_env, args.topic, args.source_qos)
 
 
 def relay_target(config, args):
@@ -717,14 +710,13 @@ def parser():
     )
     actions = root.add_subparsers(dest="action", required=True)
 
-    config = actions.add_parser("config", help="管理环境、接收方、source 和 target")
+    config = actions.add_parser("config", help="管理环境、接收方、source（订阅配置）和 target")
     commands = config.add_subparsers(dest="command", required=True)
     env = commands.add_parser("set-env", help="新增或更新环境")
     env.add_argument("name")
     env.add_argument("--host")
     env.add_argument("--port", type=int, choices=range(1, 65536), metavar="PORT")
     env.add_argument("--username")
-    env.add_argument("--password-env")
     env.add_argument("--tls", action=argparse.BooleanOptionalAction, default=None)
     env.add_argument("--ca-file")
     env.add_argument("--topic")
@@ -735,7 +727,7 @@ def parser():
     recipient.add_argument("--environment")
     recipient.add_argument("--topic")
     recipient.add_argument("--ip")
-    source = commands.add_parser("set-source", help="新增或更新 relay source")
+    source = commands.add_parser("set-source", help="新增或更新订阅 source（subscribe/relay 共用）")
     source.add_argument("name")
     source.add_argument("--environment")
     source.add_argument("--topic", action="append", help="可重复；允许 + 和 #")
@@ -764,8 +756,9 @@ def parser():
 
     subscribe_parser = actions.add_parser("subscribe", help="订阅并接收消息")
     add_connection_args(subscribe_parser)
-    subscribe_parser.add_argument("--topic", action="append", required=True, help="可重复；允许 + 和 #")
-    subscribe_parser.add_argument("--qos", type=int, choices=(0, 1, 2), default=0, help="订阅 QoS，默认 0")
+    subscribe_parser.add_argument("--source", help="已保存的 source 名称；复用其环境和主题")
+    subscribe_parser.add_argument("--topic", action="append", help="可重复；允许 + 和 #；使用 --source 时可省略")
+    subscribe_parser.add_argument("--qos", type=int, choices=(0, 1, 2), default=None, help="订阅 QoS；默认 0 或 source 配置")
     subscribe_parser.add_argument("--count", type=int, help="收到指定条数后退出")
     subscribe_parser.add_argument("--duration", type=float, help="运行指定秒数后退出")
     subscribe_parser.add_argument("--format", choices=("text", "jsonl"), default="text")
