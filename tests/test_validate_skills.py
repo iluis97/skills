@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import sys
 import tempfile
 import unittest
@@ -22,20 +24,42 @@ def add_skill(
     lang: str = "zh-CN",
     manual: bool = True,
     with_reference: bool = False,
-    description: str = "用一句话说明这个技能能做什么。",
+    description: str | None = None,
 ) -> Path:
     package = root / "skills" / lang / category / name
-    reference_line = "\n- 需要时读取[补充资料](references/notes.md)。" if with_reference else ""
+    if description is None:
+        description = (
+            "用一句话说明这个技能能做什么。"
+            if lang == "zh-CN"
+            else "Explain in one sentence what this skill does."
+        )
+    if with_reference:
+        reference_line = (
+            "\n- 需要时读取[补充资料](references/notes.md)。"
+            if lang == "zh-CN"
+            else "\n- Read the [supporting notes](references/notes.md) when needed."
+        )
+    else:
+        reference_line = ""
     frontmatter = f"---\nname: {name}\ndescription: {description}\n"
     if manual:
         frontmatter += "disable-model-invocation: true\n"
     frontmatter += "---\n"
-    body = (
-        f"{frontmatter}\n# {name}\n\n"
-        "## 适用与不适用\n\n- 适用：测试场景。\n- 不适用：其他场景。\n\n"
-        f"## 主体\n\n- 按步骤执行。{reference_line}\n\n"
-        "## 交付\n\n- 说明结果。\n"
-    )
+    if lang == "zh-CN":
+        body = (
+            f"{frontmatter}\n# {name}\n\n"
+            "## 适用与不适用\n\n- 适用：测试场景。\n- 不适用：其他场景。\n\n"
+            f"## 主体\n\n- 按步骤执行。{reference_line}\n\n"
+            "## 交付\n\n- 说明结果。\n"
+        )
+    else:
+        body = (
+            f"{frontmatter}\n# {name}\n\n"
+            "## Applicability\n\n- Applies: test scenarios.\n"
+            "- Does not apply: other scenarios.\n\n"
+            f"## Body\n\n- Follow the steps.{reference_line}\n\n"
+            "## Delivery\n\n- Report the result.\n"
+        )
     write(package / "SKILL.md", body)
     policy = "\npolicy:\n  allow_implicit_invocation: false\n" if manual else ""
     write(
@@ -71,6 +95,25 @@ class ValidatorTests(unittest.TestCase):
 
     def test_valid_repo_passes(self) -> None:
         self.assertEqual(errors(self.root), [])
+
+    def test_english_skill_passes(self) -> None:
+        root = Path(self.tmp.name) / "english"
+        add_skill(root, name="english", lang="en")
+        self.assertEqual(errors(root), [])
+
+    def test_english_skill_requires_english_sections(self) -> None:
+        root = Path(self.tmp.name) / "english-sections"
+        package = add_skill(root, name="english", lang="en")
+        skill = package / "SKILL.md"
+        write(skill, skill.read_text(encoding="utf-8").replace("## Delivery", "## 交付"))
+        self.assertTrue(any("缺少章节" in issue for issue in errors(root)))
+
+    def test_english_skill_needs_applies_markers(self) -> None:
+        root = Path(self.tmp.name) / "english-applies"
+        package = add_skill(root, name="english", lang="en")
+        skill = package / "SKILL.md"
+        write(skill, skill.read_text(encoding="utf-8").replace("- Does not apply:", "- Other:"))
+        self.assertTrue(any("不适用" in issue for issue in errors(root)))
 
     def test_auto_skill_omits_policy_fields(self) -> None:
         root = Path(self.tmp.name) / "auto"
@@ -176,6 +219,29 @@ class ValidatorTests(unittest.TestCase):
             (guide / "SKILL.md")
             .read_text(encoding="utf-8")
             .replace("| productivity | `foo` | 测试 |\n", ""),
+        )
+        self.assertTrue(any("pick-skill" in issue or "技能总览" in issue for issue in errors(root)))
+
+    def test_english_skill_guide_must_list_every_skill(self) -> None:
+        root = Path(self.tmp.name) / "english-guide"
+        add_skill(root, name="foo", lang="en")
+        guide = add_skill(root, name="pick-skill", category="workflow", lang="en")
+        table = (
+            "| Category | Skill | Best for |\n"
+            "| --- | --- | --- |\n"
+            "| productivity | `foo` | Testing |\n"
+            "| workflow | `pick-skill` | Navigation |"
+        )
+        write(
+            guide / "SKILL.md",
+            (guide / "SKILL.md").read_text(encoding="utf-8").replace("- Follow the steps.", table),
+        )
+        self.assertEqual(errors(root), [])
+        write(
+            guide / "SKILL.md",
+            (guide / "SKILL.md")
+            .read_text(encoding="utf-8")
+            .replace("| productivity | `foo` | Testing |\n", ""),
         )
         self.assertTrue(any("pick-skill" in issue or "技能总览" in issue for issue in errors(root)))
 

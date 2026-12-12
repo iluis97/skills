@@ -38,8 +38,21 @@ LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 FENCE_RE = re.compile(r"(?ms)^[ \t]*(`{3,}|~{3,})[^\n]*\n.*?^[ \t]*\1[^\n]*(?:\n|$)")
 INLINE_CODE_RE = re.compile(r"`([^`\n]*)`")
 SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
-REQUIRED_SECTIONS = ("适用与不适用", "交付")
-EXECUTION_HEADINGS = {"适用与不适用", "交付"}
+SECTION_NAMES = {
+    "zh-CN": ("适用与不适用", "交付"),
+    "en": ("Applicability", "Delivery"),
+}
+APPLICABILITY_MARKERS = {
+    "zh-CN": (r"适用[:：]", r"不适用[:：]"),
+    "en": (r"Applies[:：]", r"Does not apply[:：]"),
+}
+GUIDE_HEADERS = {
+    "zh-CN": {"分类", "技能", "适合的任务"},
+    "en": {"Category", "Skill", "Best for"},
+}
+EXECUTION_HEADINGS = {
+    heading for headings in SECTION_NAMES.values() for heading in headings
+}
 PROVIDER_NAMES = re.compile(r"\b(herdr|rex|hc|plain)\b", re.IGNORECASE)
 AGENT_NAMES = re.compile(r"\b(pi|codex|claude|opencode|gemini|aider)\b", re.IGNORECASE)
 QUOTED_RE = re.compile(r"“[^”]*”|「[^」]*」|『[^』]*』|\"[^\"\n]*\"")
@@ -304,18 +317,22 @@ def check_package_layout(skill: Skill, issues: list[Issue]) -> None:
     for nested in skill.package.rglob("AGENTS.md"):
         issues.append(Issue("error", "nested-agents", str(nested), "技能包内不得放 AGENTS.md"))
 
-    for section in REQUIRED_SECTIONS:
+    sections = SECTION_NAMES.get(skill.lang, SECTION_NAMES["zh-CN"])
+    for section in sections:
         pattern = re.compile(rf"^##\s+(?:\d+\.\s*)?{re.escape(section)}\s*$", re.MULTILINE)
         if not pattern.search(skill.body):
             issues.append(Issue("error", "section", path, f"缺少章节 ## {section}"))
 
-    applicable = section_body(skill.body, "适用与不适用")
-    if not re.search(r"(?m)^\s*[-*]?\s*适用[:：]", applicable):
+    applicable = section_body(skill.body, sections[0])
+    applies_marker, not_applies_marker = APPLICABILITY_MARKERS.get(
+        skill.lang, APPLICABILITY_MARKERS["zh-CN"]
+    )
+    if not re.search(rf"(?m)^\s*[-*]?\s*{applies_marker}", applicable):
         issues.append(Issue("error", "section-applicable", path, "## 适用与不适用 缺少“适用”说明"))
-    if not re.search(r"(?m)^\s*[-*]?\s*不适用[:：]", applicable):
+    if not re.search(rf"(?m)^\s*[-*]?\s*{not_applies_marker}", applicable):
         issues.append(Issue("error", "section-not-applicable", path, "## 适用与不适用 缺少“不适用”说明"))
 
-    delivery = section_body(skill.body, "交付")
+    delivery = section_body(skill.body, sections[1])
     if not delivery.strip():
         issues.append(Issue("error", "section-delivery-empty", path, "## 交付 内容为空"))
     elif "```" not in delivery and not re.search(r"(?m)^\s*[-*]\s+\S", delivery):
@@ -434,12 +451,12 @@ def check_skill_table(
     label: str,
     issues: list[Issue],
     require_invocation: bool,
+    language: str = "zh-CN",
 ) -> None:
-    headers = {"分类", "技能"}
     if require_invocation:
-        headers |= {"用途", "调用"}
+        headers = {"分类", "技能", "用途", "调用"}
     else:
-        headers |= {"适合的任务"}
+        headers = GUIDE_HEADERS.get(language, GUIDE_HEADERS["zh-CN"])
     rows = parse_table(text, headers)
     if rows is None:
         issues.append(Issue("error", "index-table", str(path), f"{label}缺少技能表"))
@@ -523,16 +540,18 @@ def check_indexes(root: Path, skills: list[Skill], issues: list[Issue]) -> None:
 
     check_skill_table(readme, text, skills, "索引", issues, require_invocation=True)
 
-    guide = root / "skills/zh-CN/workflow/pick-skill/SKILL.md"
-    if guide.is_file():
-        check_skill_table(
-            guide,
-            guide.read_text(encoding="utf-8"),
-            skills,
-            "技能总览",
-            issues,
-            require_invocation=False,
-        )
+    for language in sorted(LANGUAGES):
+        guide = root / "skills" / language / "workflow" / "pick-skill" / "SKILL.md"
+        if guide.is_file():
+            check_skill_table(
+                guide,
+                guide.read_text(encoding="utf-8"),
+                skills,
+                "技能总览",
+                issues,
+                require_invocation=False,
+                language=language,
+            )
 
 
 def check_auto_entry(skills: list[Skill], issues: list[Issue]) -> None:
@@ -689,8 +708,11 @@ def check_definition_separation(root: Path, skills: list[Skill], issues: list[Is
 
     index_paths = [
         root / "README.md",
-        root / "skills/zh-CN/workflow/pick-skill/SKILL.md",
         root / "docs/maintenance.md",
+        *(
+            root / "skills" / language / "workflow" / "pick-skill" / "SKILL.md"
+            for language in sorted(LANGUAGES)
+        ),
     ]
     for path in index_paths:
         if not path.is_file():
