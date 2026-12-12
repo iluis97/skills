@@ -1,24 +1,16 @@
 {
   "version": 1,
-  "defaults": {
-    "model": "inherit",
-    "reasoning_effort": "inherit"
-  },
   "roles": {
-    "leader": {
-      "model": "inherit",
-      "reasoning_effort": "inherit"
-    },
     "designer": {
-      "model": "inherit",
+      "model": "opus",
       "reasoning_effort": "high"
     },
     "builder": {
-      "model": "inherit",
+      "model": "sonnet",
       "reasoning_effort": "medium"
     },
     "reviewer": {
-      "model": "inherit",
+      "model": "opus",
       "reasoning_effort": "high"
     }
   },
@@ -43,34 +35,6 @@
       },
       "reviewer": {
         "reasoning_effort": "xhigh"
-      }
-    }
-  },
-  "hosts": {
-    "claude-code": {
-      "roles": {
-        "designer": {
-          "model": "opus"
-        },
-        "builder": {
-          "model": "sonnet"
-        },
-        "reviewer": {
-          "model": "opus"
-        }
-      }
-    },
-    "codex": {
-      "roles": {
-        "designer": {
-          "model": "inherit"
-        },
-        "builder": {
-          "model": "inherit"
-        },
-        "reviewer": {
-          "model": "inherit"
-        }
       }
     }
   }

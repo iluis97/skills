@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import posixpath
 import re
 import subprocess
 import sys
@@ -428,52 +427,6 @@ def check_links(skill: Skill, issues: list[Issue]) -> None:
             )
 
 
-def normalized_paragraphs(text: str) -> set[str]:
-    paragraphs: set[str] = set()
-    for block in re.split(r"\n\s*\n", strip_markdown_code(text)):
-        lines = [
-            line
-            for line in block.splitlines()
-            if line.strip() and not line.lstrip().startswith("#")
-        ]
-        if not lines or all(line.lstrip().startswith("|") for line in lines):
-            continue
-        block = "\n".join(lines)
-        block = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", block)
-        block = re.sub(r"^[\s>*+\-\d.]+", "", block)
-        normalized = re.sub(r"\s+", "", block)
-        if len(normalized) >= 40:
-            paragraphs.add(normalized)
-    return paragraphs
-
-
-def check_docs(skill: Skill, root: Path, issues: list[Issue]) -> None:
-    docs_path = root / "docs" / skill.category / skill.name / "README.md"
-    if not docs_path.is_file():
-        issues.append(Issue("error", "missing-docs", str(docs_path), "缺少使用说明"))
-        return
-    text = docs_path.read_text(encoding="utf-8")
-    targets = {unquote(t.partition("#")[0]) for t in iter_links(text)}
-    if not any((docs_path.parent / target).resolve() == skill.skill_md.resolve() for target in targets if target):
-        issues.append(Issue("error", "docs-link", str(docs_path), "使用说明没有链接到技能入口"))
-    for _, title in HEADING_RE.findall(text):
-        clean = re.sub(r"^\d+\.\s*", "", title).strip()
-        if clean in EXECUTION_HEADINGS:
-            issues.append(
-                Issue("error", "docs-duplicate-rules", str(docs_path), f"使用说明重复执行章节 {clean!r}")
-            )
-    duplicated = normalized_paragraphs(skill.body) & normalized_paragraphs(text)
-    for _ in duplicated:
-        issues.append(
-            Issue(
-                "warning",
-                "docs-skill-duplicate",
-                str(docs_path),
-                "使用说明与 SKILL.md 有完全相同的段落；规则只在 SKILL.md 维护",
-            )
-        )
-
-
 def check_skill_table(
     path: Path,
     text: str,
@@ -484,7 +437,7 @@ def check_skill_table(
 ) -> None:
     headers = {"分类", "技能"}
     if require_invocation:
-        headers |= {"调用", "使用说明"}
+        headers |= {"用途", "调用"}
     else:
         headers |= {"适合的任务"}
     rows = parse_table(text, headers)
@@ -494,7 +447,7 @@ def check_skill_table(
 
     expected = {(skill.category, skill.name) for skill in skills}
     seen: set[tuple[str, str]] = set()
-    expected_columns = 5 if require_invocation else 3
+    expected_columns = 4 if require_invocation else 3
     for cells in rows:
         if len(cells) < expected_columns:
             issues.append(Issue("error", "index-row", str(path), f"{label}表格列数不足: {cells}"))
@@ -531,14 +484,6 @@ def check_skill_table(
                     f"{name} 调用方式应为 {expected_value}，实际 {invocation!r}",
                 )
             )
-        expected_link = f"docs/{category}/{name}/README.md"
-        targets = {
-            posixpath.normpath(unquote(target.partition("#")[0]))
-            for target in iter_links("|".join(cells))
-            if not target.startswith(("#", "//")) and not SCHEME_RE.match(target)
-        }
-        if expected_link not in targets:
-            issues.append(Issue("error", "index-link", str(path), f"{label}缺少或错误链接 {expected_link}"))
 
     for category, name in sorted(expected - seen):
         issues.append(Issue("error", "index-missing", str(path), f"{label}缺少技能 {category}/{name}"))
@@ -572,12 +517,6 @@ def check_indexes(root: Path, skills: list[Skill], issues: list[Issue]) -> None:
                 )
             )
     links = {unquote(t.partition("#")[0]) for t in iter_links(text)}
-    for skill in skills:
-        docs_rel = f"docs/{skill.category}/{skill.name}/README.md"
-        if docs_rel not in links:
-            issues.append(Issue("error", "readme-index", "README.md", f"索引缺少 {docs_rel}"))
-        if "_archive/" in docs_rel:
-            issues.append(Issue("error", "archive-index", "README.md", "归档技能不得进入索引"))
     for link in links:
         if "_archive/" in link:
             issues.append(Issue("error", "archive-index", "README.md", f"索引链接到归档内容: {link}"))
@@ -727,9 +666,6 @@ def check_definition_separation(root: Path, skills: list[Skill], issues: list[Is
         references = skill.package / "references"
         if references.is_dir():
             paths.extend(sorted(references.rglob("*.md")))
-        docs_path = root / "docs" / skill.category / skill.name / "README.md"
-        if docs_path.is_file():
-            paths.append(docs_path)
         for path in paths:
             if not path.is_file():
                 continue
@@ -940,7 +876,6 @@ def validate_repo(root: Path) -> list[Issue]:
         check_invocation(skill, issues)
         check_links(skill, issues)
         check_wording(skill, issues)
-        check_docs(skill, root, issues)
     check_uniqueness(skills, issues)
     check_bilingual(skills, issues)
     check_auto_entry(skills, issues)

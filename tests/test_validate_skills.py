@@ -44,19 +44,12 @@ def add_skill(
     )
     if with_reference:
         write(package / "references" / "notes.md", "# 补充资料\n")
-    write(
-        root / "docs" / category / name / "README.md",
-        f"# {name}\n\n[技能入口](../../../skills/{lang}/{category}/{name}/SKILL.md)\n",
-    )
     readme = root / "README.md"
     existing = readme.read_text(encoding="utf-8") if readme.exists() else "# 测试仓库\n\n"
     if "| 分类 | 技能 |" not in existing:
-        existing += "| 分类 | 技能 | 用途 | 调用 | 使用说明 |\n| --- | --- | --- | --- | --- |\n"
+        existing += "| 分类 | 技能 | 用途 | 调用 |\n| --- | --- | --- | --- |\n"
     invocation = "手动" if manual else "自动"
-    row = (
-        f"| {category} | `{name}` | 测试技能 | {invocation} | "
-        f"[说明](docs/{category}/{name}/README.md) |\n"
-    )
+    row = f"| {category} | `{name}` | 测试技能 | {invocation} |\n"
     if row not in existing:
         existing += row
     write(readme, existing)
@@ -128,10 +121,6 @@ class ValidatorTests(unittest.TestCase):
             ),
         )
         self.assertTrue(any("越出技能包" in issue for issue in errors(self.root)))
-
-    def test_missing_docs_fails(self) -> None:
-        (self.root / "docs/productivity/foo/README.md").unlink()
-        self.assertTrue(any("使用说明" in issue for issue in errors(self.root)))
 
     def test_missing_root_index_fails(self) -> None:
         write(self.root / "README.md", "# empty\n")
@@ -211,13 +200,13 @@ class ValidatorTests(unittest.TestCase):
         self.assertTrue(any("根指示" in issue for issue in errors(self.root)))
 
     def test_docs_broken_link_fails(self) -> None:
-        docs = self.root / "docs/productivity/foo/README.md"
-        write(docs, docs.read_text(encoding="utf-8") + "\n[缺失](../../../nope.md)\n")
+        docs = self.root / "docs/notes/link-check.md"
+        write(docs, "# link\n\n[缺失](../../nope.md)\n")
         self.assertTrue(any("不存在" in issue for issue in errors(self.root)))
 
     def test_docs_broken_anchor_fails(self) -> None:
-        docs = self.root / "docs/productivity/foo/README.md"
-        write(docs, docs.read_text(encoding="utf-8") + "\n[安装](../../../README.md#不存在)\n")
+        docs = self.root / "docs/notes/link-check.md"
+        write(docs, "# link\n\n[安装](../../README.md#不存在)\n")
         self.assertTrue(any("锚点" in issue for issue in errors(self.root)))
 
     def test_automatic_entry_must_be_code_like_me(self) -> None:
@@ -294,20 +283,6 @@ class ValidatorTests(unittest.TestCase):
         write(skill, skill.read_text(encoding="utf-8") + "\nherdr\n")
         self.assertTrue(any("具体后端名称" in issue for issue in errors(root)))
 
-    def test_exact_duplicate_paragraph_warns(self) -> None:
-        paragraph = "这是一段足够长的规则说明，用来验证文档与技能入口不会重复维护同一段文字，也不应把同一份规则写在两个地方。"
-        skill = self.package / "SKILL.md"
-        write(skill, skill.read_text(encoding="utf-8").replace("## 交付", f"{paragraph}\n\n## 交付"))
-        docs = self.root / "docs/productivity/foo/README.md"
-        write(docs, docs.read_text(encoding="utf-8") + f"\n{paragraph}\n")
-        issues = v.validate_repo(self.root)
-        self.assertTrue(
-            any(
-                issue.level == "warning" and issue.code == "docs-skill-duplicate"
-                for issue in issues
-            )
-        )
-
     def test_emphasis_word_fails(self) -> None:
         skill = self.package / "SKILL.md"
         write(skill, skill.read_text(encoding="utf-8").replace("## 交付", "IMPORTANT：先备份。\n\n## 交付"))
@@ -347,8 +322,8 @@ class ValidatorTests(unittest.TestCase):
         )
 
     def test_legacy_runtime_path_fails(self) -> None:
-        docs = self.root / "docs/productivity/foo/README.md"
-        write(docs, docs.read_text(encoding="utf-8") + "\n数据在 `~/agent-data/skills/foo/`。\n")
+        docs = self.root / "docs/notes/runtime-path.md"
+        write(docs, "# runtime\n\n数据在 `~/agent-data/skills/foo/`。\n")
         self.assertTrue(
             any(issue.code == "runtime-path" for issue in v.validate_repo(self.root))
         )

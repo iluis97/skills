@@ -23,7 +23,7 @@ disable-model-invocation: true
 ## 发起连接
 
 - 使用用户本次指定的 IP/主机名或已保存昵称，以及已确认用户名和端口（默认 22）；同一目标复用已确认信息。不替换为示例或上次连接，多个候选先确认。只有地址或昵称配置缺用户名时简短询问一次；不默认 `root`，不从本地账号推断，不轮流尝试。
-- 构造命令前确认本地操作系统、Shell 和 SSH 客户端，阅读 [references/commands.md](references/commands.md) 中匹配环境的部分，按实际 Shell 规则引用参数，不将不可信文本拼接为 Shell 代码。缺少客户端时说明并给出下一步，不自动安装。复用已有 SSH 配置、ssh-agent 和默认身份；仅在用户指定密钥或配置明确标识时传 `-i`，不读取私钥内容。
+- 构造命令前确认本地操作系统、Shell 和 SSH 客户端，按 [references/commands.md](references/commands.md) 选择 POSIX 或 PowerShell 示例；Windows `cmd` 下建议改用 PowerShell。按实际 Shell 规则引用参数，不将不可信文本拼接为 Shell 代码。缺少客户端时说明并给出下一步，不自动安装。复用已有 SSH 配置、ssh-agent 和默认身份；仅在用户指定密钥或配置明确标识时传 `-i`，不读取私钥内容。
 - 发起有超时限制的非交互连接：`BatchMode=yes`、`ConnectTimeout=10`、`ConnectionAttempts=1`；显式设置端口和 `HostName`，禁用本地命令与转发。新主机密钥可用 `accept-new` 记录；需要交互确认时给用户原生命令，不用 `StrictHostKeyChecking=no` 绕过。
 - 用户已给出具体远程操作时直接执行，不额外建立会话检查连接；仅要求连接时执行最小远程命令。按 SSH 错误、远程输出和命令状态区分连接失败与操作失败；仅连接时，最小命令退出码为零且输出含可识别标记才报告成功。按需建立短暂命令会话，不保留交互式终端；报告时说明会话已结束。
 
