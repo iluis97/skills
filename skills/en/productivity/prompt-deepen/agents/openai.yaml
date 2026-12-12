@@ -1,0 +1,5 @@
+interface:
+  display_name: "Deepen the Task"
+  short_description: "Make tasks deeper, not bigger: add expert practice, primary sources, methods, and verification"
+policy:
+  allow_implicit_invocation: false

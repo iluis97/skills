@@ -1,0 +1,5 @@
+interface:
+  display_name: "Agent Session"
+  short_description: "Open an attachable session for any external CLI agent and deliver a task"
+policy:
+  allow_implicit_invocation: false

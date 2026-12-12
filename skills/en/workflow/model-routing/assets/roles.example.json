@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "roles": {
+    "designer": {
+      "model": "opus",
+      "reasoning_effort": "high"
+    },
+    "builder": {
+      "model": "sonnet",
+      "reasoning_effort": "medium"
+    },
+    "reviewer": {
+      "model": "opus",
+      "reasoning_effort": "high"
+    }
+  },
+  "complexity": {
+    "small": {
+      "designer": {
+        "reasoning_effort": "medium"
+      },
+      "builder": {
+        "reasoning_effort": "medium"
+      },
+      "reviewer": {
+        "reasoning_effort": "medium"
+      }
+    },
+    "large": {
+      "designer": {
+        "reasoning_effort": "xhigh"
+      },
+      "builder": {
+        "reasoning_effort": "high"
+      },
+      "reviewer": {
+        "reasoning_effort": "xhigh"
+      }
+    }
+  }
+}

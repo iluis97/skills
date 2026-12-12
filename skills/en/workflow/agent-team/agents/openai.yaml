@@ -1,0 +1,5 @@
+interface:
+  display_name: "Agent Team"
+  short_description: "Coordinates design, coding, and acceptance roles across development handoffs and independent review"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "MQTT Pub/Sub"
+  short_description: "Manage MQTT environments and recipients; publish, subscribe, and forward between Brokers"
+policy:
+  allow_implicit_invocation: false

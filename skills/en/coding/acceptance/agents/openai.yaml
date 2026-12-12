@@ -1,0 +1,5 @@
+interface:
+  display_name: "Acceptance"
+  short_description: "Independently check a goal, proposal, or code and report evidence-based conclusions and gaps"
+policy:
+  allow_implicit_invocation: false

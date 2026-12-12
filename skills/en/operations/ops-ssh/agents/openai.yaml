@@ -1,0 +1,5 @@
+interface:
+  display_name: "SSH Remote Operations"
+  short_description: "Connect by nickname/address, guide connection troubleshooting, run authorized remote operations"
+policy:
+  allow_implicit_invocation: false

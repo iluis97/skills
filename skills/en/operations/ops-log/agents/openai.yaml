@@ -1,0 +1,5 @@
+interface:
+  display_name: "Log Diagnostics"
+  short_description: "Locate service problems from logs, code, and recent changes, backed by reviewable evidence"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Code Like Me"
+  short_description: "Apply user and project coding conventions to real changes; not read-only analysis or doc maintenance"

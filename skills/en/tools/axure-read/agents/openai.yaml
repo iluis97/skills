@@ -1,0 +1,5 @@
+interface:
+  display_name: "Read Axure Prototypes"
+  short_description: "Read Axure/Axhub prototypes link by link and organize page content, notes, and interactions"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Agent Factory"
+  short_description: "Turn requirements into issue contracts, execute in isolation, merge after acceptance passes"
+policy:
+  allow_implicit_invocation: false

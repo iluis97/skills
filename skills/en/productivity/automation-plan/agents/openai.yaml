@@ -1,0 +1,5 @@
+interface:
+  display_name: "Automation Design"
+  short_description: "Design recurring daily processes as AI automation, starting from goals in four steps"
+policy:
+  allow_implicit_invocation: false

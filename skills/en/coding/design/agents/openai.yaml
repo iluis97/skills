@@ -1,0 +1,5 @@
+interface:
+  display_name: "Technical Design"
+  short_description: "Design technical proposals from the current project state: tradeoffs, boundaries, validation plan"
+policy:
+  allow_implicit_invocation: false

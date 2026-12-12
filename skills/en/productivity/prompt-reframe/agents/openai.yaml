@@ -1,0 +1,5 @@
+interface:
+  display_name: "Terminology Reframe"
+  short_description: "Reframe your work with expert terminology and terms from adjacent fields, with verifiable sources"
+policy:
+  allow_implicit_invocation: false

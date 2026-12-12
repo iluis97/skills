@@ -1,0 +1,5 @@
+interface:
+  display_name: "Java Diagnostics"
+  short_description: "Diagnose anomalies in running Java services layer by layer, preferring Arthas"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Commit"
+  short_description: "Group uncommitted changes by unit, generate messages, commit group by group after confirmation"
+policy:
+  allow_implicit_invocation: false

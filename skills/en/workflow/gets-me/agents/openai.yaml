@@ -1,0 +1,5 @@
+interface:
+  display_name: "Understand Me"
+  short_description: "States goal, problem, and scope, separating facts from inferences to surface misunderstandings"
+policy:
+  allow_implicit_invocation: false

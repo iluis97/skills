@@ -1,0 +1,8 @@
+# Docker Log Sources
+
+Only for Docker sources. Execute according to the service, instance, time window, and keywords determined in the main skill's [Establish the Scope and Collect](../SKILL.md#1-establish-the-scope-and-collect); the general collection and evidence rules still apply.
+
+- Locate Docker services by container name, Compose service, and project labels, fixing the container identity. When a service has multiple instances, preserve the instance distinction. Use `docker logs` for container output; for historical file logs, prefer the log directory that the container mounts onto the host.
+- Pin the time window with `docker logs --since/--until --timestamps`, then filter complete events by keyword; this includes stdout/stderr, so check the log driver, retention, and rotation limits. When continuous observation is needed, use `--follow`, having first bounded the observation period, termination condition, and command timeout, and exit when it expires; results cover only the actual observation range.
+- For historical files, use `docker inspect` to check the mount target and host source, and locate and read complete events according to the fixed time range and keywords. When there are many mounted directories, narrow the candidates by service and mount relationship instead of directly scanning all mounted directories.
+- When a mount is missing, a historical container has been deleted and its original mount cannot be confirmed, or permissions or retention are insufficient, state the verified scope and the gap. Do not silently switch to Docker logs and claim coverage of the historical time window; add other sources only when the source coverage has been verified and matches the user's goal.

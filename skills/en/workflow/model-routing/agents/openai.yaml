@@ -1,0 +1,5 @@
+interface:
+  display_name: "Model Routing"
+  short_description: "Resolves each role's model and reasoning effort by complexity from config or built-in defaults"
+policy:
+  allow_implicit_invocation: false

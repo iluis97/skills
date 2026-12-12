@@ -1,0 +1,5 @@
+interface:
+  display_name: "Rewrite History"
+  short_description: "Split, merge, and reorder existing commits and complete messages, keeping file content unchanged"
+policy:
+  allow_implicit_invocation: false

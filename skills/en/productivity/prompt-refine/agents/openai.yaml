@@ -1,0 +1,5 @@
+interface:
+  display_name: "Prompt Upgrade"
+  short_description: "Upgrade vague prompts into executable, verifiable task descriptions without padding"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,9 @@
+# Troubleshooting
+
+- The scripts require Node.js and Playwright. First check which installed modules are available; you can also run `npm install --no-save --no-package-lock playwright` in `agent-data/cache/axure-read/` under the user's home directory, then run `npx playwright install chromium`. Follow the current environment and user requirements before installing dependencies or browsers; do not assume network access. The scripts also support `AXURE_PLAYWRIGHT_PATH` pointing to the Playwright package directory or entry file.
+- The scripts use DOM loading rather than waiting for the network to be idle, so persistent network connections should not inevitably cause a timeout. To increase the wait time, use `--wait-ms 10000`. Screenshots and text may still miss content that is lazily loaded or obscured, and should be verified.
+- Axure players often use iframes; first check the page list and each frame's URL, title, and text; player notices may obscure the page. The scripts only attempt to dismiss the notice named "知道了" and do not handle login or other business popups.
+- URL parameters must be passed as a single complete shell argument, especially `&`, `#`, and spaces. In PowerShell, wrap the entire URL in single quotes.
+- When login or a permission denial is encountered, ask the user to log in in a suitable browser, or use the authorized browser capability provided by the current environment; do not bypass permissions. The script's standalone browser does not automatically inherit the user's browser login state.
+- A screenshot is the currently visible state of the page; dynamic panels, scroll regions, interactions, and conditional content may not be complete. Verify items with a browser when needed, and mark them when they cannot be verified.
+- In Windows Node ESM, importing a local absolute path should be converted to a file URL; this script uses require resolution to avoid importing Windows paths directly.

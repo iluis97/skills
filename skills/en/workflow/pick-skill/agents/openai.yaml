@@ -1,0 +1,5 @@
+interface:
+  display_name: "Pick a Skill"
+  short_description: "Recommends a skill, invocation method, and inputs for a task; advice only, does not execute"
+policy:
+  allow_implicit_invocation: false
