@@ -4,7 +4,7 @@
 
 ## 目录
 
-- 目录依次取：用户本次明确指定的目录、环境变量 `WORK_SUMMARY_DIR`、当前用户主目录下的 `agent-data/skills/work-summary/records/`。默认目录在 Windows 通常为 `C:\Users\<用户名>\agent-data\skills\work-summary\records\`。
+- 目录依次取：用户本次明确指定的目录、环境变量 `WORK_SUMMARY_DIR`、`$AGENT_DATA_HOME/data/work-summary/records/`；`AGENT_DATA_HOME` 未设置时默认 `~/agent-data`。Windows 通常为 `C:\Users\<用户名>\agent-data\data\work-summary\records\`。
 - 将目录展开并解析为绝对路径。环境变量需为绝对路径；配置无效或目录不可访问时说明原因，请用户指定可用目录，不静默改存其他位置。本次指定的目录不自动写入全局配置。
 - 不同项目的同日记录放在同一文件中，每项注明项目。工作记录放在技能安装目录之外，采用 UTF-8。
 

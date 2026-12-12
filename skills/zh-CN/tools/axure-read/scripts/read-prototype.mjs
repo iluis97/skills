@@ -7,21 +7,41 @@ const os = require('node:os');
 const { spawn } = require('node:child_process');
 const { fileURLToPath } = require('node:url');
 
+function agentDataRoot() {
+  return path.resolve(process.env.AGENT_DATA_HOME || path.join(os.homedir(), 'agent-data'));
+}
+function skillPath(kind, skill) {
+  return path.join(agentDataRoot(), kind, skill);
+}
 function parseArgs(args) {
-  const opts = { output: path.join(os.homedir(), 'agent-data', 'skills', 'axure-read', 'output', `axure-read-${Date.now()}`), wait: 5000, urls: [] };
+  const runId = `axure-read-${Date.now()}`;
+  const opts = {
+    runId,
+    output: path.join(skillPath('data', 'axure-read'), 'output', runId),
+    logFile: path.join(skillPath('logs', 'axure-read'), `${runId}.log`),
+    wait: 5000,
+    urls: [],
+  };
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--output' || args[i] === '--wait-ms') {
+    if (args[i] === '--output' || args[i] === '--wait-ms' || args[i] === '--log-file') {
       if (!args[i + 1]) throw new Error(`Missing value for ${args[i]}`);
       if (args[i] === '--output') opts.output = path.resolve(args[++i]);
+      else if (args[i] === '--log-file') opts.logFile = path.resolve(args[++i]);
       else opts.wait = Number(args[++i]);
     } else if (args[i].startsWith('--')) throw new Error(`Unknown option: ${args[i]}`);
     else opts.urls.push(args[i]);
   }
-  if (!opts.urls.length || !Number.isFinite(opts.wait) || opts.wait < 0) throw new Error('Usage: node read-prototype.mjs [--output DIR] [--wait-ms N] URL [URL ...]');
+  if (!opts.urls.length || !Number.isFinite(opts.wait) || opts.wait < 0) throw new Error('Usage: node read-prototype.mjs [--output DIR] [--log-file PATH] [--wait-ms N] URL [URL ...]');
   return opts;
 }
+function makeLogger(file) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  return message => {
+    try { fs.appendFileSync(file, `${new Date().toISOString()} ${message}\n`); } catch (_) {}
+  };
+}
 function loadPlaywright() {
-  const candidates = [process.env.AXURE_PLAYWRIGHT_PATH, 'playwright', path.join(os.homedir(), 'agent-data', 'skills', 'axure-read', 'cache', 'node_modules', 'playwright')].filter(Boolean);
+  const candidates = [process.env.AXURE_PLAYWRIGHT_PATH, 'playwright', path.join(skillPath('cache', 'axure-read'), 'node_modules', 'playwright')].filter(Boolean);
   for (const candidate of candidates) {
     try { return require(candidate); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; }
   }
@@ -60,8 +80,11 @@ async function runOfficial(url, pageName, dir) {
     });
   });
 }
+let log = () => {};
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
+  log = makeLogger(opts.logFile);
+  log(`start urls=${opts.urls.length} output=${opts.output}`);
   fs.mkdirSync(opts.output, { recursive: true });
   const { chromium } = loadPlaywright();
   const browser = await chromium.launch({ headless: true });
@@ -109,11 +132,14 @@ async function main() {
       catch (e) { result.official = { status: 'failed', error: e.message }; }
       fs.writeFileSync(path.join(dir, 'page.json'), JSON.stringify(result, null, 2), 'utf8');
       results.push(result);
-      console.log(`${result.index}: ${result.status} ${url}${result.error ? ' - ' + result.error : ''}`);
+      const line = `${result.index}: ${result.status} ${url}${result.error ? ' - ' + result.error : ''}`;
+      console.log(line);
+      log(line);
     }
   } finally { await browser.close(); }
   fs.writeFileSync(path.join(opts.output, 'manifest.json'), JSON.stringify(results.map(({frames, ...r}) => r), null, 2), 'utf8');
   console.log(`Output: ${opts.output}`);
+  log(`done output=${opts.output} statuses=${results.map(r => r.status).join(',')}`);
   if (results.some(r => r.status !== 'captured')) process.exitCode = 1;
 }
-main().catch(e => { console.error(e.message); process.exitCode = 1; });
+main().catch(e => { console.error(e.message); log(`error ${e.message}`); process.exitCode = 1; });

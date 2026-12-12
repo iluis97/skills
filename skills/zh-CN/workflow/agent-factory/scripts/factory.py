@@ -21,7 +21,15 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-DEFAULT_HOME = Path(os.environ.get("FACTORY_HOME", "~/.factory")).expanduser()
+def agent_data_root() -> Path:
+    return Path(os.environ.get("AGENT_DATA_HOME", "~/agent-data")).expanduser()
+
+
+DEFAULT_HOME = Path(
+    os.environ.get("FACTORY_HOME") or agent_data_root() / "state" / "agent-factory"
+).expanduser()
+DEFAULT_WORK_HOME = agent_data_root() / "work" / "agent-factory" / "worktrees"
+DEFAULT_LOG_HOME = agent_data_root() / "logs" / "agent-factory"
 STATUSES = {
     "draft",
     "confirmed",
@@ -284,6 +292,35 @@ def home_path(value: str) -> Path:
     return Path(value).expanduser().resolve()
 
 
+def using_default_home(args: argparse.Namespace) -> bool:
+    return home_path(args.home) == DEFAULT_HOME.resolve()
+
+
+def work_home(args: argparse.Namespace) -> Path:
+    value = getattr(args, "work_home", None)
+    if value:
+        return Path(value).expanduser().resolve()
+    if using_default_home(args):
+        return DEFAULT_WORK_HOME
+    return home_path(args.home) / "worktrees"
+
+
+def log_home(args: argparse.Namespace) -> Path:
+    value = getattr(args, "log_home", None)
+    if value:
+        return Path(value).expanduser().resolve()
+    if using_default_home(args):
+        return DEFAULT_LOG_HOME
+    return home_path(args.home) / "logs"
+
+
+def log_event(args: argparse.Namespace, run_id: str, event: str) -> None:
+    target = log_home(args) / f"{run_id}.log"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("a", encoding="utf-8") as stream:
+        stream.write(f"{now()} {event}\n")
+
+
 def run_dir_for(home: Path, run_id: str) -> Path:
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", run_id) or ".." in run_id:
         raise FactoryError(f"run 标识只能包含字母、数字、点、下划线和连字符：{run_id!r}")
@@ -479,6 +516,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
     print(f"repo: {repo} (base: {base})")
     print("next: 补全合同并让用户确认，然后运行：")
     print(f"  python3 scripts/factory.py confirm --run {run_id}")
+    log_event(args, run_id, f"plan repo={repo} base={base}")
     return 0
 
 
@@ -525,6 +563,7 @@ def cmd_confirm(args: argparse.Namespace) -> int:
     print("confirmed: 用户确认后不再需要验收确认")
     print("next: 发布 issue")
     print(f"  python3 scripts/factory.py publish --run {manifest['run_id']}")
+    log_event(args, manifest["run_id"], f"confirm v{version} sha={digest}")
     return 0
 
 
@@ -588,6 +627,7 @@ def cmd_publish(args: argparse.Namespace) -> int:
             )
         else:
             print(f"local issue: {run_dir / 'issue.md'}")
+        log_event(args, manifest["run_id"], f"publish dry-run provider={provider}")
         return 0
 
     created = now()
@@ -661,6 +701,7 @@ def cmd_publish(args: argparse.Namespace) -> int:
     print(f"issue: {issue_line(issue)}")
     print("next: 创建隔离 worktree")
     print(f"  python3 scripts/factory.py start --run {manifest['run_id']}")
+    log_event(args, manifest["run_id"], f"publish provider={issue['provider']} id={issue['id']}")
     return 0
 
 
@@ -814,6 +855,7 @@ def cmd_claim(args: argparse.Namespace) -> int:
     print(f"contract: {digest}")
     print("next: 创建隔离 worktree")
     print(f"  python3 scripts/factory.py start --run {run_id}")
+    log_event(args, run_id, f"claim provider={issue['provider']} id={issue['id']}")
     return 0
 
 
@@ -836,7 +878,7 @@ def cmd_start(args: argparse.Namespace) -> int:
         manifest.get("requirement", repo.name),
     )
     branch = f"factory/{clean_slug(manifest['run_id'], 60)}/{clean_slug(title, 40)}"
-    worktree = home / "worktrees" / manifest["run_id"] / repo.name
+    worktree = work_home(args) / manifest["run_id"] / repo.name
     if worktree.exists():
         raise FactoryError(f"worktree 路径已存在：{worktree}")
     try:
@@ -861,6 +903,7 @@ def cmd_start(args: argparse.Namespace) -> int:
     print(f"branch: {branch}")
     print(f"acceptance: {', '.join(item['id'] for item in manifest['acceptance'])}")
     print("next: 在 worktree 中调用 agent-team；Reviewer 只按合同验收")
+    log_event(args, manifest["run_id"], f"start worktree={worktree} branch={branch}")
     return 0
 
 
@@ -937,6 +980,7 @@ def cmd_mark(args: argparse.Namespace) -> int:
         raise FactoryError("没有可记录的变更")
     write_manifest(run_dir, manifest)
     print(status_card(manifest))
+    log_event(args, manifest["run_id"], f"mark status={manifest['status']}")
     return 0
 
 
@@ -984,7 +1028,15 @@ def build_parser() -> argparse.ArgumentParser:
     common.add_argument(
         "--home",
         default=str(DEFAULT_HOME),
-        help="run 和 worktree 的根目录；默认 $FACTORY_HOME 或 ~/.factory",
+        help="run 根目录；默认 $FACTORY_HOME 或 $AGENT_DATA_HOME/state/agent-factory",
+    )
+    common.add_argument(
+        "--work-home",
+        help="worktree 根目录；默认 $AGENT_DATA_HOME/work/agent-factory/worktrees",
+    )
+    common.add_argument(
+        "--log-home",
+        help="运行日志目录；默认 $AGENT_DATA_HOME/logs/agent-factory",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

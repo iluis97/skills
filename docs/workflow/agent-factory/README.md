@@ -92,6 +92,7 @@ python3 scripts/factory.py mark --run <run> \
 - **分支保护要求人工 review 怎么办？** 停在 `merge_ready` 并报告，不绕过分支保护。
 - **一个需求涉及多个仓库怎么办？** 每个仓库一个 run/issue，用 `--parent-run` 关联；不要为了并行把原子变更拆成假独立 issue。
 - **合并后 worktree 怎么清理？** 用 `git -C <repo> worktree remove <path>`；V1 不自动删除，保留现场便于复核。
+- **运行数据放在哪里？** run 在 `$AGENT_DATA_HOME/state/agent-factory/`，worktree 在 `$AGENT_DATA_HOME/work/agent-factory/`，日志在 `$AGENT_DATA_HOME/logs/agent-factory/`。
 - **脚本会替我调用 agent-team 吗？** 不会。脚本负责合同、issue、worktree 和状态；实际角色执行由宿主调用 `agent-team`。
 
 ## 验证

@@ -24,7 +24,7 @@ Agent 先确认目标与运行环境，再读取包内 `references/commands.md` 
 
 ## 昵称配置
 
-全局配置位于 `~/agent-data/skills/ops-ssh/config.yaml`（Windows 为 `%USERPROFILE%\agent-data\skills\ops-ssh\config.yaml`）。示例：
+全局配置位于 `$AGENT_DATA_HOME/config/ops-ssh/config.yaml`（默认 `~/agent-data`；Windows 为 `%USERPROFILE%\agent-data\config\ops-ssh\config.yaml`）。示例：
 
 ```yaml
 version: 1
@@ -45,7 +45,7 @@ hosts:
 - **什么操作会先确认？** 只读查看类直接执行；写文件、改配置、重启服务、清理数据等变更类先列命令征得确认。
 - **认证失败会自动改配置吗？** 不会。按错误给出下一步，密钥生成与公钥安装由用户在终端执行。
 - **主机密钥变化怎么办？** 停止并说明不匹配，不自动删除记录或关闭校验。
-- **昵称保存在哪里？** 全局配置 `~/agent-data/skills/ops-ssh/config.yaml`；旧路径不读取、不迁移。
+- **昵称保存在哪里？** 全局配置 `$AGENT_DATA_HOME/config/ops-ssh/config.yaml`（默认 `~/agent-data`）。
 - **会保存 sudo 密码吗？** 不会。需要 sudo 时先在终端完成认证或使用免密 sudo。
 - **昵称和 `~/.ssh/config` 的 Host 是一回事吗？** 不是，昵称只服务 ops-ssh，不修改 OpenSSH 配置。
 

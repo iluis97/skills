@@ -17,6 +17,7 @@ import shutil
 import sys
 from dataclasses import asdict
 from datetime import datetime
+from pathlib import Path
 from typing import Mapping, Sequence
 
 from backends import LaunchError, list_providers, select_provider
@@ -50,6 +51,40 @@ EPILOG = "\n".join(
         "运行 --list-backends 查看后端、能力、私有选项和复用目标。",
     ]
 )
+
+
+def agent_data_root() -> Path:
+    return Path(os.environ.get("AGENT_DATA_HOME", "~/agent-data")).expanduser()
+
+
+def session_log_path(args: argparse.Namespace) -> Path:
+    if args.log_file:
+        return Path(args.log_file).expanduser()
+    return agent_data_root() / "logs" / "agent-session" / f"{datetime.now():%Y-%m-%d}.jsonl"
+
+
+def write_log(args: argparse.Namespace, result, cwd: str) -> None:
+    if not (args.log or args.log_file):
+        return
+    target = session_log_path(args)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    entry = {
+        "ts": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "skill": "agent-session",
+        "backend": result.provider,
+        "session": result.session,
+        "placement": result.placement,
+        "state": result.state or result.status,
+        "delivery": result.delivery,
+        "cwd": cwd,
+        "dry_run": bool(result.details.get("dry_run")),
+    }
+    with target.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    try:
+        os.chmod(target, 0o600)
+    except OSError:
+        pass
 
 
 def sanitize_name(value: str) -> str:
@@ -151,6 +186,15 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--focus", action="store_true", help="创建后切换焦点；默认保持当前焦点")
     parser.add_argument("--dry-run", action="store_true", help="只生成计划，不执行")
     parser.add_argument("--json", action="store_true", help="输出 JSON")
+    parser.add_argument(
+        "--log",
+        action="store_true",
+        help="把本次启动写入 $AGENT_DATA_HOME/logs/agent-session/YYYY-MM-DD.jsonl",
+    )
+    parser.add_argument(
+        "--log-file",
+        help="指定 JSONL 日志路径；默认使用 logs/agent-session/ 下的日期文件",
+    )
     parser.add_argument("--list-backends", action="store_true", help="列出实现层已注册的后端")
     args = parser.parse_args(argv)
     if not args.list_backends and not args.agent:
@@ -267,6 +311,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     except LaunchError as exc:
         print(f"错误：{exc}", file=sys.stderr)
         return EXIT_LAUNCH
+
+    write_log(args, result, cwd)
 
     if args.json:
         print(json.dumps(asdict(result), ensure_ascii=False, indent=2))

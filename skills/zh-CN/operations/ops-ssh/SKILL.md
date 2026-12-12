@@ -15,7 +15,7 @@ disable-model-invocation: true
 
 ## 昵称配置
 
-- 用户给出昵称时，读取用户级配置 `~/agent-data/skills/ops-ssh/config.yaml`（Windows `%USERPROFILE%\agent-data\skills\ops-ssh\config.yaml`），按[昵称配置参考](references/hosts-config.md)解析 `host`、`user`、`port` 和可选 `identity_file`；连接仍使用显式 `HostName` 和 `user@host`。
+- 用户给出昵称时，读取用户级配置 `$AGENT_DATA_HOME/config/ops-ssh/config.yaml`（默认 `~/agent-data`；Windows `%USERPROFILE%\agent-data\config\ops-ssh\config.yaml`），按[昵称配置参考](references/hosts-config.md)解析 `host`、`user`、`port` 和可选 `identity_file`；连接仍使用显式 `HostName` 和 `user@host`。
 - 命中昵称后，用户本次显式给出的字段覆盖配置；地址冲突时先确认一次。未命中昵称且目标是不含 `.`/`:` 的单段名称时，简短询问一次是按主机名连接还是先保存配置；IP 或含 `.`/`:` 的主机名按原方式连接。
 - 只有用户明确要求时才保存、修改或删除昵称，连接本身不改配置。配置缺失或无效时报告路径与原因，不猜测、不静默忽略；用户同时给出 IP 时仍可按原方式连接。
 - 配置不保存密码、口令或私钥内容；`identity_file` 只记录路径。sudo 认证不写入配置，按参考中的边界处理。

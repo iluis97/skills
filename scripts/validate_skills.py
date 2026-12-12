@@ -66,6 +66,10 @@ SECRET_PATTERNS = (
     re.compile(r"\bsk-[A-Za-z0-9]{20,}\b"),
     re.compile(r"(?i)\bpassword\s*[:=]\s*[\"'][^\"'\s${}<>]{6,}[\"']"),
 )
+LEGACY_PATH_PATTERNS = (
+    re.compile(r"agent-data[/\\]skills(?:[/\\]|$)"),
+    re.compile(r"(?:~[/\\])?\.factory(?:[/\\]|$)"),
+)
 
 
 @dataclass(frozen=True)
@@ -797,6 +801,39 @@ def check_wording(skill: Skill, issues: list[Issue]) -> None:
             )
 
 
+def check_runtime_paths(root: Path, issues: list[Issue]) -> None:
+    paths = list(iter_repo_files(root, ".md"))
+    for path in sorted((root / "skills").rglob("*")):
+        if path.is_file() and path.suffix in {".py", ".mjs", ".js", ".sh", ".yaml", ".yml"}:
+            paths.append(path)
+    seen: set[Path] = set()
+    for path in paths:
+        if "_archive" in path.parts or "audit" in path.parts:
+            continue
+        resolved = path.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        for number, line in enumerate(text.splitlines(), 1):
+            match = next(
+                (pattern.search(line) for pattern in LEGACY_PATH_PATTERNS if pattern.search(line)),
+                None,
+            )
+            if match:
+                issues.append(
+                    Issue(
+                        "error",
+                        "runtime-path",
+                        str(path),
+                        f"第 {number} 行数据路径不符合约定 {match.group(0)!r}；使用 $AGENT_DATA_HOME/<用途>/<skill>/",
+                    )
+                )
+
+
 def check_uniqueness(skills: list[Skill], issues: list[Issue]) -> None:
     seen: dict[tuple[str, str], Skill] = {}
     for skill in skills:
@@ -911,6 +948,7 @@ def validate_repo(root: Path) -> list[Issue]:
     check_indexes(root, skills, issues)
     check_definition_separation(root, skills, issues)
     check_markdown_links(root, skills, issues)
+    check_runtime_paths(root, issues)
     check_json_files(root, issues)
     check_tracked_hygiene(root, issues)
     return issues

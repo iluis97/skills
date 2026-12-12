@@ -346,6 +346,13 @@ class ValidatorTests(unittest.TestCase):
             any(issue.code == "readme-duplicate-rules" for issue in v.validate_repo(self.root))
         )
 
+    def test_legacy_runtime_path_fails(self) -> None:
+        docs = self.root / "docs/productivity/foo/README.md"
+        write(docs, docs.read_text(encoding="utf-8") + "\n数据在 `~/agent-data/skills/foo/`。\n")
+        self.assertTrue(
+            any(issue.code == "runtime-path" for issue in v.validate_repo(self.root))
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -8,7 +8,7 @@
 
 1. 用户在对话中的明确指定，例如“这次 reviewer 用 opus，思考强度 high”。
 2. 项目级 `<项目根>/.agent-team/roles.json`。
-3. 全局级 `~/agent-data/skills/model-routing/roles.json`；Windows 为 `%USERPROFILE%\agent-data\skills\model-routing\roles.json`。
+3. 全局级 `$AGENT_DATA_HOME/config/model-routing/roles.json`（默认 `~/agent-data`）；Windows 为 `%USERPROFILE%\agent-data\config\model-routing\roles.json`。
 4. 技能包内 [assets/roles.json](../assets/roles.json)。这是内置默认，升级技能时会被覆盖，不直接编辑。
 
 用户配置文件只有项目级和全局级两个位置；对话指定是运行时覆盖，技能包内 `assets/roles.json` 是内置兜底。配置可以只写需要覆盖的字段，未写的字段继续向下回退。项目级和全局级同时存在时按字段合并，项目级优先。

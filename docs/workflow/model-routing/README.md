@@ -38,7 +38,7 @@ reviewer: model=opus,    effort=high（hosts.claude-code.roles + roles）
 
 1. 用户在对话中的明确指定。
 2. 项目级 `<项目根>/.agent-team/roles.json`。
-3. 全局级 `~/agent-data/skills/model-routing/roles.json`；Windows 为 `%USERPROFILE%\agent-data\skills\model-routing\roles.json`。
+3. 全局级 `$AGENT_DATA_HOME/config/model-routing/roles.json`（默认 `~/agent-data`）；Windows 为 `%USERPROFILE%\agent-data\config\model-routing\roles.json`。
 4. 技能包内 `assets/roles.json`（内置默认，只读，升级会覆盖）。
 
 用户配置文件只有项目级和全局级两个位置；对话指定是运行时覆盖，技能包内 `assets/roles.json` 是内置兜底。配置可以只写需要覆盖的字段；项目级和全局级按字段合并，项目级优先。完整格式和宿主示例见[配置资料](../../../skills/zh-CN/workflow/model-routing/references/model-routing.md)，可复制模板见[roles.example.json](../../../skills/zh-CN/workflow/model-routing/assets/roles.example.json)。

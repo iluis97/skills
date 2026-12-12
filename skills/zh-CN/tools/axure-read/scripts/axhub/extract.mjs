@@ -37,8 +37,7 @@ const __dirname = path.dirname(__filename);
  * 获取 Playwright 安装目录（跨平台）
  */
 function getRunnerDir() {
-  const home = os.homedir();
-  return path.join(home, 'agent-data', 'skills', 'axure-read', 'cache');
+  return path.join(agentDataRoot(), 'cache', 'axure-read');
 }
 
 const RUNNER_DIR = getRunnerDir();
@@ -376,9 +375,13 @@ async function extractMarkdown(playwright, baseUrl, pageName, options = {}) {
 // CLI
 // ============================================================================
 
+function agentDataRoot() {
+  return path.resolve(process.env.AGENT_DATA_HOME || path.join(os.homedir(), 'agent-data'));
+}
+
 function parseArgs(argv) {
   const args = {
-    url: null, output: path.join(os.homedir(), 'agent-data', 'skills', 'axure-read', 'output', 'axure-export'), pages: [], all: false,
+    url: null, output: path.join(agentDataRoot(), 'data', 'axure-read', 'output', 'axure-export'), pages: [], all: false,
     advanced: false, screenshot: true, headless: true,
     connectCdp: null, verbose: false, help: false,
   };
@@ -424,7 +427,7 @@ Axure 原型数据提取工具
   --advanced   追加交互数据、组件标注、页面文本
 
 选项:
-  -o, --output DIR    输出目录 (默认: 用户目录/agent-data/skills/axure-read/output/axure-export)
+  -o, --output DIR    输出目录 (默认: $AGENT_DATA_HOME/data/axure-read/output/axure-export)
   --pages P1,P2       只提取指定页面 (逗号分隔)
   --all               提取全部页面
   --advanced          追加提取交互、标注、文本

@@ -29,6 +29,7 @@ disable-model-invocation: true
 - `contract.md`：可执行合同，包含目标、范围、非目标、验收清单、构建/验证、依赖、合并策略。
 - `issue`：合同冻结后的发布版本；`created_at` 是合同冻结时间，不是需求开始时间。
 - `manifest.json`：唯一运行事实源，记录需求、合同 hash、issue、worktree、verdict、patch-id、CI、合并读回和时间线。
+- 默认目录：run 在 `$AGENT_DATA_HOME/state/agent-factory/runs/`，worktree 在 `$AGENT_DATA_HOME/work/agent-factory/worktrees/`，运行日志在 `$AGENT_DATA_HOME/logs/agent-factory/`。`FACTORY_HOME` 只覆盖 run 根目录；`--work-home`、`--log-home` 分别覆盖 worktree 和日志目录。
 - 合同变更走新版本；发布后合同冻结，改合同必须新建 run；未发布时可用 `confirm --force` 升版本。
 - issue 被改导致 hash 不匹配时 `BLOCKED`，不静默接受。
 - 讨论和关键取舍用 `agent-team` 的决策日志记录；本技能不另造日志格式。

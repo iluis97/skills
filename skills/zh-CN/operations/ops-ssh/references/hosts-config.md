@@ -4,8 +4,8 @@
 
 ## 文件位置
 
-- Linux / macOS：`~/agent-data/skills/ops-ssh/config.yaml`
-- Windows：`%USERPROFILE%\agent-data\skills\ops-ssh\config.yaml`
+- Linux / macOS：`$AGENT_DATA_HOME/config/ops-ssh/config.yaml`（默认 `~/agent-data`）
+- Windows：`%USERPROFILE%\agent-data\config\ops-ssh\config.yaml`
 - WSL / Git Bash：使用各自 `$HOME` 下的同一相对路径，与 Windows 主目录独立。
 
 配置目录应为 `700`、文件应为 `600`（POSIX）。文件不存在时按“没有已保存昵称”处理，不自动创建。

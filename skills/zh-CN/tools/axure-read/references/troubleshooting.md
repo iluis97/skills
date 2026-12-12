@@ -1,6 +1,6 @@
 # 排障
 
-- 脚本需要 Node.js 和 Playwright。先检查可用的已安装模块；也可在用户目录下的 `agent-data/skills/axure-read/cache/` 执行 `npm install --no-save --no-package-lock playwright`，再执行 `npx playwright install chromium`。安装依赖或浏览器前遵守当前环境与用户要求；不要假定网络可用。脚本也支持 `AXURE_PLAYWRIGHT_PATH` 指向 Playwright 包目录或入口文件。
+- 脚本需要 Node.js 和 Playwright。先检查可用的已安装模块；也可在用户目录下的 `agent-data/cache/axure-read/` 执行 `npm install --no-save --no-package-lock playwright`，再执行 `npx playwright install chromium`。安装依赖或浏览器前遵守当前环境与用户要求；不要假定网络可用。脚本也支持 `AXURE_PLAYWRIGHT_PATH` 指向 Playwright 包目录或入口文件。
 - 脚本使用 DOM 加载而非等待网络空闲，持续网络连接不应导致必然超时。增加等待时间可使用 `--wait-ms 10000`。截图和文字仍可能缺少延迟加载或被遮挡的内容，应核对。
 - Axure 播放器常用 iframe，先检查页面列表和每个 frame 的 URL、标题、文字；播放器提示可遮挡页面。脚本只尝试关闭名为“知道了”的提示，不处理登录或其他业务弹窗。
 - URL 参数必须作为一个完整的 shell 参数传入，尤其是 `&`、`#` 和空格。PowerShell 中将整个 URL 用单引号包住。

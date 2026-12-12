@@ -24,9 +24,26 @@
 - **单一来源**：具体契约只写在 `SKILL.md`；README 只做导航，本文件只做检查项，不重复技能内容。
 - **可执行边界**：校验器检查章节是否存在、`交付` 是否用列表或代码块、调用字段和链接是否成立；内容是否准确、证据是否充分、相邻边界是否合理由评审判断。
 
+## 运行数据与路径
+
+技能运行时只写 `$AGENT_DATA_HOME`（默认 `~/agent-data`；Windows `%USERPROFILE%\agent-data`），先按用途分层，再按技能 ID 分目录：
+
+| 目录 | 内容 | 规则 |
+|---|---|---|
+| `config/<skill>/` | 用户编辑的配置 | 持久 |
+| `data/<skill>/` | 用户可见产物 | 持久；不自动删除 |
+| `cache/<skill>/` | 可重建缓存 | 可随时删除 |
+| `logs/<skill>/` | 运行日志 | 按技能分目录；不写密码、令牌、任务正文 |
+| `state/<skill>/` | manifest、索引、锁、可恢复状态 | 作为运行事实源 |
+| `work/<skill>/` | worktree、临时工作区 | 体积大，任务结束后可删 |
+
+路径优先级：命令参数 > 技能环境变量（如 `WORK_SUMMARY_DIR`、`FACTORY_HOME`）> `AGENT_DATA_HOME` > 默认值。项目内配置和证据留在项目：`.agent-team/roles.json`、`.audit/<task>.tsv`。
+
+日志文件名：日常 `<YYYY-MM-DD>.jsonl`，按 run `<run-id>.log`。stdout 仍是交付通道，文件日志只用于排查；日志不自动清理。
+
 ## 命名
 
-- 技能 ID 用小写 kebab-case，优先 `<领域>-<动作|对象>`；同领域共享前缀，在宿主 `/` 列表中按字母聚在一起，便于定位：`agent-*`、`git-*`、`ops-*`、`prompt-*`、`mqtt-*`、`axure-*`、`automation-*`。
+- 技能 ID 用小写 kebab-case，优先 `<领域>-<动作|对象>`；同领域共享前缀，在宿主 `/` 列表中按字母聚在一起，便于定位：`agent-*`、`git-*`、`ops-*`、`prompt-*`、`mqtt`、`axure-*`、`automation-*`。
 - 没有自然领域的技能用简短描述名，如 `plain-summary`、`work-summary`；后缀优先用动词（`commit`、`rewrite`、`refine`、`deepen`、`publish`、`read`）或名词（`team`、`factory`、`session`、`ssh`、`java`、`log`）。
 - 不用第一人称（`me`/`you`）、隐喻动词和 `-er`/`-or` 名词；领域前缀已表达范围时，后缀不再重复领域，也不用 `troubleshooting`、`automation`、`routing` 这类长后缀。
 - 保留名：`acceptance`、`code-like-me`、`gets-me`、`work-summary`。`code-like-me` 是唯一自动入口，`pick-skill` 是导航入口；两者改名需同步 `scripts/validate_skills.py` 与测试。

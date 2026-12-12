@@ -14,7 +14,7 @@ $axure-read https://example.axshare.com/abc
 
 每个链接是独立分析对象，按输入顺序分别定位、提取和整理；某个链接失败不妨碍其他链接。默认只分析链接所指页面，需要全项目时明确说明。
 
-默认把依赖缓存和抓取产物放在用户目录下的 `agent-data/skills/axure-read/`：依赖在 `cache/`，输出在 `output/`。可用 `--output` 指定其他输出目录。
+默认把缓存、产物和日志放在 `$AGENT_DATA_HOME`（默认 `~/agent-data`）下：依赖在 `cache/axure-read/`，输出在 `data/axure-read/output/`，运行日志在 `logs/axure-read/`。可用 `--output`、`--log-file` 指定其他位置。
 
 ## 常见问题
 
