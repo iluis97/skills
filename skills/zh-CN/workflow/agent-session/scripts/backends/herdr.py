@@ -9,6 +9,9 @@ from typing import Mapping, Sequence
 from .base import LaunchError, Provider, SessionRequest, SessionResult, delivery_from_sent
 from .util import (
     confirm_hc_task,
+    hc_poll_command,
+    hc_wait_command,
+    herdr_focus_command,
     option_value,
     parse_json_output,
     run_process,
@@ -68,8 +71,10 @@ class HerdrProvider(Provider):
                 f"会话创建在了意外的 space：期望 {space}，实际 {created_space}"
             )
         result.details["space"] = created_space
-        result.details["tab"] = created.get("tab")
+        tab = created.get("tab")
+        result.details["tab"] = tab
         result.details["terminal"] = terminal
+        result.enter = herdr_focus_command(herdr_app, terminal, tab)
         result.session = _session_label(
             created_space,
             created.get("tab"),
@@ -89,6 +94,9 @@ class HerdrProvider(Provider):
                     f"会话已创建（{terminal}），但读取状态失败：{exc}"
                 ) from exc
         result.status = _status(state)
+        result.state = result.status
+        result.wait = hc_wait_command(hc, terminal)
+        result.poll = hc_poll_command(hc, terminal)
         return result
 
 

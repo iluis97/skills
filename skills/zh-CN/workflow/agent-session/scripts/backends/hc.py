@@ -6,7 +6,14 @@ import shutil
 from typing import Mapping, Sequence
 
 from .base import LaunchError, SessionRequest, SessionResult, delivery_from_sent, Provider
-from .util import confirm_hc_task, parse_json_output, run_process
+from .util import (
+    confirm_hc_task,
+    hc_attach_command,
+    hc_poll_command,
+    hc_wait_command,
+    parse_json_output,
+    run_process,
+)
 
 
 class HcProvider(Provider):
@@ -28,7 +35,7 @@ class HcProvider(Provider):
         result = SessionResult(
             provider=self.name,
             session=request.name,
-            enter=f"hc attach {request.name}",
+            enter=hc_attach_command(hc, request.name),
             placement="new",
             command=command if dry_run else None,
             details={"dry_run": dry_run},
@@ -58,6 +65,9 @@ class HcProvider(Provider):
             except LaunchError as exc:
                 raise LaunchError(f"会话已启动（{request.name}），但读取状态失败：{exc}") from exc
         result.status = _status(state)
+        result.state = result.status
+        result.wait = hc_wait_command(hc, request.name)
+        result.poll = hc_poll_command(hc, request.name)
         result.details["terminal"] = state.get("address")
         return result
 

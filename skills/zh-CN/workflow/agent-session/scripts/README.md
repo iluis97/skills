@@ -46,7 +46,7 @@ python3 scripts/open_session.py \
 - `--list-backends` 列出注册表及每个后端的选项；可配合 `--json`。
 - 退出码：`0` 成功或送达未确认；`3` 启动错误；`4` 明确未送达；`2` 参数错误。
 
-核心只消费 `provider / session / placement / enter / delivery / status / screen_tail` 等通用字段；后端私有信息放在结果的 `details` 中。
+核心只消费 `provider / session / placement / state / wait / poll / enter / delivery / status / screen_tail` 等通用字段；后端私有信息放在结果的 `details` 中。
 
 ## 当前后端
 
@@ -54,12 +54,24 @@ python3 scripts/open_session.py \
 | --- | --- | --- | --- |
 | `herdr` | visible, attachable | 存在 `HC_TERMINAL_ID`，优先级 30 | 新建 space；显式 `space` 才在现有 space 加标签页 |
 | `rex` | visible, attachable | 存在 `REX_BLOCK`，优先级 20 | 新建 session；显式 `session` 才在现有 session 加 block |
-| `hc` | attachable, persistent | `hc` 可执行，优先级 10 | 新建终端；结果返回 `hc attach <name>` |
+| `hc` | attachable, persistent | `hc` 可执行，优先级 10 | 新建终端；结果返回 `attach` 命令 |
 | `plain` | command | 兜底，优先级 0 | 不创建会话，只返回命令 |
 
 同时存在多个标记时取优先级最高者；优先级相同时按注册表顺序取先注册者。
 
 默认在隔离单元内新建：`herdr` 的 space、`rex` 的 session、`hc` 的终端。后端不查找、不猜测、不回退到当前选中或调用方所在的现有容器；新建失败就报错，不自动改用现有会话。只有调用方显式传入目标选项时才复用现有容器，结果用 `placement` 标明 `new` 或 `existing`。
+
+`enter` 是进入命令：`herdr` 优先选中新标签页，取不到标签页时聚焦终端；`rex` 聚焦新 block；`hc` 返回 `attach` 命令。
+
+### 等待与轮询
+
+启动结果同时是会话卡片：`state`、`wait`、`poll` 让宿主和用户知道现在什么状态、怎么等一次、没有等待能力时怎么查。
+
+- 有 `wait` 时只运行一次；返回仍在运行或无法确认时再用 `poll`。不要写轮询循环，也不要根据屏幕文本猜完成。
+- `hc wait` 返回 `reason=message` 表示等待期间收到消息，不是完成；处理消息后按需再等。
+- `herdr` / `hc`：`wait` 为 `hc wait <target> --json --timeout 180`，`poll` 为 `hc get <target> --json`。
+- `rex`：没有 turn 级 `wait`（原生 `rex wait` 只等进程退出，不能判断 agent 一轮结束）；`poll` 为 `program_status` 查询。返回空记录表示 agent 未报告状态，交回宿主轮询或查看屏幕。
+- `plain`：不创建会话，没有 `wait` / `poll`。
 
 ### 后端私有选项
 
@@ -125,6 +137,7 @@ herdr-app do tab.new --name <name> --space <space> --folder <cwd> \
 - 显式目标与返回的 space 不一致时报错，不把会话留在错误位置。
 - 默认 `--focus false`；传 `--focus` 时改为 `true`。
 - 创建后用 `hc get <terminal>` 轮询 `first_message.sent`、`turn` 和屏幕内容确认送达。
+- 结果附带 `wait`：`hc wait <terminal> --json --timeout 180`；`poll`：`hc get <terminal> --json`。
 - `first_message.sent=false` 通常意味着信任提示、登录或启动失败；保留屏幕尾部，不要盲目重发。
 
 ### rex
@@ -147,6 +160,8 @@ rex run --keep-open --interactive --focus=false -s <session> -c <cwd> \
 - 新建结果从 JSON 的 `session_id` 和 `initial_windows[0].block_ids[0]` 读取；缺失时用 `session.list_blocks` 再查一次，仍取不到就标记“未确认”。
 - 报 “Rex.app is not accepting actions” 时，在 Rex 设置 → General 打开 Remote Control。
 - 创建后用 `rex capture -b <block> --trim` 轮询屏幕，出现任务片段才标记送达；无法确认时标记“未确认”。
+- 没有 turn 级等待：`rex wait` 只等进程退出，不能用来判断 agent 一轮完成，所以结果的 `wait` 为空。
+- 结果附带 `poll`：`rex api call -s <session> com.superlogical.terminal.program_status '{"block_id":"<block>"}'`；返回空记录表示 agent 未报告状态。
 
 ### hc
 
@@ -157,6 +172,7 @@ hc attach <name>
 
 - 不在可见终端中新增标签页；把进入命令交给用户。
 - 每次新建终端，不复用同名或现有终端；同名时报“会话名已被占用”，不自动 attach 或结束旧会话。
+- 结果附带 `wait`：`hc wait <name> --json --timeout 180`；`poll`：`hc get <name> --json`。
 - 用 `hc get <name>` 和 `hc read --lines 0 <name>` 轮询送达状态。
 - `hc` 不可用时不会启动隐藏会话。
 

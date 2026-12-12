@@ -16,6 +16,8 @@ from .util import (
     normalized,
     option_value,
     parse_json_output,
+    rex_focus_command,
+    rex_poll_command,
     run_process,
     task_fragment,
 )
@@ -96,6 +98,9 @@ class RexProvider(Provider):
                 raise
             result.session = block
             result.details["block"] = block
+            result.state = "unknown"
+            result.enter = rex_focus_command(rex_bin, session, block)
+            result.poll = rex_poll_command(rex_bin, session, block)
         else:
             created = parse_json_output(run_process(command))
             session_id = created.get("session_id")
@@ -105,6 +110,10 @@ class RexProvider(Provider):
             result.session = _new_session_label(session_id, block)
             result.details["session"] = session_id
             result.details["block"] = block
+            result.state = "unknown"
+            if session_id and block:
+                result.enter = rex_focus_command(rex_bin, session_id, block)
+                result.poll = rex_poll_command(rex_bin, session_id, block)
             if not block:
                 result.delivery = "unconfirmed"
                 result.details["note"] = (

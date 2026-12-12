@@ -150,6 +150,18 @@ class OutputTests(unittest.TestCase):
         result = SessionResult(provider="fake", session="s1", placement="existing")
         self.assertIn("隔离：复用现有", core.format_result(result))
 
+    def test_state_wait_poll(self) -> None:
+        result = SessionResult(
+            provider="fake",
+            state="working",
+            wait="hc wait t1 --json",
+            poll="hc get t1 --json",
+        )
+        text = core.format_result(result)
+        self.assertIn("状态：working", text)
+        self.assertIn("等待：hc wait t1 --json", text)
+        self.assertIn("轮询：hc get t1 --json", text)
+
 
 class CoreCliTests(unittest.TestCase):
     def test_fake_provider_runs_without_core_changes(self) -> None:

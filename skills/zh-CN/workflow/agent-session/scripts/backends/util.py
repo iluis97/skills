@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import shlex
 import subprocess
 import time
 from typing import Mapping, Sequence
@@ -116,3 +117,38 @@ def option_bool(value: str | None) -> bool:
 def option_value(options: Mapping[str, str], key: str) -> str | None:
     value = options.get(key)
     return value if value else None
+
+
+def hc_attach_command(hc: str, target: str) -> str:
+    return shlex.join([hc, "attach", target])
+
+
+def hc_wait_command(hc: str, target: str, timeout: int = 180) -> str:
+    return shlex.join([hc, "wait", target, "--json", "--timeout", str(timeout)])
+
+
+def hc_poll_command(hc: str, target: str) -> str:
+    return shlex.join([hc, "get", target, "--json"])
+
+
+def herdr_focus_command(herdr_app: str, terminal: str, tab: str | None = None) -> str:
+    if tab:
+        return shlex.join([herdr_app, "do", "tab.select", "--id", tab])
+    return shlex.join([herdr_app, "do", "agent.focus", "--terminal", terminal])
+
+
+def rex_focus_command(rex: str, session: str, block: str) -> str:
+    return shlex.join([rex, "focus", "-s", session, block])
+
+
+def rex_poll_command(rex: str, session: str, block: str) -> str:
+    args = [
+        rex,
+        "api",
+        "call",
+        "-s",
+        session,
+        "com.superlogical.terminal.program_status",
+        json.dumps({"block_id": block}, ensure_ascii=False),
+    ]
+    return shlex.join(args)

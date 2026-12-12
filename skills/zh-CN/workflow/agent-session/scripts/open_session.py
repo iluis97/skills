@@ -142,8 +142,14 @@ def format_result(result) -> str:
     if result.placement:
         placement = "新建" if result.placement == "new" else "复用现有"
         parts.append(f"隔离：{placement}")
-    if result.status:
+    if result.state:
+        parts.append(f"状态：{result.state}")
+    elif result.status:
         parts.append(f"状态：{result.status}")
+    if result.wait:
+        parts.append(f"等待：{result.wait}")
+    if result.poll:
+        parts.append(f"轮询：{result.poll}")
     if result.command and (
         result.details.get("dry_run") or result.details.get("command_only")
     ):

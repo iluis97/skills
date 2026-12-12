@@ -71,6 +71,10 @@ class HerdrProviderTests(unittest.TestCase):
         self.assertEqual(result.session, "space sp1, tab tb1, terminal t99")
         self.assertEqual(result.delivery, "delivered")
         self.assertEqual(result.status, "working")
+        self.assertEqual(result.state, "working")
+        self.assertIn("wait t99", result.wait)
+        self.assertIn("get t99", result.poll)
+        self.assertEqual(result.enter, "/bin/herdr-app do tab.select --id tb1")
         self.assertEqual(result.details["terminal"], "t99")
 
     def test_explicit_space_reuses_existing(self) -> None:
@@ -82,13 +86,19 @@ class HerdrProviderTests(unittest.TestCase):
             "run_process",
             return_value=json.dumps({"space": "sp1", "tab": "tb1", "terminal": "t99"}),
         ) as run, patch.object(
-            herdr, "confirm_hc_task", return_value=(True, {}, "hello")
+            herdr,
+            "confirm_hc_task",
+            return_value=(True, {"status": {"state": "working"}}, "hello"),
         ):
             result = herdr.HerdrProvider().open(request, False)
         command = run.call_args.args[0]
         self.assertEqual(command[1:3], ["do", "tab.new"])
         self.assertEqual(command[command.index("--space") + 1], "sp1")
         self.assertEqual(result.placement, "existing")
+        self.assertEqual(result.state, "working")
+        self.assertIn("wait t99", result.wait)
+        self.assertIn("get t99", result.poll)
+        self.assertEqual(result.enter, "/bin/herdr-app do tab.select --id tb1")
 
     def test_unexpected_space_fails(self) -> None:
         request = make_request(options={"space": "sp1"})
@@ -138,6 +148,9 @@ class HerdrProviderTests(unittest.TestCase):
         run.assert_not_called()
         self.assertEqual(result.command[:3], ["herdr-app", "do", "space.new"])
         self.assertEqual(result.placement, "new")
+        self.assertIsNone(result.state)
+        self.assertIsNone(result.wait)
+        self.assertIsNone(result.poll)
         self.assertTrue(result.details["dry_run"])
 
     def test_missing_components_fail_before_launch(self) -> None:
@@ -220,6 +233,11 @@ class RexTests(unittest.TestCase):
         self.assertEqual(result.session, "session:1, block:abc")
         self.assertEqual(result.details["block"], "block:abc")
         self.assertEqual(result.delivery, "delivered")
+        self.assertEqual(result.state, "unknown")
+        self.assertIsNone(result.wait)
+        self.assertIn("program_status", result.poll)
+        self.assertIn("block:abc", result.poll)
+        self.assertEqual(result.enter, "/bin/rex focus -s session:1 block:abc")
 
     def test_new_session_failure_does_not_fall_back(self) -> None:
         request = make_request(options={"bin": "/bin/rex"})
@@ -243,6 +261,7 @@ class RexTests(unittest.TestCase):
         self.assertEqual(result.placement, "new")
         self.assertEqual(result.delivery, "unconfirmed")
         self.assertEqual(result.session, "session:1")
+        self.assertIsNone(result.poll)
 
     def test_provider_passes_session_option(self) -> None:
         request = make_request(options={"session": "daily", "bin": "/bin/rex"})
@@ -255,6 +274,11 @@ class RexTests(unittest.TestCase):
         self.assertEqual(result.placement, "existing")
         self.assertEqual(result.session, "block:abc")
         self.assertEqual(result.delivery, "delivered")
+        self.assertEqual(result.state, "unknown")
+        self.assertIsNone(result.wait)
+        self.assertIn("program_status", result.poll)
+        self.assertIn("block:abc", result.poll)
+        self.assertEqual(result.enter, "/bin/rex focus -s daily block:abc")
 
     def test_ambiguous_existing_session_adds_hint(self) -> None:
         request = make_request(options={"session": "daily", "bin": "/bin/rex"})
@@ -287,10 +311,13 @@ class HcTests(unittest.TestCase):
         ):
             result = hc.HcProvider().open(make_request(), False)
         self.assertEqual(result.session, "pi-1")
-        self.assertEqual(result.enter, "hc attach pi-1")
+        self.assertEqual(result.enter, "/bin/hc attach pi-1")
         self.assertEqual(result.placement, "new")
         self.assertEqual(result.delivery, "delivered")
         self.assertEqual(result.status, "working")
+        self.assertEqual(result.state, "working")
+        self.assertIn("wait pi-1", result.wait)
+        self.assertIn("get pi-1", result.poll)
 
     def test_name_taken_is_actionable(self) -> None:
         with patch.object(hc.shutil, "which", return_value="/bin/hc"), patch.object(
@@ -311,6 +338,8 @@ class HcTests(unittest.TestCase):
         run.assert_not_called()
         self.assertEqual(result.command[:2], ["hc", "run"])
         self.assertEqual(result.placement, "new")
+        self.assertIsNone(result.wait)
+        self.assertIsNone(result.poll)
 
 
 class PlainTests(unittest.TestCase):
@@ -324,6 +353,9 @@ class PlainTests(unittest.TestCase):
         result = plain.PlainProvider().open(make_request(), False)
         self.assertTrue(result.details["command_only"])
         self.assertIsNone(result.placement)
+        self.assertIsNone(result.state)
+        self.assertIsNone(result.wait)
+        self.assertIsNone(result.poll)
         self.assertIn("cd /tmp/repo", result.command)
 
 
@@ -343,6 +375,46 @@ class UtilityTests(unittest.TestCase):
         self.assertEqual(delivery_from_sent(True), "delivered")
         self.assertEqual(delivery_from_sent(False), "failed")
         self.assertEqual(delivery_from_sent(None), "unconfirmed")
+
+    def test_hc_attach_command(self) -> None:
+        self.assertEqual(
+            util.hc_attach_command("/bin/hc", "a b"),
+            "/bin/hc attach 'a b'",
+        )
+
+    def test_hc_wait_command(self) -> None:
+        self.assertEqual(
+            util.hc_wait_command("/bin/hc", "t1"),
+            "/bin/hc wait t1 --json --timeout 180",
+        )
+
+    def test_hc_poll_command(self) -> None:
+        self.assertEqual(
+            util.hc_poll_command("/bin/hc", "t1"),
+            "/bin/hc get t1 --json",
+        )
+
+    def test_rex_poll_command(self) -> None:
+        command = util.rex_poll_command("/bin/rex", "session:1", "block:abc")
+        self.assertIn("program_status", command)
+        self.assertIn("session:1", command)
+        self.assertIn("block:abc", command)
+
+    def test_herdr_focus_command_prefers_tab(self) -> None:
+        self.assertEqual(
+            util.herdr_focus_command("/bin/herdr-app", "t1", "tb1"),
+            "/bin/herdr-app do tab.select --id tb1",
+        )
+        self.assertEqual(
+            util.herdr_focus_command("/bin/herdr-app", "t1"),
+            "/bin/herdr-app do agent.focus --terminal t1",
+        )
+
+    def test_rex_focus_command(self) -> None:
+        self.assertEqual(
+            util.rex_focus_command("/bin/rex", "session:1", "block:abc"),
+            "/bin/rex focus -s session:1 block:abc",
+        )
 
     def test_hc_reports_false_immediately(self) -> None:
         state = json.dumps({"first_message": {"sent": False}})

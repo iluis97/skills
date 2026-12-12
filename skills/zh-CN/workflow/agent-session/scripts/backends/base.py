@@ -31,6 +31,9 @@ class SessionResult:
     delivery: str | None = None
     status: str | None = None
     placement: str | None = None
+    state: str | None = None
+    wait: str | None = None
+    poll: str | None = None
     screen_tail: str | None = None
     command: list[str] | str | None = None
     details: dict = field(default_factory=dict)
