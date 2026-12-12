@@ -1,6 +1,6 @@
 ---
 name: routine-automation
-description: 把一个日常重复流程从目标而不是旧步骤出发，用四步交给 AI 设计自动化方案：先对齐目标，再交接旧做法，一次一问挖出隐性经验，最后反向挑战并升级流程。
+description: 把一个日常重复流程设计成可回退的自动化方案，明确可观察目标、现状、隐性规则、人工兜底和验证方式；先设计，不急着写脚本。
 disable-model-invocation: true
 ---
 

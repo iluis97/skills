@@ -1,6 +1,6 @@
 ---
 name: agent-team
-description: 组织软件开发交付：Leader 持有目标并统筹交接，Designer 使用 design-plan 制定方案，Builder 使用 code-like-me 实现与自检，Reviewer 使用 acceptance 独立检查。实际执行者、模型与串并行由宿主决定。
+description: 组织设计、实现与独立验收的软件开发交付。Leader 持有目标并统筹交接，按实际范围启用 Designer、Builder 和 Reviewer；执行者、模型与串并行由宿主决定。
 disable-model-invocation: true
 ---
 
@@ -37,7 +37,7 @@ disable-model-invocation: true
 
 复杂度决定调研、方案与检查深度，不扩大本轮范围。角色表职责，不要求每次全部启用；Leader 可在无收益时自行完成。执行者数量与串并行由宿主安排。
 
-- **轻量（`small`）**：目标清楚、范围局部、低风险，方案和交接可内联，仍须先核对再改并自检；需要的独立复核不得用自检冒充。
+- **轻量（`small`）**：目标清楚、范围局部、低风险，方案和交接可内联，仍须先核对再改并自检。
 - **常规（`medium`）**：多模块联动或需方案取舍，调研并形成可执行方案；完整代码交付包含实现、自检与独立检查，局部任务只完成所要求的部分。
 - **复杂（`large`）**：跨系统、高风险或高不确定性，深入调研，解决未委托的关键取舍，明确所有权与整合责任，检查覆盖适用的静态、动态和回归证据。
 
@@ -58,15 +58,15 @@ disable-model-invocation: true
 
 ### Designer
 
-使用 `design-plan`，对方案可行性、目标覆盖、自洽与修订负责。调查生产实现保持只读，可按授权写方案文档。向 Leader 交回方案与待决影响，接到可行性或遗漏反馈后修订，不自行改变任务范围。
+使用 `design-plan`，对方案可行性、目标覆盖和修订负责；调查保持只读，交回方案与待决影响，不改变任务范围。
 
 ### Builder
 
-实际代码变更使用 `code-like-me`，核对有效方案、验收标准、项目约定与写入范围，负责实现、整合、自检和定向修复。方案内的实现细节自行决定；改变核心模型、接口、关键行为、技术取舍或授权范围的问题交 Leader，不擅自重设计或降低标准。
+使用 `code-like-me`，核对有效方案、验收标准与写入范围，负责实现、整合和自检；改变核心模型、接口、关键行为或授权范围的问题交 Leader。
 
 ### Reviewer
 
-使用 `acceptance`，按对象选择 `goal`、`design`、`code`，对检查独立性、证据和结论负责。向 Leader 返回逐项对照、缺陷归属和未覆盖项；发现问题交责任方修正，可运行已授权检查、保存证据，不修改被检查对象后批准自己。未发现缺陷时不凑数，证据不足时给 `BLOCKED`。有决策日志时读取并核对，但不替代实际检查。代码 verdict 使用 `PASS / ISSUES / BLOCKED`；合并前按[合并闸门](references/merge-gate.md)核对 revision。
+使用 `acceptance`，按对象选择 `goal`、`design`、`code`，对独立性与证据负责；向 Leader 返回逐项对照、缺陷归属和未覆盖项，不修改被检查对象后批准自己。证据不足时给 `BLOCKED`；合并前按[合并闸门](references/merge-gate.md)核对 revision。
 
 ## 交接与返工
 
