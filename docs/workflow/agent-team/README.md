@@ -45,6 +45,24 @@ $agent-team
 
 模型解析另由 [agent-model-routing](../agent-model-routing/README.md) 在显式调用时提供，不因启用团队自动加载。
 
+## 决策日志与合并闸门
+
+中大型、多执行者或跨会话任务，用技能包内的[决策日志](../../../skills/zh-CN/workflow/agent-team/references/decision-log.md)记录决策、依据、证据和结果；小任务可以内联。以下命令在技能包目录内运行；安装后按实际技能路径调用。
+
+```bash
+python3 scripts/decision_log.py start --path .audit/order-export.tsv
+python3 scripts/decision_log.py append --path .audit/order-export.tsv \
+  --phase design --decision "选择增量迁移" --why "保留回滚" \
+  --evidence "design.md:42" --result chosen
+python3 scripts/decision_log.py check --path .audit/order-export.tsv
+```
+
+代码需要合并时，Reviewer 先给独立 verdict，rebase 后用 patch-id 核对，合并后读回目标分支。完整顺序见[合并闸门](../../../skills/zh-CN/workflow/agent-team/references/merge-gate.md)。
+
+```bash
+python3 scripts/patch_id.py compare --verified <verified-sha> --head HEAD
+```
+
 ## 交接与返工
 
 各角色输入、问题归属和复核方式见 [SKILL.md](../../../skills/zh-CN/workflow/agent-team/SKILL.md) 与[交接与返工细则](../../../skills/zh-CN/workflow/agent-team/references/handoffs.md)，本说明不重复。
@@ -59,6 +77,10 @@ $agent-team
 - **内部通过代表用户满意吗？** 不代表。检查只证明指定对象与标准在证据范围内的情况，产品偏好、关键取舍和最终接收仍由用户决定。
 - **缺少技能会退回内置流程吗？** 不会，团队不再维护备用的设计、编码和验收方法；会报告缺失与影响，并继续不依赖它的工作。
 - **修改仓库后，已安装副本会同步吗？** 不会。需另行同步完整包，并在新会话验证宿主的实际调用行为。
+- **什么时候写决策日志？** 中大型、多执行者、跨会话或无人值守任务写入；小任务可以内联，不记录每个工具调用。
+- **rebase 后旧验收还有效吗？** patch-id 相同只说明补丁相同；基线、测试或配置变化仍要重跑受影响检查。patch-id 不同就重新验收。
+- **怎么确认合并完成？** 读取目标分支或 PR，确认合并提交包含已验收补丁；排队中、已请求自动合并和 CI 绿色都不算完成。
+- **外部会话能给 verdict 吗？** 可以，但只接受通过 `validate_verdict.py` 的 verdict 文件或结构化结果；会话自报不算。
 
 ## 验证效果
 

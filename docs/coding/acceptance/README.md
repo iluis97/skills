@@ -45,6 +45,9 @@ $acceptance code
 - **方案验收和方案设计有什么区别？** [design-plan](../design-plan/README.md) 生产和修订方案；本技能独立检查方案。code-like-me 负责实际编码及必要的局部设计。
 - **代码验收和 code-review 有什么区别？** code-review 找缺陷；本技能按验收标准判定是否通过并整理证据。
 - **验收会修改代码或方案吗？** 不会。发现问题列明，由实现或设计环节处理。
+- **结论有哪些？** `PASS`、`ISSUES`、`BLOCKED`。`PASS` 至少有一条可复核证据；代码验收还要给出 revision。`ISSUES` 列可证实问题；`BLOCKED` 列缺口，不算通过。
+- **需要机器校验 verdict 怎么办？** 写成 JSON，运行 `python3 scripts/validate_verdict.py check --file verdict.json`；字段和示例见脚本 `--help`。
+- **证据不足要重试几次？** 同一证据缺口第一次先补查或收紧范围；连续两次无法判定就记为 gap，交回请求方，不再猜。
 - **可以验收自己写的对象吗？** 自检可报告检查事实，但不能称为独立验收。方案检查者应独立于方案作者，代码检查者应独立于实现者。
 - **检查结果可以交回工作流吗？** 可以，交回逐项对照、缺陷事实与影响、问题归属和未覆盖项。是否向用户最终交付，由调用方核对实际成果后决定。
 - **测试通过就算代码验收通过吗？** 不。还需核对目标、方案前提、契约、回归和实际影响范围。
@@ -83,6 +86,7 @@ $acceptance code
 | [goal-acceptance.md](../../../skills/zh-CN/coding/acceptance/references/goal-acceptance.md) | 目标、验收标准、指标口径和验证方法验收 |
 | [design-acceptance.md](../../../skills/zh-CN/coding/acceptance/references/design-acceptance.md) | 方案、架构、数据、接口、风险与验证计划验收 |
 | [code-acceptance.md](../../../skills/zh-CN/coding/acceptance/references/code-acceptance.md) | 代码差异、行为、测试、回归和性能验收 |
+| [validate_verdict.py](../../../skills/zh-CN/coding/acceptance/scripts/validate_verdict.py) | 校验 verdict JSON 的结论、revision、证据和缺口 |
 | `agents/openai.yaml` | 宿主展示信息与手动调用策略 |
 
 ## 维护说明
