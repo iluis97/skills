@@ -1,0 +1,5 @@
+interface:
+  display_name: "Agent 会话"
+  short_description: "为任意外部 CLI 代理新建可进入的会话并下发任务"
+policy:
+  allow_implicit_invocation: false

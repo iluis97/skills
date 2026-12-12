@@ -4,16 +4,25 @@
 
 ## 1. 调用模型
 
-当前是 manual-first：
+当前是 manual-first，只有一个窄自动入口：
 
-- 除 `code-like-me` 外，所有技能设置 `disable-model-invocation: true`。
+- 自动技能仅 `code-like-me`；其余技能（含 `agent-session`）设置 `disable-model-invocation: true`。
 - 用户可直接显式调用目标技能；`ask-me` 是手工导航入口，只推荐，不执行被推荐技能。
 - 默认技能之间不自动调用、不互相读取正文。用户显式调用 `agent-team` 后，允许其在任务范围内为 Designer、Builder、Reviewer 分别显式调用 `design-plan`、`code-like-me`、`acceptance`，无需逐个再次取得用户调用。
 - 这项组合授权由 `agent-team` 单向维护。专业技能只声明自身输入、输出和适用边界，不需要了解团队角色、读取调用方技能或依赖其安装。
 - 角色必须取得具体技能位置并实际加载完整入口及适用引用；宿主不支持时如实报告。手动元数据保持现状，不将组合调用改成无条件自动发现；组合规则不能覆盖宿主限制或扩大外部操作授权。
-- `code-like-me` 是唯一自动技能，因为它是默认编码入口；其 description 必须保持“做什么 + 何时用”准确。
+- `code-like-me` 是唯一的自动入口；`agent-session` 改为手动，仅在用户显式调用时把任务交给外部 CLI 代理。两者的 description 都必须保持“做什么 + 何时用”准确。
 
 如果要改成 auto-first，需要先满足：触发描述无重叠、有触发测试、有冲突处理规则；否则保持 manual-first。
+
+### 技能调用边界
+
+- `code-like-me`：宿主自己修改代码、修缺陷、重构或优化时使用。
+- `agent-session`：用户显式调用时，把任务委派给外部 CLI 代理，并在可见或可进入的会话中启动；具体代理命令由调用方给出，具体会话后端由实现层注册和选择，宿主不绑定发起者。
+- 显式使用 `agent-session` 委派外部代理时，由它负责启动，不因任务内容是编码而叠加 `code-like-me`；宿主自己改代码时只用 `code-like-me`。
+- 用户要求一次性 print/exec 模式、后台静默执行，或只要一条启动命令时，不调用 `agent-session`。
+- `agent-session` 的说明变化时，必须跑[使用说明](workflow/agent-session/README.md)中的边界用例；没有行为对比数据时先保留旧描述。
+- 技能定义文件（`SKILL.md`、`agents/openai.yaml`、`references/`、`docs/`）不得出现具体会话后端名称或具体代理名称；代理预设、后端名称、检测逻辑和命令只允许出现在实现层 `scripts/` 与测试中。新增代理或后端只改实现层，不修改技能契约。
 
 ### 团队交接与依赖
 

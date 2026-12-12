@@ -1,0 +1,118 @@
+"""Small shared helpers used by the concrete providers."""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import time
+from typing import Mapping, Sequence
+
+from .base import LaunchError
+
+DELIVERY_TIMEOUT_SECONDS = 8
+DELIVERY_POLL_SECONDS = 0.4
+
+
+def run_process(args: Sequence[str]) -> str:
+    try:
+        completed = subprocess.run(
+            list(args),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except FileNotFoundError as exc:
+        raise LaunchError(f"找不到命令：{args[0]}") from exc
+    if completed.returncode != 0:
+        detail = (completed.stderr or completed.stdout).strip()
+        if detail:
+            detail = detail[:800]
+        raise LaunchError(f"命令失败（退出码 {completed.returncode}）：{args[0]}\n{detail}")
+    return completed.stdout
+
+
+def parse_json_output(text: str) -> dict:
+    """Read a JSON object from command output, allowing leading log lines."""
+    text = text.strip()
+    if not text:
+        raise LaunchError("命令输出为空，无法读取结果")
+    try:
+        value = json.loads(text)
+        if isinstance(value, dict):
+            return value
+    except json.JSONDecodeError:
+        pass
+    decoder = json.JSONDecoder()
+    for match in re.finditer(r"\{", text):
+        try:
+            value, _ = decoder.raw_decode(text[match.start() :])
+        except json.JSONDecodeError:
+            continue
+        if isinstance(value, dict):
+            return value
+    raise LaunchError("无法从命令输出中解析 JSON")
+
+
+def normalized(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def task_fragment(task: str, limit: int = 12) -> str:
+    first_line = task.strip().splitlines()[0] if task.strip() else ""
+    return normalized(first_line)[:limit]
+
+
+def read_hc_screen(hc: str, terminal: str) -> str:
+    try:
+        return run_process([hc, "read", "--lines", "0", terminal])
+    except LaunchError:
+        return ""
+
+
+def confirm_hc_task(
+    hc: str,
+    terminal: str,
+    task: str,
+    timeout: float = DELIVERY_TIMEOUT_SECONDS,
+    poll: float = DELIVERY_POLL_SECONDS,
+) -> tuple[bool | None, dict, str]:
+    """Confirm an hc-backed task inside a bounded window.
+
+    Returns (sent, last_state, last_screen). False means the provider reported
+    that the task was not delivered; None means it could not be confirmed.
+    """
+    if not task:
+        return None, {}, ""
+    fragment = task_fragment(task)
+    deadline = time.monotonic() + timeout
+    state: dict = {}
+    screen = ""
+    while True:
+        try:
+            state = parse_json_output(run_process([hc, "get", terminal]))
+        except LaunchError:
+            state = {}
+        first = state.get("first_message")
+        if isinstance(first, dict) and first.get("sent") is False:
+            return False, state, read_hc_screen(hc, terminal)
+        screen = read_hc_screen(hc, terminal)
+        if fragment and fragment in normalized(screen):
+            return True, state, screen
+        turn = state.get("turn")
+        status = state.get("status")
+        status_state = status.get("state") if isinstance(status, dict) else None
+        if (isinstance(turn, int) and turn >= 1) or status_state in ("working", "done"):
+            return True, state, screen
+        if time.monotonic() >= deadline:
+            return None, state, screen
+        time.sleep(poll)
+
+
+def option_bool(value: str | None) -> bool:
+    return bool(value) and value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def option_value(options: Mapping[str, str], key: str) -> str | None:
+    value = options.get(key)
+    return value if value else None
