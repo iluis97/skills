@@ -32,7 +32,7 @@ disable-model-invocation: true
 | operations | `ops-log` | 日志可访问，需要从日志与代码定位服务问题 |
 | operations | `ops-ssh` | 按昵称或地址连接服务器，并在授权范围内执行远程操作 |
 | tools | `axure-read` | 读取 Axure、Axhub 原型链接并整理需求 |
-| tools | `mqtt-publish` | 管理 MQTT 环境与接收方配置，发布文本或文件消息 |
+| tools | `mqtt` | 管理 MQTT 配置，发布、订阅并在 Broker 间转发 |
 | productivity | `automation-plan` | 把日常重复流程设计成可回退的自动化方案 |
 | productivity | `plain-summary` | 把长文、报告、会议或对话用大白话压缩成结论和要点 |
 | productivity | `prompt-deepen` | 任务停在表面，需要在不加范围的前提下补专家方法、一手材料与验证 |

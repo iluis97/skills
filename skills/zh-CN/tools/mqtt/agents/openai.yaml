@@ -1,0 +1,5 @@
+interface:
+  display_name: "MQTT 收发"
+  short_description: "管理 MQTT 环境与接收方配置，发布或订阅任意主题，并在 Broker 之间转发"
+policy:
+  allow_implicit_invocation: false

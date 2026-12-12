@@ -21,7 +21,7 @@
 | operations | `ops-log` | 从日志定位问题 | 手动 | [说明](docs/operations/ops-log/README.md) |
 | operations | `ops-ssh` | 连接服务器并执行远程操作 | 手动 | [说明](docs/operations/ops-ssh/README.md) |
 | tools | `axure-read` | 读取原型并整理需求 | 手动 | [说明](docs/tools/axure-read/README.md) |
-| tools | `mqtt-publish` | 管理 MQTT 配置并发送消息 | 手动 | [说明](docs/tools/mqtt-publish/README.md) |
+| tools | `mqtt` | 管理 MQTT 配置，发布、订阅并在 Broker 间转发 | 手动 | [说明](docs/tools/mqtt/README.md) |
 | productivity | `automation-plan` | 设计日常流程自动化 | 手动 | [说明](docs/productivity/automation-plan/README.md) |
 | productivity | `plain-summary` | 大白话总结 | 手动 | [说明](docs/productivity/plain-summary/README.md) |
 | productivity | `prompt-deepen` | 把任务做深而不是做大 | 手动 | [说明](docs/productivity/prompt-deepen/README.md) |
