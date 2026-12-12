@@ -54,6 +54,8 @@ EXECUTION_HEADINGS = {
     heading for headings in SECTION_NAMES.values() for heading in headings
 }
 PROVIDER_NAMES = re.compile(r"\b(herdr|rex|hc|plain)\b", re.IGNORECASE)
+GENERATED_DIRS = {"__pycache__", ".pytest_cache", ".mypy_cache"}
+GENERATED_SUFFIXES = {".pyc", ".pyo"}
 AGENT_NAMES = re.compile(r"\b(pi|codex|claude|opencode|gemini|aider)\b", re.IGNORECASE)
 QUOTED_RE = re.compile(r"“[^”]*”|「[^」]*」|『[^』]*』|\"[^\"\n]*\"")
 EMPHASIS_PATTERNS = (
@@ -817,6 +819,21 @@ def check_uniqueness(skills: list[Skill], issues: list[Issue]) -> None:
             )
 
 
+def package_file_set(package: Path) -> set[str]:
+    """Relative package files, excluding generated build and cache artifacts."""
+    files: set[str] = set()
+    for path in package.rglob("*"):
+        if not path.is_file():
+            continue
+        relative = path.relative_to(package)
+        if any(part in GENERATED_DIRS for part in relative.parts):
+            continue
+        if path.suffix in GENERATED_SUFFIXES:
+            continue
+        files.add(relative.as_posix())
+    return files
+
+
 def check_bilingual(skills: list[Skill], issues: list[Issue]) -> None:
     by_name: dict[str, list[Skill]] = {}
     for skill in skills:
@@ -825,17 +842,9 @@ def check_bilingual(skills: list[Skill], issues: list[Issue]) -> None:
         if len({v.lang for v in variants}) < 2:
             continue
         baseline = variants[0]
-        baseline_files = {
-            p.relative_to(baseline.package).as_posix()
-            for p in baseline.package.rglob("*")
-            if p.is_file()
-        }
+        baseline_files = package_file_set(baseline.package)
         for variant in variants[1:]:
-            files = {
-                p.relative_to(variant.package).as_posix()
-                for p in variant.package.rglob("*")
-                if p.is_file()
-            }
+            files = package_file_set(variant.package)
             if files != baseline_files:
                 issues.append(
                     Issue(

@@ -199,6 +199,16 @@ class ValidatorTests(unittest.TestCase):
         )
         self.assertTrue(any("文件集" in issue for issue in errors(root)))
 
+    def test_bilingual_ignores_generated_bytecode(self) -> None:
+        root = Path(self.tmp.name) / "bilingual-cache"
+        add_skill(root, name="same", lang="zh-CN")
+        add_skill(root, name="same", lang="en")
+        write(
+            root / "skills/zh-CN/productivity/same/scripts/__pycache__/module.cpython-312.pyc",
+            "bytecode",
+        )
+        self.assertEqual(errors(root), [])
+
     def test_skill_guide_must_list_every_skill(self) -> None:
         root = Path(self.tmp.name) / "guide"
         add_skill(root, name="foo")
