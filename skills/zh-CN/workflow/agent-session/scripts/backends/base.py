@@ -42,7 +42,8 @@ class SessionResult:
 class Provider(Protocol):
     name: str
     capabilities: frozenset[str]
-    option_keys: frozenset[str]
+    options: Mapping[str, str]
+    reuse_option: str | None
 
     def detect(self, env: Mapping[str, str], which) -> int | None:
         """Return a priority when this provider can be used here; None otherwise."""

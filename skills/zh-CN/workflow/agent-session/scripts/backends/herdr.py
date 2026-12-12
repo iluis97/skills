@@ -21,7 +21,12 @@ from .util import (
 class HerdrProvider(Provider):
     name = "herdr"
     capabilities = frozenset({"visible", "attachable"})
-    option_keys = frozenset({"space", "bin", "hc_bin"})
+    options = {
+        "space": "复用现有 space；省略时新建",
+        "bin": "herdr-app 可执行文件路径",
+        "hc_bin": "hc 可执行文件路径，用于状态确认",
+    }
+    reuse_option = "space"
 
     def detect(self, env: Mapping[str, str], which) -> int | None:
         return 30 if env.get("HC_TERMINAL_ID") else None

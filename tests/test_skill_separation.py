@@ -1,9 +1,13 @@
 import re
+import sys
 import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SKILL_ROOT = REPO_ROOT / "skills" / "zh-CN" / "workflow" / "agent-session"
+sys.path.insert(0, str(SKILL_ROOT / "scripts"))
+
+import backends  # noqa: E402
 DEFINITION_FILES = [
     SKILL_ROOT / "SKILL.md",
     SKILL_ROOT / "agents" / "openai.yaml",
@@ -66,10 +70,15 @@ class DefinitionSeparationTests(unittest.TestCase):
         self.assertIn("disable-model-invocation: true", skill)
         self.assertIn("allow_implicit_invocation: false", metadata)
 
-    def test_implementation_layer_keeps_provider_details(self) -> None:
-        readme = (SKILL_ROOT / "scripts" / "README.md").read_text(encoding="utf-8")
-        for name in ("herdr", "rex", "hc", "plain"):
-            self.assertIn(name, readme.lower())
+    def test_implementation_registry_describes_providers(self) -> None:
+        providers = {item["name"]: item for item in backends.list_providers()}
+        self.assertEqual(set(providers), {"herdr", "rex", "hc", "plain"})
+        for name, provider in providers.items():
+            with self.subTest(provider=name):
+                self.assertTrue(provider["capabilities"])
+                self.assertIsInstance(provider["options"], dict)
+                if provider["reuse_option"]:
+                    self.assertIn(provider["reuse_option"], provider["options"])
 
 
 if __name__ == "__main__":

@@ -42,7 +42,11 @@ DEFAULT_REX_PATHS = (
 class RexProvider(Provider):
     name = "rex"
     capabilities = frozenset({"visible", "attachable"})
-    option_keys = frozenset({"session", "bin"})
+    options = {
+        "session": "复用现有 Rex 会话名或 ID；省略时新建",
+        "bin": "rex 可执行文件路径",
+    }
+    reuse_option = "session"
 
     def detect(self, env: Mapping[str, str], which) -> int | None:
         return 20 if env.get("REX_BLOCK") else None
@@ -95,14 +99,17 @@ class RexProvider(Provider):
                     raise LaunchError(
                         f"{exc}\n提示：--option session 的目标不唯一或不存在；请用完整 session ID。"
                     ) from exc
-                raise
+                raise rex_error_hint(exc) from exc
             result.session = block
             result.details["block"] = block
             result.state = "unknown"
             result.enter = rex_focus_command(rex_bin, session, block)
             result.poll = rex_poll_command(rex_bin, session, block)
         else:
-            created = parse_json_output(run_process(command))
+            try:
+                created = parse_json_output(run_process(command))
+            except LaunchError as exc:
+                raise rex_error_hint(exc) from exc
             session_id = created.get("session_id")
             block = block_from_created(created)
             if not block:
@@ -127,6 +134,15 @@ class RexProvider(Provider):
             if sent is not True:
                 result.screen_tail = screen[-800:]
         return result
+
+
+def rex_error_hint(exc: LaunchError) -> LaunchError:
+    detail = str(exc)
+    if "not accepting actions" in detail.lower():
+        return LaunchError(
+            f"{detail}\n提示：在 Rex 设置 → General 打开 Remote Control。"
+        )
+    return exc
 
 
 def build_rex_new(

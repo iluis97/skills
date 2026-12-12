@@ -291,6 +291,17 @@ class RexTests(unittest.TestCase):
                 rex.RexProvider().open(request, False)
         self.assertIn("--option session", str(caught.exception))
 
+    def test_remote_control_error_adds_hint(self) -> None:
+        request = make_request(options={"bin": "/bin/rex"})
+        with patch.object(rex, "resolve_rex_bin", return_value="/bin/rex"), patch.object(
+            rex,
+            "run_process",
+            side_effect=LaunchError("Rex.app is not accepting actions"),
+        ):
+            with self.assertRaises(LaunchError) as caught:
+                rex.RexProvider().open(request, False)
+        self.assertIn("Remote Control", str(caught.exception))
+
 
 class HcTests(unittest.TestCase):
     def test_command(self) -> None:

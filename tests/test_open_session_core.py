@@ -19,7 +19,8 @@ from backends.base import LaunchError, SessionResult  # noqa: E402
 class FakeProvider:
     name = "fake"
     capabilities = frozenset({"visible"})
-    option_keys = frozenset({"flag"})
+    options = {"flag": "测试选项"}
+    reuse_option = None
 
     def __init__(self, name="fake", priority=50, delivery="delivered", error=None):
         self.name = name
@@ -234,7 +235,17 @@ class CoreCliTests(unittest.TestCase):
         self.assertEqual(code, 0)
         payload = json.loads(stdout)
         self.assertEqual(payload[0]["name"], "fake")
-        self.assertEqual(payload[0]["option_keys"], ["flag"])
+        self.assertEqual(payload[0]["options"], {"flag": "测试选项"})
+        self.assertIsNone(payload[0]["reuse_option"])
+
+    def test_list_backends_text(self) -> None:
+        fake = FakeProvider()
+        with patch.object(backends, "PROVIDERS", (fake,)):
+            code, stdout, _ = run_cli(["--list-backends"])
+        self.assertEqual(code, 0)
+        self.assertIn("fake", stdout)
+        self.assertIn("flag（测试选项）", stdout)
+        self.assertIn("复用目标：无", stdout)
 
     def test_custom_agent_and_argv_are_forwarded(self) -> None:
         fake = FakeProvider()

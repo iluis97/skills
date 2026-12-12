@@ -47,7 +47,10 @@ def list_providers() -> list[dict]:
         {
             "name": provider.name,
             "capabilities": sorted(provider.capabilities),
-            "option_keys": sorted(provider.option_keys),
+            "reuse_option": provider.reuse_option,
+            "options": {
+                key: provider.options[key] for key in sorted(provider.options)
+            },
         }
         for provider in PROVIDERS
     ]

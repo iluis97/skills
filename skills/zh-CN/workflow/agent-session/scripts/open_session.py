@@ -28,6 +28,29 @@ AGENT_COMMANDS = {
     "claude": {"new": ["claude"], "resume": ["claude", "--continue"]},
 }
 
+EXIT_OK = 0
+EXIT_USAGE = 2
+EXIT_LAUNCH = 3
+EXIT_UNDELIVERED = 4
+EXIT_MEANINGS = {
+    EXIT_OK: "会话已创建；任务已送达或送达未确认",
+    EXIT_USAGE: "参数或选项错误",
+    EXIT_LAUNCH: "启动失败；没有创建会话",
+    EXIT_UNDELIVERED: "会话已创建，但任务明确未送达",
+}
+EPILOG = "\n".join(
+    [
+        "示例:",
+        '  open_session.py --agent my-agent --task "检查这个仓库"',
+        '  open_session.py --agent my-agent --argv my-agent --argv run --task "检查失败用例"',
+        '  open_session.py --agent my-agent --task "整理接口文档" --dry-run --json',
+        "",
+        "退出码: "
+        + "；".join(f"{code} {text}" for code, text in EXIT_MEANINGS.items()),
+        "运行 --list-backends 查看后端、能力、私有选项和复用目标。",
+    ]
+)
+
 
 def sanitize_name(value: str) -> str:
     """Constrain a name to the implementation's accepted character set."""
@@ -87,6 +110,8 @@ def parse_options(pairs: Sequence[str]) -> dict[str, str]:
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="为 pi/codex/claude 打开可见或可进入的会话并下发任务。",
+        epilog=EPILOG,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
         "--agent",
@@ -121,7 +146,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         action="append",
         default=[],
         metavar="KEY=VALUE",
-        help="实现层私有选项，可重复；具体 key 见实现层说明",
+        help="实现层私有选项，可重复；具体 key 用 --list-backends 查看",
     )
     parser.add_argument("--focus", action="store_true", help="创建后切换焦点；默认保持当前焦点")
     parser.add_argument("--dry-run", action="store_true", help="只生成计划，不执行")
@@ -177,47 +202,52 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(json.dumps(providers, ensure_ascii=False, indent=2))
         else:
             for provider in providers:
+                options = "；".join(
+                    f"{key}（{help_text}）" if help_text else key
+                    for key, help_text in provider["options"].items()
+                )
                 print(
                     f"{provider['name']}：{', '.join(provider['capabilities'])}"
-                    f"；选项：{', '.join(provider['option_keys']) or '无'}"
+                    f"；复用目标：{provider['reuse_option'] or '无'}"
+                    f"；选项：{options or '无'}"
                 )
-        return 0
+        return EXIT_OK
 
     try:
         options = parse_options(args.option)
     except ValueError as exc:
         print(f"错误：{exc}", file=sys.stderr)
-        return 2
+        return EXIT_USAGE
     if args.resume_argv and not args.resume:
         print("错误：--resume-argv 需要配合 --resume 使用", file=sys.stderr)
-        return 2
+        return EXIT_USAGE
     if args.resume and args.argv and not args.resume_argv:
         print("错误：恢复会话请用 --resume-argv，不要用 --argv", file=sys.stderr)
-        return 2
+        return EXIT_USAGE
     try:
         launch_argv = agent_argv(args.agent, args.resume, args.argv, args.resume_argv)
     except ValueError as exc:
         print(f"错误：{exc}", file=sys.stderr)
-        return 2
+        return EXIT_USAGE
 
     env: Mapping[str, str] = os.environ
     try:
         provider = select_provider(args.backend, env, shutil.which)
     except LaunchError as exc:
         print(f"错误：{exc}", file=sys.stderr)
-        return 3
-    unknown = sorted(set(options) - set(provider.option_keys))
+        return EXIT_LAUNCH
+    unknown = sorted(set(options) - set(provider.options))
     if unknown:
         print(
             f"错误：后端 {provider.name} 不认识选项：{', '.join(unknown)}",
             file=sys.stderr,
         )
-        return 2
+        return EXIT_USAGE
 
     cwd = os.path.abspath(args.cwd or os.getcwd())
     if not os.path.isdir(cwd):
         print(f"错误：工作目录不存在：{cwd}", file=sys.stderr)
-        return 3
+        return EXIT_LAUNCH
     name = sanitize_name(args.name or default_name(args.agent))
     task = args.task.strip() if args.task and args.task.strip() else None
     request = SessionRequest(
@@ -236,13 +266,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         result = provider.open(request, args.dry_run)
     except LaunchError as exc:
         print(f"错误：{exc}", file=sys.stderr)
-        return 3
+        return EXIT_LAUNCH
 
     if args.json:
         print(json.dumps(asdict(result), ensure_ascii=False, indent=2))
     else:
         print(format_result(result))
-    return 4 if result.delivery == "failed" else 0
+    return EXIT_UNDELIVERED if result.delivery == "failed" else EXIT_OK
 
 
 if __name__ == "__main__":

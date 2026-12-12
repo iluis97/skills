@@ -19,7 +19,8 @@ from .util import (
 class HcProvider(Provider):
     name = "hc"
     capabilities = frozenset({"attachable", "persistent"})
-    option_keys = frozenset()
+    options: Mapping[str, str] = {}
+    reuse_option = None
 
     def detect(self, env: Mapping[str, str], which) -> int | None:
         return 10 if which("hc") else None

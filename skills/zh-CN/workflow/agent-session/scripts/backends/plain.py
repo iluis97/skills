@@ -11,7 +11,8 @@ from .base import Provider, SessionRequest, SessionResult
 class PlainProvider(Provider):
     name = "plain"
     capabilities = frozenset({"command"})
-    option_keys = frozenset()
+    options: Mapping[str, str] = {}
+    reuse_option = None
 
     def detect(self, env: Mapping[str, str], which) -> int | None:
         return 0
