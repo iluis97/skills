@@ -1,3 +1,0 @@
-interface:
-  display_name: "Release Readiness"
-  short_description: "Check code, security, monitoring, rollout, and rollback conditions before launch; does not deploy"

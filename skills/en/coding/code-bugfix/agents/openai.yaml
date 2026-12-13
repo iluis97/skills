@@ -1,3 +1,0 @@
-interface:
-  display_name: "Bug Fix"
-  short_description: "Reproduce and pin the defect with a failing test, then fix minimally and verify regressions"

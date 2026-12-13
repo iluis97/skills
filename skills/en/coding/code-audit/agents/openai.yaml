@@ -1,3 +1,0 @@
-interface:
-  display_name: "Code Audit"
-  short_description: "Review code quality across correctness, readability, architecture, security, and performance"

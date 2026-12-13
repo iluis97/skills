@@ -1,6 +1,6 @@
 # Personal Skills
 
-个人技能库，维护中文包（`zh-CN`）和英文包（`en`）。每个技能包可独立安装；同一技能的不同语言包使用相同名称。
+个人技能库，维护中文包（`zh-CN`）。每个技能包可独立安装。
 
 ## 技能
 
@@ -34,7 +34,7 @@
 
 `ops-diagnose` 另有人读命令速查：[Java](docs/operations/ops-diagnose/java-commands-cheatsheet.md)、[日志](docs/operations/ops-diagnose/logs-commands-cheatsheet.md)。
 
-原 `prompt-deepen`、`prompt-reframe` 已合并为 `prompt-refine`；原 `ops-java`、`ops-log` 已合并为 `ops-diagnose`；`work-summary` 已改名为 `work-log`（旧数据目录 `data/work-summary/` 需迁移到 `data/work-log/`）。
+原 `prompt-deepen`、`prompt-reframe` 已合并为 `prompt-refine`；原 `ops-java`、`ops-log` 已合并为 `ops-diagnose`；`work-summary` 已改名为 `work-log`（旧数据目录 `data/work-summary/` 需迁移到 `data/work-log/`）。英文包已移除，当前只维护 `zh-CN`。
 
 ## 架构
 
@@ -42,14 +42,12 @@
 
 ## 安装
 
-1. 在 `skills/<语言>/<分类>/` 选择完整技能文件夹。
+1. 在 `skills/zh-CN/<分类>/` 选择完整技能文件夹。
 2. 复制到宿主技能目录，保持文件夹名称不变。
 3. 自动技能按 `description` 的触发条件进入；手动技能在新会话按名称显式调用。
-
-每个宿主默认只安装同一技能的一种语言；切换语言时更新同一安装位置，避免并存同名技能。
 
 使用 `agent-team` 完成代码交付时，同时安装 `requirement-brief`、`design`、`task-breakdown`、四个 `code-*` 技能和 `acceptance` 的完整包。团队负责为角色显式调用这些技能；专业技能也可独立使用。局部任务仅需本次实际使用的技能。
 
 ## 维护
 
-运行 `python3 scripts/validate_skills.py .` 与 `python3 -m unittest discover -s tests`。结构、命名、调用策略、全仓链接与锚点、索引表、双语配对由验证器检查；人工判断描述是否准确、主流程是否可执行。
+运行 `python3 scripts/validate_skills.py .` 与 `python3 -m unittest discover -s tests`。结构、命名、调用策略、全仓链接与锚点、索引表由验证器检查；人工判断描述是否准确、主流程是否可执行。

@@ -1,3 +1,0 @@
-interface:
-  display_name: "Task Breakdown"
-  short_description: "Break a requirement into dependent, verifiable, parallelizable tasks"

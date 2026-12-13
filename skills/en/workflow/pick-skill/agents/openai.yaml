@@ -1,3 +1,0 @@
-interface:
-  display_name: "Pick a Skill"
-  short_description: "Choose skills, order, and invocation from a decision tree; does not execute"

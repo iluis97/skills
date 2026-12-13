@@ -60,7 +60,7 @@ class RoutingTests(unittest.TestCase):
                 )
 
     def test_pick_skill_mentions_every_skill(self) -> None:
-        for lang in ("zh-CN", "en"):
+        for lang in sorted({skill_lang for skill_lang, _, _, _ in load_skills()}):
             guide = (
                 ROOT
                 / "skills"

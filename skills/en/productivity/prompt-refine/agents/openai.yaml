@@ -1,3 +1,0 @@
-interface:
-  display_name: "Prompt Rewrite"
-  short_description: "Diagnose vague, shallow, or misnamed prompts, then rewrite them without padding"

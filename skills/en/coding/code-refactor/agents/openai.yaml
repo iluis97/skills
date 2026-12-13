@@ -1,3 +1,0 @@
-interface:
-  display_name: "Refactor"
-  short_description: "Restructure code in small verified steps while preserving external behavior"
