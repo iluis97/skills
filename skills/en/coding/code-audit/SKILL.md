@@ -1,6 +1,6 @@
 ---
 name: code-audit
-description: Review the quality of a code change across correctness, readability, architecture, security, and performance, with severity, evidence, and structural remedies. Use before committing or merging, or when reviewing code written by another agent or person; not for replacing independent acceptance, modifying code, or implementing features.
+description: Review the quality of a code change across correctness, readability, architecture, security, and performance, with severity, evidence, and structural remedies. Use before committing or merging, or when reviewing code written by another agent or person; not for replacing independent acceptance, modifying code, or implementing features; use `acceptance` when a PASS/ISSUES/BLOCKED verdict is needed.
 ---
 
 # Code Audit

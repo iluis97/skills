@@ -1,6 +1,6 @@
 ---
 name: agent-team
-description: Organizes software delivery across design, implementation, and independent acceptance. The Leader owns the goal and coordinates handoffs, enabling Designer, Builder, and Reviewer to the actual scope; the host decides executors, models, and serial or parallel execution.
+description: Organizes software delivery across design, implementation, and independent acceptance. The Leader owns the goal and coordinates handoffs, enabling Designer, Builder, and Reviewer to the actual scope; the host decides executors, models, and serial or parallel execution; it organizes roles and handoffs only, and does not create issues or merge.
 disable-model-invocation: true
 ---
 
@@ -9,7 +9,7 @@ disable-model-invocation: true
 ## Applicability
 
 - Applies: software development tasks that need research, design, implementation, and independent review split across roles; can also complete only the design or a partial piece as the user requests.
-- Does not apply: pure Q&A, single-point lookups, non-development tasks; tasks a single skill can complete do not need the team.
+- Does not apply: pure Q&A, single-point lookups, non-development tasks; tasks a single skill can complete do not need the team; creating issues, publishing tickets, or merging code is not this skill's responsibility.
 - After explicit invocation, organize work within the current goal and authorization; do not expand scope, auto-commit, or deploy because of the team process, and do not let internal review replace the user's key trade-offs or final acceptance.
 
 ## Role skills and invocation

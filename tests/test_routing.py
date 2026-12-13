@@ -88,6 +88,9 @@ class RoutingTests(unittest.TestCase):
             "design": ("技术方案", "方案"),
             "acceptance": ("验收", "判定"),
             "gets-me": ("对齐", "范围"),
+            "prompt-refine": ("提示词", "改写"),
+            "ops-diagnose": ("服务", "排查"),
+            "work-log": ("工作", "记录"),
         }
         descriptions = {
             name: frontmatter.get("description", "")

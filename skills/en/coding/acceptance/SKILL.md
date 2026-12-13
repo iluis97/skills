@@ -1,6 +1,6 @@
 ---
 name: acceptance
-description: Independently accept a specified goal, design proposal, or code change against criteria and actual evidence, reporting defects, grounds, and uncovered items. Use when an independent verdict is needed; not for implementing or modifying code, filling in a design proposal, read-only investigation, or pure documentation maintenance.
+description: Independently accept a specified goal, design proposal, or code change against criteria and actual evidence, reporting defects, grounds, and uncovered items. Use when an independent verdict is needed; not for implementing or modifying code, filling in a design proposal, read-only investigation, pure documentation maintenance, or code-quality review only.
 ---
 
 # acceptance
@@ -8,7 +8,7 @@ description: Independently accept a specified goal, design proposal, or code cha
 ## Applicability
 
 - Applies: accepting a goal, design proposal, or code change.
-- Does not apply: implementing or modifying code, filling in a design proposal, read-only investigation, pure documentation maintenance; handle these as their corresponding tasks.
+- Does not apply: implementing or modifying code, filling in a design proposal, read-only investigation, pure documentation maintenance, or code-quality review only; handle these as their corresponding tasks.
 - Invocation source: automatic or explicit when the user, a handoff, or the task requires an independent verdict. Obtain the original goal, criteria, valid proposal, actual results, existing evidence, and inspection scope from the current request and handoff materials.
 - Boundary: independently check the specified object without standing in for implementation or design; return conclusions to the requester. They do not mean the user has accepted product preferences, key tradeoffs, or final acceptance.
 - Do not modify the object under acceptance; report problems found instead of fixing them or filling in proposals on your own.

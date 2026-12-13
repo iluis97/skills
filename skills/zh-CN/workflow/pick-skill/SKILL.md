@@ -27,7 +27,7 @@ description: 用于任务开始、用户不确定该用哪个技能，或任务�
 ├─ 要在验收前做代码质量审查 ───────────────→ code-audit
 ├─ 要独立判定目标、方案或代码 ─────────────→ acceptance
 ├─ 要准备上线、灰度或回滚 ────────────────→ release-readiness
-├─ 要排查运行中的服务 ────────────────────→ ops-java / ops-log
+├─ 要排查运行中的服务 ────────────────────→ ops-diagnose
 ├─ 要提交、分支、整理历史或发布版本 ──────→ git-workflow（手动）
 ├─ 要连接服务器执行远程操作 ──────────────→ ops-ssh（手动）
 ├─ 要发布、订阅或转发 MQTT ───────────────→ mqtt（手动）
@@ -36,8 +36,10 @@ description: 用于任务开始、用户不确定该用哪个技能，或任务�
 ├─ 要多角色设计、实现和验收 ──────────────→ agent-team（手动）
 ├─ 要解析多角色的模型与思考强度 ──────────→ model-routing（手动）
 ├─ 要读 Axure、Axhub 原型 ────────────────→ axure-read
-├─ 要总结、改提示词或设计自动化 ──────────→ plain-summary / prompt-* / automation-plan
-└─ 要记录当前工作 ────────────────────────→ work-summary
+├─ 要压缩材料 ────────────────────────────→ plain-summary
+├─ 要改写提示词 ──────────────────────────→ prompt-refine
+├─ 要设计自动化流程 ──────────────────────→ automation-plan
+└─ 要记录当前工作 ────────────────────────→ work-log
 ```
 
 ## 技能总览
@@ -60,28 +62,25 @@ description: 用于任务开始、用户不确定该用哪个技能，或任务�
 | workflow | `model-routing` | 解析多角色工作流的模型与思考强度 |
 | workflow | `pick-skill` | 当前这个导航技能 |
 | git | `git-workflow` | 按变更单元提交、分支与 worktree、提交前检查、整理历史与版本发布 |
-| operations | `ops-java` | 诊断运行中的 Java 服务问题 |
-| operations | `ops-log` | 从日志和代码定位服务问题 |
+| operations | `ops-diagnose` | 按日志、宿主资源、容器限额、JVM 和代码逐层排查运行中的服务问题 |
 | operations | `ops-ssh` | 连接服务器并执行授权范围内的远程操作 |
 | operations | `release-readiness` | 检查上线、灰度、监控和回滚条件 |
 | tools | `axure-read` | 读取 Axure、Axhub 原型并整理需求 |
 | tools | `mqtt` | 管理 MQTT 配置，发布、订阅并在 Broker 间转发 |
 | productivity | `automation-plan` | 设计可回退的日常流程自动化方案 |
 | productivity | `plain-summary` | 用大白话压缩长文、报告、会议或对话 |
-| productivity | `prompt-deepen` | 把任务做深而不是做大 |
-| productivity | `prompt-refine` | 把模糊提示词升级成可执行说明 |
-| productivity | `prompt-reframe` | 用专家术语重新描述问题与方向 |
-| productivity | `work-summary` | 整理并保存当前对话的工作记录 |
+| productivity | `prompt-refine` | 诊断提示词的表达、深度和术语问题并改写 |
+| productivity | `work-log` | 整理并保存当前对话的工作记录 |
 
 ## 冲突与组合
 
 1. **用户点名优先**：用户明确指定技能时按指定执行；若该技能不适用或涉及未授权操作，说明原因并给出替代，不静默改选。
-2. **最窄活动优先**：`code-bugfix`、`code-refactor`、`code-perf` 分别优先于通用的 `code-like-me`；`requirement-brief`、`design`、`task-breakdown` 按“做什么 → 怎么做 → 怎么拆”分工，不互相替代。`code-audit` 只输出质量问题，`acceptance` 只输出验收判定，两者不互相替代。
+2. **最窄适用技能优先**：`code-bugfix`、`code-refactor`、`code-perf` 分别优先于通用的 `code-like-me`；`requirement-brief`、`design`、`task-breakdown` 按“做什么 → 怎么做 → 怎么拆”分工，不互相替代。`code-audit` 只输出质量问题，`acceptance` 只输出验收判定，两者不互相替代。
 3. **命中不适用即排除**：候选技能的“不适用”描述了当前任务时，换下一个候选；不要因为技能熟悉而强行匹配。
 4. **跨阶段按依赖排序**：常见链路是 `gets-me → requirement-brief → design → task-breakdown → code-* → code-audit → acceptance`；只列当前任务真正需要的环节，不把完整链路强加给简单任务。
 5. **自动与手动分开**：自动技能可由模型按触发条件直接进入；手动技能（表中标注“手动”）必须由用户明确调用或确认后再执行，推荐不等于授权。
 6. **仍不确定时只问关键问题**：列出两个候选及差异，问一个会改变选择的问题；不要同时启动多个技能，也不要把多个技能打包成一次隐式调用。
-7. **单向路由与防环**：本技能只在任务入口使用一次，不把自己列为推荐结果，任务中途不得被其他技能反向调用。同一任务中同一技能最多进入一次；交接目标已经在本任务执行过时，停止并报告，不继续调用。上游缺口交回请求方，不自动回头重跑。`agent-factory` 必须由用户显式调用；`agent-team` 可由用户显式调用，或由 `agent-factory` 在已确认合同内调用。
+7. **单向路由**：本技能只在任务入口使用一次，不把自己列为推荐结果，任务中途不得被其他技能反向调用。`agent-factory` 必须由用户显式调用；`agent-team` 可由用户显式调用，或由 `agent-factory` 在已确认合同内调用。
 
 ## 交付
 
@@ -90,10 +89,8 @@ description: 用于任务开始、用户不确定该用哪个技能，或任务�
 顺序：需要多个技能时按依赖列出，否则写“单技能”
 理由：任务特征与技能职责的对应关系
 边界：哪些技能是手动、需要用户确认；哪些工作不在本次范围
-循环：交接是否会回到已执行技能；是则写“停止并报告”
 需补充：影响选择的关键信息；没有则写“无”
 ```
 
 - 选中自动技能时，按该技能的契约继续；选中手动技能时，先说明理由并等待用户明确调用或确认。
 - 推荐不扩大任务范围；用户改变目标、范围或约束时重新选择。
-- 如果下一项交接会回到本次任务已经执行过的技能，停止并报告，不形成循环。

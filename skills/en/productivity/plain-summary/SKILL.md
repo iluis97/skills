@@ -1,6 +1,6 @@
 ---
 name: plain-summary
-description: Compress long articles, reports, meeting notes, code, or conversations into a plain-language conclusion and a few key points. Use when a material must be understood quickly; not for formal reports, decision records, or cases that require preserving the original text verbatim.
+description: Compress long articles, reports, meeting notes, code, or conversations into a plain-language conclusion and a few key points. Use when a material must be understood quickly; not for formal reports, decision records, work logs, or cases that require preserving the original text verbatim.
 ---
 
 # Plain-Language Summary
@@ -10,7 +10,7 @@ After invocation, summarize directly without asking questions first. The goal is
 ## Applicability
 
 - Applies: articles, reports, meeting notes, chat logs, long conversations, code changes, and investigation conclusions; when the user specifies a file, link, or paragraph, read only the specified scope.
-- Does not apply: cases requiring verbatim quotation or the full meaning of legal or contract clauses; cases requiring making a decision for the user or writing a new plan. Keep key clauses in the original text; it is recommended to indicate them in a separate paragraph.
+- Does not apply: cases requiring verbatim quotation, the full meaning of legal or contract clauses, or recording work logs or timesheets; cases requiring making a decision for the user or writing a new plan. Keep key clauses in the original text; it is recommended to indicate them in a separate paragraph.
 - The default reader has not read the source but understands the business; do not assume familiarity with the source's terminology.
 - When the user does not specify materials, summarize the conclusions, decisions, and to-dos already confirmed in the current conversation; do not write plans or discussions as completed.
 - Summarize only what is in the materials. When the materials are insufficient, contradictory, or a key conclusion cannot be confirmed, point this out in one sentence; do not fill in guesses.

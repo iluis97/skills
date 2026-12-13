@@ -6,6 +6,7 @@
 
 校验项、包结构、调用策略与全仓链接以验证器和测试为准；判断规则见[维护与治理](docs/maintenance.md)，契约写法见[技能契约](docs/contract.md)。
 
+- 技能定位按“分类 + 场景类型 + 产出”判断；同一坐标只保留一个技能，场景内的步骤、方法、视角和证据通道写入正文或 `references/`，不单独建技能。详见[技能粒度与合并](docs/maintenance.md#技能粒度与合并)。
 - 运行数据只写 `$AGENT_DATA_HOME/{config,data,cache,logs,state,work}/<skill>/`；路径约定见[运行数据与路径](docs/contract.md#运行数据与路径)。
 
 ## 通用工作规范

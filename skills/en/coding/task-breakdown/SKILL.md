@@ -1,6 +1,6 @@
 ---
 name: task-breakdown
-description: Break an existing requirement, specification, or clear goal into dependent, verifiable tasks with parallel points, checkpoints, and completion evidence. Use when a task is too large, dependencies must be ordered, or parallel work must be arranged; not for requirement clarification, technical design, or direct implementation.
+description: Break an existing requirement, specification, or clear goal into dependent, verifiable tasks with parallel points, checkpoints, and completion evidence. Use when a task is too large, dependencies must be ordered, or parallel work must be arranged; not for requirement clarification, technical design, deciding whether a technical approach is sound, or direct implementation.
 ---
 
 # Task Breakdown

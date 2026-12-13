@@ -1,6 +1,6 @@
 ---
 name: code-perf
-description: Optimize performance after defining the metric, workload, and baseline; locate the bottleneck first, make the change, then re-measure in the same environment and report variance. Use for slow responses, high resource usage, or insufficient throughput; not for speculative optimization without measurement or feature changes.
+description: Optimize performance after defining the metric, workload, and baseline; locate the bottleneck first, make the change, then re-measure in the same environment and report variance. Use for slow responses, high resource usage, or insufficient throughput; not for speculative optimization without measurement, feature changes, or running-service diagnosis; use `ops-diagnose` for production triage.
 ---
 
 # Performance Optimization
@@ -8,7 +8,7 @@ description: Optimize performance after defining the metric, workload, and basel
 ## Applicability
 
 - Applies: optimization with an explicit performance goal or an observable regression, including latency, throughput, memory, CPU, I/O, query, and frontend load performance.
-- Does not apply: speculative optimization without a metric or baseline, adding features or changing business behavior, behavior-preserving restructuring, or defect fixes; the requester selects the corresponding skill by activity.
+- Does not apply: speculative optimization without a metric or baseline, adding features or changing business behavior, behavior-preserving restructuring, defect fixes, or running-service diagnosis; the requester selects the corresponding skill by activity.
 - Invocation basis: the user sets a performance goal, or measurement evidence shows a regression; "it might be faster" is not grounds for invocation.
 - Boundary: change only paths related to the located bottleneck; do not change business contracts or observable behavior. Whether to accept the result is for the user or acceptance step to decide.
 - Handoff: when a defect fix, new feature, behavior-preserving refactor, or independent acceptance is needed, the requester or orchestrator chooses the corresponding skill; this skill does not automatically invoke other skills.

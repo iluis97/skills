@@ -1,6 +1,6 @@
 ---
 name: design
-description: Develop or revise a software technical proposal from goals, current state, and constraints, making key tradeoffs, data and interfaces, implementation boundaries, and validation explicit. Use when requirements or a specification exist and the technical approach must be decided; not for a requirement brief, task decomposition, acceptance, or implementation.
+description: Develop or revise a software technical proposal from goals, current state, and constraints, making key tradeoffs, data and interfaces, implementation boundaries, and how the proposal will be validated explicit. Use when requirements or a specification exist and the technical approach must be decided; not for a requirement brief, task decomposition, acceptance, or implementation.
 ---
 
 # Technical design

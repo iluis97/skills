@@ -752,7 +752,7 @@ def check_handoff_cycles(skills: list[Skill], issues: list[Issue]) -> None:
                 "error",
                 "handoff-cycle",
                 "skills",
-                f"技能交接形成循环: {' → '.join(cycle)}；回到已执行技能时停止并报告，不继续调用",
+                f"技能交接形成循环: {' → '.join(cycle)}；自动交接不得成环，返工应由请求方根据新证据显式发起",
             )
         )
 

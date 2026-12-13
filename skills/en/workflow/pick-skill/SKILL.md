@@ -27,7 +27,7 @@ Task arrives
 ├─ Review code quality before acceptance ───────────────→ code-audit
 ├─ Independently judge a goal, proposal, or code ───────→ acceptance
 ├─ Prepare a launch, canary, or rollback ───────────────→ release-readiness
-├─ Diagnose a running service ──────────────────────────→ ops-java / ops-log
+├─ Diagnose a running service ──────────────────────────→ ops-diagnose
 ├─ Commit, branch, organize history, or release ────────→ git-workflow (manual)
 ├─ Connect to a server for remote operations ───────────→ ops-ssh (manual)
 ├─ Publish, subscribe, or forward MQTT ─────────────────→ mqtt (manual)
@@ -36,8 +36,10 @@ Task arrives
 ├─ Multi-role design, implementation, and acceptance ───→ agent-team (manual)
 ├─ Resolve role models and reasoning effort ────────────→ model-routing (manual)
 ├─ Read Axure or Axhub prototypes ──────────────────────→ axure-read
-├─ Summarize, revise a prompt, or design automation ────→ plain-summary / prompt-* / automation-plan
-└─ Record the current work ─────────────────────────────→ work-summary
+├─ Compress material ───────────────────────────────────→ plain-summary
+├─ Rewrite a prompt ────────────────────────────────────→ prompt-refine
+├─ Design an automation process ────────────────────────→ automation-plan
+└─ Record the current work ─────────────────────────────→ work-log
 ```
 
 ## Skill overview
@@ -60,28 +62,25 @@ Task arrives
 | workflow | `model-routing` | Resolving models and reasoning effort for multi-role workflows |
 | workflow | `pick-skill` | This navigation skill |
 | git | `git-workflow` | Commit by change unit, branches and worktrees, pre-commit checks, history and releases |
-| operations | `ops-java` | Diagnosing a running Java service |
-| operations | `ops-log` | Locating a service problem from logs and code |
+| operations | `ops-diagnose` | Diagnosing a running service layer by layer across logs, host, limits, JVM, and code |
 | operations | `ops-ssh` | Connecting to a server and performing authorized remote operations |
 | operations | `release-readiness` | Checking launch, canary, monitoring, and rollback conditions |
 | tools | `axure-read` | Reading Axure or Axhub prototypes and organizing requirements |
 | tools | `mqtt` | Managing MQTT configuration, publishing, subscribing, and forwarding between brokers |
 | productivity | `automation-plan` | Designing a rollback-capable automation plan for a recurring process |
 | productivity | `plain-summary` | Compressing long articles, reports, meetings, or conversations into plain language |
-| productivity | `prompt-deepen` | Making a task deeper rather than bigger |
-| productivity | `prompt-refine` | Upgrading a vague prompt into an executable description |
-| productivity | `prompt-reframe` | Restating a problem and direction in expert terminology |
-| productivity | `work-summary` | Organizing and saving a work record from the current conversation |
+| productivity | `prompt-refine` | Diagnosing expression, depth, and terminology problems in a prompt, then rewriting it |
+| productivity | `work-log` | Organizing and saving a work record from the current conversation |
 
 ## Conflicts and composition
 
 1. **Explicit user choice wins**: when the user names a skill, follow it; if it does not apply or involves unauthorized operations, explain why and offer an alternative instead of silently switching.
-2. **Narrowest activity wins**: `code-bugfix`, `code-refactor`, and `code-perf` take precedence over the general `code-like-me`; `requirement-brief`, `design`, and `task-breakdown` divide "what to build → how to build it → how to break it down" and do not replace each other. `code-audit` reports quality findings only; `acceptance` issues a verdict only; neither replaces the other.
+2. **Narrowest applicable skill wins**: `code-bugfix`, `code-refactor`, and `code-perf` take precedence over the general `code-like-me`; `requirement-brief`, `design`, and `task-breakdown` divide "what to build → how to build it → how to break it down" and do not replace each other. `code-audit` reports quality findings only; `acceptance` issues a verdict only; neither replaces the other.
 3. **Exclude on a non-applicability match**: when a candidate's "does not apply" describes the current task, move to the next candidate; do not force a familiar skill.
 4. **Order stages by dependency**: the common chain is `gets-me → requirement-brief → design → task-breakdown → code-* → code-audit → acceptance`; list only the stages the task actually needs, and do not impose the full chain on a simple task.
 5. **Separate automatic and manual**: automatic skills may be entered directly under their trigger conditions; manual skills (marked "manual") require explicit user invocation or confirmation before execution. A recommendation is not authorization.
 6. **When still unsure, ask one key question**: list two candidates and their difference, and ask one question that would change the choice; do not start several skills at once or package multiple skills into one implicit invocation.
-7. **One-way routing and loop prevention**: this skill is used once at the task entrance, never lists itself as a recommendation, and must not be called back by another skill mid-task. Each skill may be entered at most once per task; when a handoff target has already run in this task, stop and report instead of invoking it again. Return upstream gaps to the requester instead of automatically rerunning earlier stages. `agent-factory` requires explicit user invocation; `agent-team` is invoked explicitly by the user or by `agent-factory` inside a confirmed contract.
+7. **One-way routing**: this skill is used once at the task entrance, never lists itself as a recommendation, and must not be called back by another skill mid-task. `agent-factory` requires explicit user invocation; `agent-team` is invoked explicitly by the user or by `agent-factory` inside a confirmed contract.
 
 ## Delivery
 
@@ -90,10 +89,8 @@ Choice: <skill name>; write "no match" when none applies
 Order: list skills in dependency order when multiple are needed, otherwise "single skill"
 Reason: how task characteristics map to the skill's responsibilities
 Boundary: which skills are manual and need user confirmation; what is out of scope
-Loop: whether a handoff would return to a skill already used; if so, write "stop and report"
 Information needed: key information affecting the choice; write "none" if there is none
 ```
 
 - When an automatic skill is chosen, continue under that skill's contract; when a manual skill is chosen, explain why and wait for explicit user invocation or confirmation.
 - A recommendation does not expand task scope; when the user changes the goal, scope, or constraints, choose again.
-- If the next handoff would return to a skill already used in this task, stop and report instead of forming a loop.

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Work Log"
+  short_description: "Merge work by requirement, check time/status and duplicates, estimate effort, save daily records"

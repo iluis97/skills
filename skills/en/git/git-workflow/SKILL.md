@@ -1,6 +1,6 @@
 ---
 name: git-workflow
-description: Organize commits, branches, worktrees, and releases: group changes into commit units, write commit messages, use branches or worktrees, run pre-commit checks, and when needed rewrite history, tag a release, or write a changelog.
+description: Organize commits, branches, worktrees, and releases: group changes into commit units, write commit messages, use branches or worktrees, run pre-commit checks, and when needed rewrite history, tag a release, or write a changelog; does not judge release readiness.
 disable-model-invocation: true
 ---
 
@@ -9,7 +9,7 @@ disable-model-invocation: true
 ## Applicability
 
 - Applies: the working tree has uncommitted changes that must be grouped by purpose; a branch, worktree, or save point must be chosen; local commit history must be organized; a tag, version, or changelog entry is needed.
-- Does not apply: changing the code itself, unauthorized push or merge, removing secrets or sensitive data, or rewriting shared history without confirmation; handle those through the corresponding task or security process.
+- Does not apply: changing the code itself, unauthorized push or merge, removing secrets or sensitive data, rewriting shared history without confirmation, or judging release readiness; handle those through the corresponding task or security process.
 - Invocation basis: the user explicitly invokes this skill and states whether the task is committing, organizing history, creating a branch, or preparing a release.
 - Boundary: by default change only commit organization and version records, not file contents. Show a plan and wait for confirmation before committing. Pushing, force-pushing, and rewriting shared history each require separate explicit authorization.
 

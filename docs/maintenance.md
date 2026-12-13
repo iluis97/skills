@@ -6,10 +6,10 @@
 
 当前是 auto-first：默认允许模型按 description 自动选择；只有带外部副作用、不可逆操作或需要显式授权的技能保持手动。
 
-- 自动技能：`acceptance`、`code-audit`、`code-bugfix`、`code-like-me`、`code-perf`、`code-refactor`、`design`、`requirement-brief`、`task-breakdown`、`gets-me`、`pick-skill`、`ops-java`、`ops-log`、`release-readiness`、`axure-read`、`automation-plan`、`plain-summary`、`prompt-deepen`、`prompt-refine`、`prompt-reframe`、`work-summary`。description 必须写清“做什么 + 何时用 + 不用于什么”，由宿主按描述选择。
+- 自动技能：`acceptance`、`code-audit`、`code-bugfix`、`code-like-me`、`code-perf`、`code-refactor`、`design`、`requirement-brief`、`task-breakdown`、`gets-me`、`pick-skill`、`ops-diagnose`、`release-readiness`、`axure-read`、`automation-plan`、`plain-summary`、`prompt-refine`、`work-log`。description 必须写清“做什么 + 何时用 + 产出什么 + 不用于什么”，由宿主按描述选择。
 - 手动技能：`agent-factory`、`agent-session`、`agent-team`、`git-workflow`、`model-routing`、`mqtt`、`ops-ssh`。它们设置 `disable-model-invocation: true` 和 `allow_implicit_invocation: false`；即使用户提到相关动作，也要先取得明确调用或确认。
-- 拆分原则：一个入口只覆盖一种可独立触发的活动。`code-like-me` 只负责新功能、行为变更和接受方案后的实现；缺陷、行为不变重构、性能优化分别由 `code-bugfix`、`code-refactor`、`code-perf` 处理。`requirement-brief`、`design`、`task-breakdown` 分别负责做什么、怎么做、怎么拆。
-- 冲突处理：用户点名优先；否则最窄活动优先；候选技能的“不适用”命中即排除；跨阶段按 `gets-me → requirement-brief → design → task-breakdown → code-* → code-audit → acceptance` 依赖顺序，只取当前任务需要的环节；仍不确定时用 `pick-skill`，只问一个会改变选择的问题。
+- 拆分原则：一个入口对应一个可独立触发的场景类型或普适能力；同一场景内的步骤和方法不拆成多个入口。`code-like-me` 只负责新功能、行为变更和接受方案后的实现；缺陷、行为不变重构、性能优化分别由 `code-bugfix`、`code-refactor`、`code-perf` 处理。`requirement-brief`、`design`、`task-breakdown` 分别负责做什么、怎么做、怎么拆。
+- 冲突处理：用户点名优先；否则最窄适用技能优先；候选技能的“不适用”命中即排除；跨阶段按 `gets-me → requirement-brief → design → task-breakdown → code-* → code-audit → acceptance` 依赖顺序，只取当前任务需要的环节；仍不确定时用 `pick-skill`，只问一个会改变选择的问题。
 - 自动技能可以按决策树或交接顺序进入下一个技能；被调用技能独立加载并满足自身契约，不读取调用方正文代替加载。不得跳过手动技能的显式调用要求，也不把多个技能合并成一次隐式调用。用户显式调用 `agent-team` 后，允许其在任务范围内为 Designer、Builder、Reviewer 分别显式调用 `requirement-brief`/`design`/`task-breakdown`、`code-*`、`acceptance`，无需逐个再次取得用户调用。
 - 这项组合授权由 `agent-team` 单向维护。专业技能只声明自身输入、输出和适用边界，不需要了解团队角色、读取调用方技能或依赖其安装。
 - 角色必须取得具体技能位置并实际加载完整入口及适用引用；宿主不支持时如实报告。组合规则不能覆盖宿主限制或扩大外部操作授权。
@@ -17,14 +17,24 @@
 
 触发测试由 `tests/test_validate_skills.py` 和 `tests/test_routing.py` 承担：自动技能的 description 必须同时包含触发和不适用标记，`pick-skill` 决策树必须覆盖全部技能，技能表与 frontmatter 的自动/手动必须一致。
 
+### 技能粒度与合并
+
+技能按“分类 + 场景类型 + 产出”定位：分类回答在哪一类，场景类型回答负责哪类情况，产出回答交付什么以及是否包含判定权。
+
+- 同一分类、同一场景类型、同一产出 → 同一技能；不为步骤、方法、视角或证据通道单独建技能。
+- 场景内的差异写成正文或 `references/`，例如日志采集、JVM 观察和容器限额是同一排障场景的证据层。
+- 产出或判定权不同，且能独立触发时，才保留为多个技能；例如质量审查输出问题清单，验收输出通过/不通过判定。
+- 跨场景的普适能力（理解对齐、技能路由、模型路由）可以独立，但必须写清适用场景和不放进单个技能的原因。
+- 新增技能前先写清三要素；与现有技能同坐标时先合并或改边界，不新增同坐标技能。
+- 现有技能违反本标准时，按“先合并或改边界，再改索引”的顺序处理；合并属于行为变更，按第 5 节做前后对比。
+
 ### 调用方向与循环
 
 - `pick-skill` 是单向路由入口：只在任务入口使用一次，不把自己列为推荐结果，任何技能不得反向调用或推荐它。`scripts/validate_skills.py` 会拒绝其他技能正文出现 `pick-skill`。
 - `agent-factory` 是唯一允许从入口编排 `agent-team` 的技能；其他技能不得回调 `agent-factory`。验证器同时拒绝技能路由到自身，并检查“使用/调用 X”形成的交接图是否成环。
-- 主链 `gets-me → requirement-brief → design → task-breakdown → code-* → code-audit → acceptance` 只向前。`acceptance` 的结论交回请求方；上游缺口由请求方决定是否补，不自动回头重跑。
+- 主链 `gets-me → requirement-brief → design → task-breakdown → code-* → code-audit → acceptance` 是默认依赖顺序；`acceptance` 的结论交回请求方。上游结论需要修订时，可根据新证据回到对应技能，说明影响后继续。
 - `agent-team` 和 `agent-factory` 是允许多技能编排的技能：`agent-factory` 必须由用户显式调用；`agent-team` 由用户显式调用，或被 `agent-factory` 在已确认合同内调用。其他技能不回调它们。
-- 同一任务中同一技能最多进入一次；交接目标已经执行过时停止并报告，不继续调用。技能正文提到其他技能只用于边界说明，不构成自动调用。
-- 检测到反向或重复交接时，保留当前成果和未完成项，说明循环风险，交回请求方；不靠再次调用上游“自愈”。
+- 技能正文提到其他技能只用于边界说明，不构成自动调用；是否进入由 agent 根据 description 和当前证据判断。
 
 ### 技能调用边界
 
@@ -46,7 +56,7 @@
 - **Agent 规范**：`SKILL.md` + `references/`。规则只在这里维护。
 - **索引**：根 `README.md` 的技能表是唯一技能描述入口；`pick-skill` 总览用于选择技能。两者只做导航，不写规则。
 - **变更顺序**：先改 `SKILL.md` / `references/`，再同步索引。
-- **验证**：结构、契约、调用、索引、链接、JSON 与措辞的可执行检查见 [AGENTS.md 的可执行校验](../AGENTS.md#可执行校验)；语义重复和边界冲突仍靠评审。
+- **验证**：结构、契约、调用、索引、链接、JSON 与措辞的可执行检查见 [AGENTS.md 的可执行校验](../AGENTS.md#可执行校验)；语义重复和边界冲突仍靠评审，按“分类 + 场景类型 + 产出”判断。
 - **跨技能行为规范**：进度更新、独立判断、遇阻换方法等跨技能行为放在宿主全局指令（如 `~/.claude/CLAUDE.md`）和仓库 `AGENTS.md`，不写入各技能；技能只保留自身特有的失败模式和交付契约。
 - **共享格式**：跨技能复用的格式（如交接）放在 `shared/`，各技能包保留同内容副本，单测校验一致；技能包不链接包外文件。
 - **精简**：技能正文给目标、边界、完成标准与适用条件，少写固定步骤；过时规则删除；改动后用同一任务比较质量与成本。
@@ -63,6 +73,10 @@
 | 复核（re-review） | 修复后的再次检查 |
 | 判定权（verdict authority） | 验收结论只由用户或验收环节给出；实现技能不输出通过/不通过 |
 | 交付（delivery） | 变更及其影响范围、检查结果、未覆盖项；验收结论由验收环节另行给出 |
+| 技能定位（skill positioning） | 用分类、场景类型、产出三个要素确定一个技能负责的范围 |
+| 场景类型（scenario type） | 技能负责的一类情况；不是单个案例、步骤或方法 |
+| 产出（output） | 技能交付的结果形态和判定权限；可以是文档、结论、变更、判定或操作结果 |
+| 同坐标（same coordinates） | 分类、场景类型、产出三者相同；同坐标应合并为一个技能 |
 | 边界（boundary） | 本次允许改动的范围 |
 | 证据（evidence） | 可复核的命令输出、diff、运行结果 |
 
@@ -84,7 +98,7 @@
 - **决策记录**：影响多个技能的决策（调用模型、技能拆分、验收模式）记录在本文或 `docs/adr/`。
 - **弃用**：直接从仓库删除技能包和对应 `docs/` 说明，并在原索引中说明替代技能；不在仓库内保留归档副本。
 - **指标**：入口行数 <800（暂定；拆分稳定后收紧）、技能重叠对数、触发歧义案例、docs/SKILL 重复率、验收 eval 通过率。
-- **评审**：新增技能先回答契约；与现有技能重叠时，先改边界或合并，不直接新增。
+- **评审**：新增技能先回答分类、场景类型、产出和契约；与现有技能同坐标时先合并或改边界，不直接新增。
 - **规则生命周期**：规则说明适用条件和所解决的问题；模型或工具能力变化后，以实际任务评估必要性，删除失效或重复的约束。
 - **流程投入**：流程深度根据风险、依赖和验证需要确定；仅在顺序或完整性影响结果时固定步骤，探索更高收益方案仍遵守本次目标与授权。
 - **效果评估**：调整技能时对比结果质量、完成率和执行成本，不以规则、角色或产出数量衡量改进；结构校验不能替代行为评估。

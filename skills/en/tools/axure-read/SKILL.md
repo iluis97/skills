@@ -1,6 +1,6 @@
 ---
 name: axure-read
-description: Read one or more Axure or Axhub prototype links, extracting page content, annotations, and interactions link by link, and organizing requirements for each. Use for prototype analysis, requirement summaries, or field and interaction reviews; not for scraping local pages, visual design, or direct implementation.
+description: Read one or more Axure or Axhub prototype links, extracting page content, annotations, and interactions link by link, and organizing requirements for each. Use for prototype analysis, requirement summaries, or field and interaction reviews; not for scraping local pages, visual design, or direct implementation; hand off to `requirement-brief` when a formal brief is needed.
 ---
 
 # Reading Axure prototypes and organizing requirements
@@ -10,7 +10,7 @@ The user provides one or more links. Each link is an independent analysis object
 ## Applicability
 
 - Applies: Reading Axure and Axhub prototype links, extracting page content, annotations, and interactions, and organizing requirements.
-- Does not apply: Non-prototype links, cases that require login without authorization, or modifications to the prototype; report unreadable parts truthfully and do not fabricate.
+- Does not apply: Non-prototype links, cases that require login without authorization, modifications to the prototype, or producing a formal requirement brief; report unreadable parts truthfully and do not fabricate.
 
 ## Reading
 

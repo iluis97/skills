@@ -1,6 +1,6 @@
 ---
 name: release-readiness
-description: Check release readiness across code quality, security, performance, accessibility, infrastructure, documentation, monitoring, staged rollout, rollback, and post-launch verification. Use before a launch, canary, or production release; not for actually deploying, replacing independent acceptance, or modifying code.
+description: Check release readiness across code quality, security, performance, accessibility, infrastructure, documentation, monitoring, staged rollout, rollback, and post-launch verification. Use before a launch, canary, or production release; not for actually deploying, replacing independent acceptance, or modifying code; use `git-workflow` for version operations, tags, and changelogs.
 ---
 
 # Release Readiness
@@ -8,7 +8,7 @@ description: Check release readiness across code quality, security, performance,
 ## Applicability
 
 - Applies: a first launch, a significant change, a data or infrastructure migration, a canary or beta, or when a pre-launch checklist or rollback plan is needed.
-- Does not apply: actually deploying, pushing, merging, or force-pushing; replacing independent acceptance, modifying code, filling in a design proposal, or read-only investigation; handle those through the corresponding task or authorization process.
+- Does not apply: actually deploying, pushing, merging, or force-pushing; replacing independent acceptance, modifying code, filling in a design proposal, or read-only investigation; version operations, tags, and changelogs; handle those through the corresponding task or authorization process.
 - Invocation basis: the user asks to prepare a release or check launch conditions, or the task reaches the pre-release stage.
 - Boundary: perform only pre-release checks and judgment; do not deploy, release, push, or change data. When execution is needed, the user authorizes it explicitly and hands it to the corresponding executor.
 

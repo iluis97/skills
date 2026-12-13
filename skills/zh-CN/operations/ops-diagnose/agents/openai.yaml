@@ -1,0 +1,3 @@
+interface:
+  display_name: "服务排障"
+  short_description: "按日志、宿主资源、容器限额、JVM 和代码逐层定位运行中服务的问题"

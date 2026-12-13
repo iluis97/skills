@@ -1,6 +1,6 @@
 ---
 name: requirement-brief
-description: Turn a vague requirement or idea into an executable requirement brief (specification) covering goals, non-goals, usage scenarios, acceptance criteria, and boundaries. Use for a new project, feature, or significant change with no specification, or when requirements are vague; not for technical design, task breakdown, or direct implementation.
+description: Turn a vague requirement or idea into an executable requirement brief (specification) covering goals, non-goals, usage scenarios, acceptance criteria, and boundaries. Use for a new project, feature, or significant change with no specification, or when requirements are vague; not for technical design, task breakdown, direct implementation, or verbal alignment that produces no brief.
 ---
 
 # Requirement Brief
@@ -8,7 +8,7 @@ description: Turn a vague requirement or idea into an executable requirement bri
 ## Applicability
 
 - Applies: starting a new project, feature, or significant change when the goal, scope, scenarios, and acceptance criteria are not written down; requirements that are vague or exist only in conversation or an idea; a single requirement that must be decomposed into independently acceptable capabilities.
-- Does not apply: it is already clear what to build and only the technical approach, task breakdown, or direct implementation is missing; the requester selects the corresponding skill by stage. Pure Q&A, point lookups, and read-only investigation follow the original task.
+- Does not apply: it is already clear what to build and only the technical approach, task breakdown, or direct implementation is missing; only verbal alignment is needed and no brief is produced; the requester selects the corresponding skill by stage. Pure Q&A, point lookups, and read-only investigation follow the original task.
 - Invocation basis: the user asks for a specification, requirements document, or acceptance criteria, or the task lacks a specification and that gap would affect implementation and acceptance.
 - Boundary: define only what to build, why, and how completion is judged; do not choose technology, break down tasks, or modify implementation. Whether to accept the specification is for the user to decide.
 
