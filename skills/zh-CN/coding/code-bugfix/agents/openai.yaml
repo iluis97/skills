@@ -1,0 +1,3 @@
+interface:
+  display_name: "缺陷修复"
+  short_description: "先复现并用失败测试固定缺陷，再做最小修复和回归验证"

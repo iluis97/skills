@@ -1,7 +1,6 @@
 ---
 name: plain-summary
-description: Compress long articles, reports, meeting notes, code, or conversations into a plain-language conclusion and a few key points, with the main points highlighted, concise and to the point.
-disable-model-invocation: true
+description: Compress long articles, reports, meeting notes, code, or conversations into a plain-language conclusion and a few key points. Use when a material must be understood quickly; not for formal reports, decision records, or cases that require preserving the original text verbatim.
 ---
 
 # Plain-Language Summary

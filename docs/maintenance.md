@@ -4,29 +4,40 @@
 
 ## 1. 调用模型
 
-当前是 manual-first，只有一个窄自动入口：
+当前是 auto-first：默认允许模型按 description 自动选择；只有带外部副作用、不可逆操作或需要显式授权的技能保持手动。
 
-- 自动技能仅 `code-like-me`；其余技能（含 `agent-session`）设置 `disable-model-invocation: true`。
-- 用户可直接显式调用目标技能；`pick-skill` 是手工导航入口，只推荐，不执行被推荐技能。
-- 默认技能之间不自动调用、不互相读取正文。用户显式调用 `agent-team` 后，允许其在任务范围内为 Designer、Builder、Reviewer 分别显式调用 `design`、`code-like-me`、`acceptance`，无需逐个再次取得用户调用。
+- 自动技能：`acceptance`、`code-audit`、`code-bugfix`、`code-like-me`、`code-perf`、`code-refactor`、`design`、`requirement-brief`、`task-breakdown`、`gets-me`、`pick-skill`、`ops-java`、`ops-log`、`release-readiness`、`axure-read`、`automation-plan`、`plain-summary`、`prompt-deepen`、`prompt-refine`、`prompt-reframe`、`work-summary`。description 必须写清“做什么 + 何时用 + 不用于什么”，由宿主按描述选择。
+- 手动技能：`agent-factory`、`agent-session`、`agent-team`、`git-workflow`、`model-routing`、`mqtt`、`ops-ssh`。它们设置 `disable-model-invocation: true` 和 `allow_implicit_invocation: false`；即使用户提到相关动作，也要先取得明确调用或确认。
+- 拆分原则：一个入口只覆盖一种可独立触发的活动。`code-like-me` 只负责新功能、行为变更和接受方案后的实现；缺陷、行为不变重构、性能优化分别由 `code-bugfix`、`code-refactor`、`code-perf` 处理。`requirement-brief`、`design`、`task-breakdown` 分别负责做什么、怎么做、怎么拆。
+- 冲突处理：用户点名优先；否则最窄活动优先；候选技能的“不适用”命中即排除；跨阶段按 `gets-me → requirement-brief → design → task-breakdown → code-* → code-audit → acceptance` 依赖顺序，只取当前任务需要的环节；仍不确定时用 `pick-skill`，只问一个会改变选择的问题。
+- 自动技能可以按决策树或交接顺序进入下一个技能；被调用技能独立加载并满足自身契约，不读取调用方正文代替加载。不得跳过手动技能的显式调用要求，也不把多个技能合并成一次隐式调用。用户显式调用 `agent-team` 后，允许其在任务范围内为 Designer、Builder、Reviewer 分别显式调用 `requirement-brief`/`design`/`task-breakdown`、`code-*`、`acceptance`，无需逐个再次取得用户调用。
 - 这项组合授权由 `agent-team` 单向维护。专业技能只声明自身输入、输出和适用边界，不需要了解团队角色、读取调用方技能或依赖其安装。
-- 角色必须取得具体技能位置并实际加载完整入口及适用引用；宿主不支持时如实报告。手动元数据保持现状，不将组合调用改成无条件自动发现；组合规则不能覆盖宿主限制或扩大外部操作授权。
-- `code-like-me` 是唯一的自动入口；`agent-session` 改为手动，仅在用户显式调用时把任务交给外部 CLI 代理。两者的 description 都必须保持“做什么 + 何时用”准确。
+- 角色必须取得具体技能位置并实际加载完整入口及适用引用；宿主不支持时如实报告。组合规则不能覆盖宿主限制或扩大外部操作授权。
+- `agent-session` 保持手动，仅在用户显式调用时把任务交给外部 CLI 代理；其 description 必须保持“做什么 + 何时用”准确。
 
-如果要改成 auto-first，需要先满足：触发描述无重叠、有触发测试、有冲突处理规则；否则保持 manual-first。
+触发测试由 `tests/test_validate_skills.py` 和 `tests/test_routing.py` 承担：自动技能的 description 必须同时包含触发和不适用标记，`pick-skill` 决策树必须覆盖全部技能，技能表与 frontmatter 的自动/手动必须一致。
+
+### 调用方向与循环
+
+- `pick-skill` 是单向路由入口：只在任务入口使用一次，不把自己列为推荐结果，任何技能不得反向调用或推荐它。`scripts/validate_skills.py` 会拒绝其他技能正文出现 `pick-skill`。
+- `agent-factory` 是唯一允许从入口编排 `agent-team` 的技能；其他技能不得回调 `agent-factory`。验证器同时拒绝技能路由到自身，并检查“使用/调用 X”形成的交接图是否成环。
+- 主链 `gets-me → requirement-brief → design → task-breakdown → code-* → code-audit → acceptance` 只向前。`acceptance` 的结论交回请求方；上游缺口由请求方决定是否补，不自动回头重跑。
+- `agent-team` 和 `agent-factory` 是允许多技能编排的技能：`agent-factory` 必须由用户显式调用；`agent-team` 由用户显式调用，或被 `agent-factory` 在已确认合同内调用。其他技能不回调它们。
+- 同一任务中同一技能最多进入一次；交接目标已经执行过时停止并报告，不继续调用。技能正文提到其他技能只用于边界说明，不构成自动调用。
+- 检测到反向或重复交接时，保留当前成果和未完成项，说明循环风险，交回请求方；不靠再次调用上游“自愈”。
 
 ### 技能调用边界
 
-- `code-like-me`：宿主自己修改代码、修缺陷、重构或优化时使用。
+- `code-like-me`：宿主新增功能、修改现有行为或接受方案后实现时使用；缺陷、重构和性能优化分别用 `code-bugfix`、`code-refactor`、`code-perf`。
 - `agent-session`：用户显式调用时，把任务委派给外部 CLI 代理，并在可见或可进入的会话中启动；具体代理命令由调用方给出，具体会话后端由实现层注册和选择，宿主不绑定发起者。
-- 显式使用 `agent-session` 委派外部代理时，由它负责启动，不因任务内容是编码而叠加 `code-like-me`；宿主自己改代码时只用 `code-like-me`。
+- 显式使用 `agent-session` 委派外部代理时，由它负责启动，不因任务内容是编码而叠加 `code-*`；宿主自己改代码时按活动使用 `code-like-me`、`code-bugfix`、`code-refactor` 或 `code-perf`。
 - 用户要求一次性 print/exec 模式、后台静默执行，或只要一条启动命令时，不调用 `agent-session`。
 - `agent-session` 的说明变化时，必须跑[技能入口](../skills/zh-CN/workflow/agent-session/SKILL.md)中的边界用例；没有行为对比数据时先保留旧描述。
 - `agent-session` 的技能定义文件（`SKILL.md`、`agents/openai.yaml`、`references/`）不得出现具体会话后端名称或具体代理名称；代理预设、后端名称、检测逻辑和命令只允许出现在实现层 `scripts/` 与测试中。新增代理或后端只改实现层，不修改技能契约。`model-routing` 的宿主适配内容可以写明宿主名称，因为它描述路由适配，不绑定会话后端。
 
 ### 团队交接与依赖
 
-`agent-team` 的角色映射、技能加载、缺失处理、审查独立性与返工规则以其 `SKILL.md` 为准。完整代码交付需安装三个专业技能的完整包；只进行局部任务时按实际启用的角色使用。模型路由保持独立，只有显式调用时参与。
+`agent-team` 的角色映射、技能加载、缺失处理、审查独立性与返工规则以其 `SKILL.md` 为准。完整代码交付需安装 `requirement-brief`、`design`、`task-breakdown`、四个 `code-*` 技能和 `acceptance` 的完整包；只进行局部任务时按实际启用的角色使用。模型路由保持独立，只有显式调用时参与。
 
 设计或实现者的自检不产生独立检查结论。Reviewer 使用 `acceptance` 对对象和证据判定，Leader 核对当前实际成果后汇总；两者均不能代替用户对关键取舍和最终接收的决定。缺少所需独立性或关键证据时，按实际范围交付，不声称整体通过。
 
@@ -72,7 +83,7 @@
 
 - **决策记录**：影响多个技能的决策（调用模型、技能拆分、验收模式）记录在本文或 `docs/adr/`。
 - **弃用**：直接从仓库删除技能包和对应 `docs/` 说明，并在原索引中说明替代技能；不在仓库内保留归档副本。
-- **指标**：入口行数 <500、技能重叠对数、触发歧义案例、docs/SKILL 重复率、验收 eval 通过率。
+- **指标**：入口行数 <800（暂定；拆分稳定后收紧）、技能重叠对数、触发歧义案例、docs/SKILL 重复率、验收 eval 通过率。
 - **评审**：新增技能先回答契约；与现有技能重叠时，先改边界或合并，不直接新增。
 - **规则生命周期**：规则说明适用条件和所解决的问题；模型或工具能力变化后，以实际任务评估必要性，删除失效或重复的约束。
 - **流程投入**：流程深度根据风险、依赖和验证需要确定；仅在顺序或完整性影响结果时固定步骤，探索更高收益方案仍遵守本次目标与授权。

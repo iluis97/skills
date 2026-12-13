@@ -1,7 +1,6 @@
 ---
 name: ops-java
-description: 排查运行中的 Java 服务出现的响应变慢、无响应、资源占用异常、内存持续增长等问题，从宿主机资源、运行环境限额、JVM 到应用代码逐层归因；优先使用 Arthas，不可用时回退 JDK 原生工具，以可复核证据支撑结论。
-disable-model-invocation: true
+description: 排查运行中的 Java 服务出现的响应变慢、无响应、资源占用异常、内存持续增长等问题，从宿主机资源、运行环境限额、JVM 到应用代码逐层归因，优先使用 Arthas 并以可复核证据支撑结论；用于 Java 服务诊断，不用于修改代码、部署或性能优化实施。
 ---
 
 # Java 排查
@@ -39,7 +38,7 @@ disable-model-invocation: true
 
 - 只读优先：Arthas `trace`/`watch`/`profiler` 有运行时开销，短时使用、用完 `stop`，不在高峰期长时间挂载；heapdump 是全量快照，先确认磁盘余量与用户授权。
 - 不改 JVM 参数，不重启服务；调优与修复建议交用户决定。
-- 需要日志侧证据时，提示用户显式调用 `$ops-log`，不主动加载其他技能。
+- 需要日志侧证据时，提示用户使用 `$ops-log`，不主动加载其他技能。
 
 ## 5. 交付
 

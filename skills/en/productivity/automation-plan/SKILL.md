@@ -1,7 +1,6 @@
 ---
 name: automation-plan
-description: Design a recurring daily process as a rollback-capable automation plan, making observable goals, the current state, implicit rules, human fallbacks, and verification explicit; design first, and do not rush to write scripts.
-disable-model-invocation: true
+description: Design a recurring daily process as a rollback-capable automation plan, making observable goals, the current state, implicit rules, human fallbacks, and verification explicit. Use when designing an automation process; not for writing scripts directly, building tools, or performing irreversible operations.
 ---
 
 # Automation Design
@@ -11,7 +10,7 @@ After invocation, design first; do not rush to write scripts or build tools. The
 ## Applicability
 
 - Applies: work repeated daily or weekly with relatively fixed steps and checkable results, such as sorting email, appointment registration, report aggregation, data entry, sending notifications, and file archiving.
-- Does not apply: one-off tasks, tasks whose goals are still being explored, and high-risk decisions that cannot be reviewed by a human. Complex software development follows the `code-like-me` or `agent-team` process and is invoked explicitly by the user.
+- Does not apply: one-off tasks, tasks whose goals are still being explored, and high-risk decisions that cannot be reviewed by a human. Complex software development follows the `code-like-me` or `agent-team` process.
 - Human confirmation is kept by default: irreversible or externally visible actions such as outbound sending, payments, deletion, and changing production data must be decided by a human.
 
 ## Four-step process

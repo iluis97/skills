@@ -1,7 +1,6 @@
 ---
 name: plain-summary
-description: 把长文、报告、会议记录、代码或对话用大白话压缩成结论和少量要点，重点突出、简明扼要。
-disable-model-invocation: true
+description: 把长文、报告、会议记录、代码或对话用大白话压缩成结论和少量要点；用于需要快速理解材料时，不用于正式报告、决策记录或需要逐字保留原文的场景。
 ---
 
 # 大白话总结

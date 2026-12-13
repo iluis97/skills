@@ -20,7 +20,7 @@
 - **适用与不适用**：同时写清适用和不适用；边界写清不修改什么、不代替谁判定。
 - **交付**：用列表或代码块写输出结构，并说明证据和未覆盖项。
 - **相邻与组合**：在职责、交接或依赖段落说明与谁重叠、何时交接；专业技能只声明自身输入输出，不维护调用方角色。
-- **调用**：手动/自动写在 frontmatter 的 `disable-model-invocation`，宿主展示与隐式调用策略写在 `agents/openai.yaml`。
+- **调用**：自动/手动写在 frontmatter 的 `disable-model-invocation`，宿主展示与隐式调用策略写在 `agents/openai.yaml`。自动技能的 description 必须同时写清“做什么、何时用、不用于什么”；手动技能设置 `disable-model-invocation: true` 和 `allow_implicit_invocation: false`。默认自动，只有带外部副作用、不可逆操作或需要显式授权的技能保持手动。
 - **单一来源**：具体契约只写在 `SKILL.md`；根 `README.md` 只做技能索引，本文件只做检查项，不重复技能内容。
 - **可执行边界**：校验器检查章节是否存在、`交付` 是否用列表或代码块、调用字段和链接是否成立；内容是否准确、证据是否充分、相邻边界是否合理由评审判断。
 
@@ -43,10 +43,10 @@
 
 ## 命名
 
-- 技能 ID 用小写 kebab-case，优先 `<领域>-<动作|对象>`；同领域共享前缀，在宿主 `/` 列表中按字母聚在一起，便于定位：`agent-*`、`git-*`、`ops-*`、`prompt-*`、`mqtt`、`axure-*`、`automation-*`。
-- 没有自然领域的技能用简短描述名，如 `plain-summary`、`work-summary`；后缀优先用动词（`commit`、`rewrite`、`refine`、`deepen`、`publish`、`read`）或名词（`team`、`factory`、`session`、`ssh`、`java`、`log`）。
+- 技能 ID 用小写 kebab-case，优先 `<领域>-<动作|对象>`；同领域共享前缀，在宿主 `/` 列表中按字母聚在一起，便于定位：`agent-*`、`code-*`、`git-*`、`ops-*`、`prompt-*`、`mqtt`、`axure-*`、`automation-*`。
+- 没有自然领域的技能用简短描述名，如 `requirement-brief`、`task-breakdown`、`design`、`plain-summary`、`work-summary`；后缀优先用动词（`refine`、`deepen`、`publish`、`read`）或名词（`team`、`factory`、`session`、`ssh`、`java`、`log`、`workflow`、`brief`、`breakdown`）。
 - 不用第一人称（`me`/`you`）、隐喻动词和 `-er`/`-or` 名词；领域前缀已表达范围时，后缀不再重复领域，也不用 `troubleshooting`、`automation`、`routing` 这类长后缀。
-- 保留名：`acceptance`、`code-like-me`、`gets-me`、`work-summary`。`code-like-me` 是唯一自动入口，`pick-skill` 是导航入口；两者改名需同步 `scripts/validate_skills.py` 与测试。
+- 保留名：`acceptance`、`code-like-me`、`gets-me`、`work-summary`。`pick-skill` 是导航与编排入口；改名需同步 `scripts/validate_skills.py` 与测试。
 - 显示名用简短动作短语，与 ID 同义；ID 是调用名，只放 `agents/openai.yaml` 的 `display_name`。
 
 ## 新增或修改技能

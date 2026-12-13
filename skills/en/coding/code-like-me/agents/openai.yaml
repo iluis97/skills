@@ -1,3 +1,3 @@
 interface:
   display_name: "Code Like Me"
-  short_description: "Apply user and project coding conventions to real changes; not read-only analysis or doc maintenance"
+  short_description: "Write code for features or behavior changes following the project's existing conventions"

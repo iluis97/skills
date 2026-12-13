@@ -1,0 +1,3 @@
+interface:
+  display_name: "重构"
+  short_description: "在保持外部行为不变的前提下小步调整代码结构并验证"

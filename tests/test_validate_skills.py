@@ -22,16 +22,16 @@ def add_skill(
     name: str = "foo",
     category: str = "productivity",
     lang: str = "zh-CN",
-    manual: bool = True,
+    manual: bool = False,
     with_reference: bool = False,
     description: str | None = None,
 ) -> Path:
     package = root / "skills" / lang / category / name
     if description is None:
         description = (
-            "用一句话说明这个技能能做什么。"
+            "用于测试场景，不用于其他场景。"
             if lang == "zh-CN"
-            else "Explain in one sentence what this skill does."
+            else "Use for test scenarios; not for other scenarios."
         )
     if with_reference:
         reference_line = (
@@ -131,9 +131,12 @@ class ValidatorTests(unittest.TestCase):
         self.assertTrue(any("policy-auto" in issue or "自动技能" in issue for issue in errors(root)))
 
     def test_manual_skill_requires_policy_false(self) -> None:
+        package = add_skill(
+            self.root, name="agent-session", category="workflow", manual=True
+        )
         write(
-            self.package / "agents" / "openai.yaml",
-            'interface:\n  display_name: "foo"\n  short_description: "测试技能"\n',
+            package / "agents" / "openai.yaml",
+            'interface:\n  display_name: "agent-session"\n  short_description: "测试技能"\n',
         )
         self.assertTrue(any("手动技能" in issue for issue in errors(self.root)))
 
@@ -170,7 +173,7 @@ class ValidatorTests(unittest.TestCase):
         self.assertTrue(any("索引缺少" in issue for issue in errors(self.root)))
 
     def test_description_must_not_repeat_in_body(self) -> None:
-        description = "重复的描述。"
+        description = "用于重复测试，不用于其他场景。"
         root = Path(self.tmp.name) / "repeat"
         package = add_skill(root, name="repeat", description=description)
         skill = package / "SKILL.md"
@@ -285,24 +288,13 @@ class ValidatorTests(unittest.TestCase):
         write(docs, "# link\n\n[安装](../../README.md#不存在)\n")
         self.assertTrue(any("锚点" in issue for issue in errors(self.root)))
 
-    def test_automatic_entry_must_be_code_like_me(self) -> None:
-        root = Path(self.tmp.name) / "auto-entry"
-        add_skill(root, name="code-like-me", category="coding", manual=False)
-        add_skill(root, name="extra", category="productivity", manual=False)
-        self.assertTrue(any("自动入口" in issue for issue in errors(root)))
-
-    def test_code_like_me_may_be_the_only_automatic_entry(self) -> None:
-        root = Path(self.tmp.name) / "auto-only"
-        add_skill(root, name="code-like-me", category="coding", manual=False)
-        self.assertEqual(errors(root), [])
-
     def test_unknown_frontmatter_key_fails(self) -> None:
         skill = self.package / "SKILL.md"
         write(
             skill,
             skill.read_text(encoding="utf-8").replace(
-                "disable-model-invocation: true",
-                "disable-model-invocation: true\nunknown-key: value",
+                "name: foo",
+                "name: foo\nunknown-key: value",
                 1,
             ),
         )
@@ -330,8 +322,8 @@ class ValidatorTests(unittest.TestCase):
 
     def test_skill_line_limit(self) -> None:
         skill = self.package / "SKILL.md"
-        write(skill, skill.read_text(encoding="utf-8") + "\n" + "x\n" * 500)
-        self.assertTrue(any("超过 500" in issue for issue in errors(self.root)))
+        write(skill, skill.read_text(encoding="utf-8") + "\n" + "x\n" * 900)
+        self.assertTrue(any("超过 800" in issue for issue in errors(self.root)))
 
     def test_invalid_json_fails(self) -> None:
         write(self.package / "assets" / "bad.json", "{")
@@ -346,15 +338,17 @@ class ValidatorTests(unittest.TestCase):
         write(
             readme,
             readme.read_text(encoding="utf-8").replace(
-                "| productivity | `foo` | 测试技能 | 手动 |",
                 "| productivity | `foo` | 测试技能 | 自动 |",
+                "| productivity | `foo` | 测试技能 | 手动 |",
             ),
         )
         self.assertTrue(any("调用方式" in issue for issue in errors(self.root)))
 
     def test_agent_session_definition_rejects_provider_names(self) -> None:
         root = Path(self.tmp.name) / "agent-session"
-        package = add_skill(root, name="agent-session", category="workflow")
+        package = add_skill(
+            root, name="agent-session", category="workflow", manual=True
+        )
         skill = package / "SKILL.md"
         write(skill, skill.read_text(encoding="utf-8") + "\nherdr\n")
         self.assertTrue(any("具体后端名称" in issue for issue in errors(root)))
@@ -379,16 +373,81 @@ class ValidatorTests(unittest.TestCase):
         write(skill, skill.read_text(encoding="utf-8").replace("## 交付", "请先逐步推理再回答。\n\n## 交付"))
         self.assertTrue(any(issue.code == "forced-reasoning" for issue in v.validate_repo(self.root)))
 
-    def test_non_auto_entry_must_be_manual(self) -> None:
+    def test_manual_skill_must_stay_manual(self) -> None:
         root = Path(self.tmp.name) / "manual-entry"
-        add_skill(root, name="code-like-me", category="coding", manual=False)
-        package = add_skill(root, name="extra", category="productivity", manual=True)
-        skill = package / "SKILL.md"
-        write(
-            skill,
-            skill.read_text(encoding="utf-8").replace("disable-model-invocation: true\n", "", 1),
-        )
+        add_skill(root, name="agent-session", category="workflow", manual=False)
         self.assertTrue(any(issue.code == "manual-entry" for issue in v.validate_repo(root)))
+
+    def test_auto_skills_may_coexist(self) -> None:
+        root = Path(self.tmp.name) / "auto-only"
+        add_skill(root, name="code-like-me", category="coding", manual=False)
+        add_skill(root, name="extra", category="productivity", manual=False)
+        self.assertEqual(errors(root), [])
+
+    def test_non_listed_skill_cannot_be_manual(self) -> None:
+        root = Path(self.tmp.name) / "manual-not-listed"
+        add_skill(root, name="code-like-me", category="coding", manual=False)
+        add_skill(root, name="extra", category="productivity", manual=True)
+        self.assertTrue(any(issue.code == "auto-entry" for issue in v.validate_repo(root)))
+
+    def test_auto_skill_needs_trigger_in_description(self) -> None:
+        root = Path(self.tmp.name) / "trigger-missing"
+        add_skill(root, name="extra", description="只说明做什么。", manual=False)
+        self.assertTrue(
+            any(issue.code == "trigger-description" for issue in v.validate_repo(root))
+        )
+
+    def test_auto_skill_needs_exclusion_in_description(self) -> None:
+        root = Path(self.tmp.name) / "exclusion-missing"
+        add_skill(root, name="extra", description="用于测试场景。", manual=False)
+        self.assertTrue(
+            any(issue.code == "trigger-description" for issue in v.validate_repo(root))
+        )
+
+    def test_skill_must_not_route_back_to_pick_skill(self) -> None:
+        skill = self.package / "SKILL.md"
+        write(skill, skill.read_text(encoding="utf-8").replace("- 按步骤执行。", "使用 `pick-skill`。"))
+        self.assertTrue(any(issue.code == "router-cycle" for issue in v.validate_repo(self.root)))
+
+    def test_skill_must_not_route_to_itself(self) -> None:
+        skill = self.package / "SKILL.md"
+        write(skill, skill.read_text(encoding="utf-8").replace("- 按步骤执行。", "→ `foo`"))
+        self.assertTrue(any(issue.code == "router-cycle" for issue in v.validate_repo(self.root)))
+
+    def test_skill_must_not_route_back_to_factory(self) -> None:
+        skill = self.package / "SKILL.md"
+        write(skill, skill.read_text(encoding="utf-8").replace("- 按步骤执行。", "交给 `agent-factory`。"))
+        self.assertTrue(
+            any(issue.code == "orchestrator-cycle" for issue in v.validate_repo(self.root))
+        )
+
+    def test_mutual_handoff_cycle_fails(self) -> None:
+        root = Path(self.tmp.name) / "handoff-cycle"
+        alpha = add_skill(root, name="alpha")
+        beta = add_skill(root, name="beta")
+        write(
+            alpha / "SKILL.md",
+            (alpha / "SKILL.md").read_text(encoding="utf-8").replace("- 按步骤执行。", "使用 `beta`。"),
+        )
+        write(
+            beta / "SKILL.md",
+            (beta / "SKILL.md").read_text(encoding="utf-8").replace("- 按步骤执行。", "使用 `alpha`。"),
+        )
+        self.assertTrue(any(issue.code == "handoff-cycle" for issue in v.validate_repo(root)))
+
+    def test_english_mutual_handoff_cycle_fails(self) -> None:
+        root = Path(self.tmp.name) / "handoff-cycle-en"
+        alpha = add_skill(root, name="alpha", lang="en")
+        beta = add_skill(root, name="beta", lang="en")
+        write(
+            alpha / "SKILL.md",
+            (alpha / "SKILL.md").read_text(encoding="utf-8").replace("- Follow the steps.", "Use `beta`."),
+        )
+        write(
+            beta / "SKILL.md",
+            (beta / "SKILL.md").read_text(encoding="utf-8").replace("- Follow the steps.", "Use `alpha`."),
+        )
+        self.assertTrue(any(issue.code == "handoff-cycle" for issue in v.validate_repo(root)))
 
     def test_root_readme_must_not_repeat_rule_sections(self) -> None:
         readme = self.root / "README.md"

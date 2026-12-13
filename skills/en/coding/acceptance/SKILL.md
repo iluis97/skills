@@ -1,7 +1,6 @@
 ---
 name: acceptance
-description: Independently accept a specified goal, design proposal, or code change, judging pass or fail against criteria and actual evidence, and reporting defects, grounds, and uncovered items. Use only when explicitly requested; do not modify the object under review.
-disable-model-invocation: true
+description: Independently accept a specified goal, design proposal, or code change against criteria and actual evidence, reporting defects, grounds, and uncovered items. Use when an independent verdict is needed; not for implementing or modifying code, filling in a design proposal, read-only investigation, or pure documentation maintenance.
 ---
 
 # acceptance
@@ -10,14 +9,19 @@ disable-model-invocation: true
 
 - Applies: accepting a goal, design proposal, or code change.
 - Does not apply: implementing or modifying code, filling in a design proposal, read-only investigation, pure documentation maintenance; handle these as their corresponding tasks.
-- Invocation source: use this skill only when explicitly specified; it does not trigger automatically. Obtain the original goal, criteria, valid proposal, actual results, existing evidence, and inspection scope from the current request and handoff materials.
+- Invocation source: automatic or explicit when the user, a handoff, or the task requires an independent verdict. Obtain the original goal, criteria, valid proposal, actual results, existing evidence, and inspection scope from the current request and handoff materials.
 - Boundary: independently check the specified object without standing in for implementation or design; return conclusions to the requester. They do not mean the user has accepted product preferences, key tradeoffs, or final acceptance.
 - Do not modify the object under acceptance; report problems found instead of fixing them or filling in proposals on your own.
 - The reviewer must not have participated in writing or modifying the object under review; the review plan must be independent of the proposal author, and code review independent of the implementer. Without independence, report only self-check facts and limitations, and do not pass this off as independent acceptance.
 
+## Adjacent skills
+
+- Goal acceptance uses the criteria supplied by the requester, design acceptance uses the valid proposal, and code acceptance uses the delivery of the relevant `code-*` skill.
+- This skill only judges; it does not modify the object. Return issues to the requester, who decides whether to complete a specification, proposal, or task plan; this skill does not automatically invoke upstream skills.
+
 ## Mode selection
 
-Choose `goal`, `design`, or `code` as specified by the user:
+Choose the acceptance mode `goal`, `design`, or `code` as specified by the user:
 
 - `goal`: accept requirement goals, acceptance criteria, metric definitions, and validation methods.
 - `design`: accept architecture, data shapes, interfaces, state, migrations, risks, and validation plans.

@@ -1,7 +1,6 @@
 ---
 name: ops-log
-description: Diagnose service problems from logs, pinpoint the specific cause by combining code and recent changes, and support conclusions with reviewable evidence.
-disable-model-invocation: true
+description: Diagnose service problems from logs, pinpoint the specific cause by combining code and recent changes, and support conclusions with reviewable evidence. Use when logs are available for service diagnosis; not for guessing without log evidence, modifying code, or deploying.
 ---
 
 # Log Diagnostics

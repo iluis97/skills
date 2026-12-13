@@ -16,8 +16,8 @@ disable-model-invocation: true
 
 | Role | Assigned skill | Professional result |
 |---|---|---|
-| Designer | `design` | Plan, rationale, implementation and verification arrangements, open items |
-| Builder | `code-like-me` | Actual changes, self-check evidence, plan deviations, remaining issues |
+| Designer | `requirement-brief` / `design` / `task-breakdown` (by stage) | Requirement brief, proposal, task decomposition, rationale, implementation and verification arrangements, open items |
+| Builder | `code-like-me` / `code-bugfix` / `code-refactor` / `code-perf` (by activity) | Actual changes, self-check evidence, plan deviations, remaining issues |
 | Reviewer | `acceptance` | Independent review conclusion and evidence for the specified goal, plan, or code |
 
 Invoking this skill permits the Leader to explicitly delegate the above skills to roles within the task scope without invoking each one again; it does not authorize arbitrary skill-to-skill invocation. Role responsibilities are maintained in this skill; professional methods follow the corresponding skill. Professional skills only consume the request materials and return results; they do not maintain team roles or invocation sources, and the Leader maps the handoff.
@@ -58,15 +58,15 @@ For a complete delivery, check the final result against the completion criteria 
 
 ### Designer
 
-Use `design` and own plan feasibility, goal coverage, and revision; keep investigation read-only, return the plan and pending impacts, and do not change the task scope.
+Use `requirement-brief` or `design`, defining the requirement brief and proposal first as needed; use `task-breakdown` when task order is needed. Own plan feasibility, goal coverage, and revision; keep investigation read-only, return the plan and pending impacts, and do not change the task scope.
 
 ### Builder
 
-Use `code-like-me`, verify the valid plan, acceptance criteria, and write scope, and own implementation, integration, and self-check; raise issues that change the core model, interfaces, key behavior, or authorization scope to the Leader.
+Use `code-like-me`, `code-bugfix`, `code-refactor`, or `code-perf` according to the activity; verify the valid plan, acceptance criteria, and write scope, and own implementation, integration, and self-check; raise issues that change the core model, interfaces, key behavior, or authorization scope to the Leader.
 
 ### Reviewer
 
-Use `acceptance`, choose `goal`, `design`, or `code` by object, and own independence and evidence; return an item-by-item comparison, defect attribution, and uncovered items to the Leader, and do not modify the reviewed object and then approve yourself. Give `BLOCKED` when evidence is insufficient; before merging, check the revision against the [merge gate](references/merge-gate.md).
+Use `acceptance`, choose the acceptance mode `goal`, `design`, or `code` by object, and own independence and evidence; return an item-by-item comparison, defect attribution, and uncovered items to the Leader, and do not modify the reviewed object and then approve yourself. Give `BLOCKED` when evidence is insufficient; before merging, check the revision against the [merge gate](references/merge-gate.md).
 
 ## Handoff and rework
 

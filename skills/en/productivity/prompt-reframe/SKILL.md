@@ -1,7 +1,6 @@
 ---
 name: prompt-reframe
-description: Starting from the user's own files, code, and descriptions, teach the expert terminology for what they are building; borrow terms from adjacent fields that have solved similar problems, then rewrite the original description with those terms so the requirements and direction are stated more precisely.
-disable-model-invocation: true
+description: Starting from the user's own files, code, and descriptions, extract the expert terminology for what they are building, then rewrite the original description with those terms. Use when the user cannot explain the problem or direction clearly; not for inventing terms, relying on secondhand summaries, or direct implementation.
 ---
 
 # Terminology Reframe

@@ -1,17 +1,26 @@
 ---
 name: code-like-me
-description: Follow the project's existing conventions in actual code changes, including feature implementation, defect fixes, refactoring, and performance optimization. Use only for changes that require judgment, not for read-only analysis, pure documentation maintenance, or mechanical changes.
+description: Follow the project's existing conventions in actual code changes. Use for adding a feature, changing existing behavior, or implementing an accepted proposal; not for defect fixes, behavior-preserving refactoring, performance optimization, read-only analysis, pure documentation maintenance, or mechanical changes.
 ---
 
 # code-like-me
 
 ## Applicability
 
-- Applies: writing and changing code in practice, including feature implementation, defect fixes, refactoring, and performance optimization.
-- Does not apply: read-only analysis, pure documentation maintenance, and mechanical changes that require no judgment, such as generated code, automatic formatting, lock files, or version number bumps; handle these as the original task.
+- Applies: adding a feature, changing existing behavior, implementing an accepted proposal, and code changes needed to realize behavior within the existing structure.
+- Does not apply: defect fixes, behavior-preserving refactoring, metric-driven performance optimization, read-only analysis, pure documentation maintenance, and mechanical changes that require no judgment, such as generated code, automatic formatting, lock files, or version number bumps; the first three are handled by the requester selecting the corresponding skill by activity, and the rest as the original task.
 - Invocation basis: the user's request, or code changes necessary to accomplish the user's goal. Merely viewing code is not grounds for invocation, and you must not expand it into cleanup, renaming, or refactoring tasks to trigger this skill on your own; when investigation shows code genuinely needs changes within the authorized scope, use this skill then.
 - Boundary: this skill reports only the actual changes and their impact scope, the checks actually run, and uncovered items; it does not judge pass or fail, and does not commit or rewrite history; whether to accept is for the user to decide.
 - Business correctness, security, permissions, contracts, user authorization, and truthful reporting are the baseline; they are not relaxed for goals or tactics.
+
+## Adjacent skills
+
+- Defect fix: `code-bugfix`, reproducing the problem and pinning it with a failing test.
+- Behavior-preserving restructuring: `code-refactor`, establishing a behavior baseline first.
+- Performance problem with a metric and baseline: `code-perf`, locating the bottleneck before changing code.
+- Requirement brief: `requirement-brief`; technical design: `design`; task decomposition: `task-breakdown`; independent verdict: `acceptance`.
+- When several skills match, choose the narrowest activity; when still unclear, stop and list the candidates for the user instead of re-entering the routing skill.
+- These handoffs are chosen by the requester or orchestrator; this skill does not automatically invoke other skills.
 
 Before starting, clarify the target behavior, the established proposal, the impact scope, contracts to preserve, and acceptance requirements; check the working tree state and existing modifications to target files. When requirements and design are clear, implement directly without redesigning or confirming step by step.
 

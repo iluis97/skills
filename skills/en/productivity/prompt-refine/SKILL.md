@@ -1,7 +1,6 @@
 ---
 name: prompt-refine
-description: Upgrade a user's vague prompt into an executable task description: align it with primary materials and objective acceptance criteria, and remove pleasantries, empty talk, and guesses without padding it with fluff.
-disable-model-invocation: true
+description: Upgrade a user's vague prompt into an executable task description: align it with primary materials and objective acceptance criteria, and remove pleasantries, empty talk, and guesses. Use when a prompt is vague; not for changing the original intent, expanding scope, or executing the task.
 ---
 
 # Prompt Upgrade

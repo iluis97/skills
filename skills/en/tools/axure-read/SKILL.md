@@ -1,7 +1,6 @@
 ---
 name: axure-read
-description: Read one or more Axure or Axhub prototype links, extracting page content, annotations, and interactions link by link, and organizing requirements for each. Use it for prototype analysis, requirement summaries, or field and interaction reviews.
-disable-model-invocation: true
+description: Read one or more Axure or Axhub prototype links, extracting page content, annotations, and interactions link by link, and organizing requirements for each. Use for prototype analysis, requirement summaries, or field and interaction reviews; not for scraping local pages, visual design, or direct implementation.
 ---
 
 # Reading Axure prototypes and organizing requirements

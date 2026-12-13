@@ -1,14 +1,13 @@
 ---
 name: work-summary
-description: Organize work already performed in the current conversation, merge it by complete requirement, determine time and status, estimate effort, and save a daily Markdown record after user confirmation.
-disable-model-invocation: true
+description: Organize work already performed in the current conversation, merge it by complete requirement, determine time and status, estimate effort, and save a daily Markdown record after user confirmation. Use when recording work from this conversation; not for scanning other projects or sessions, submitting to a timesheet system, or writing a formal report.
 ---
 
 # work-summary
 
 ## Applicability
 
-- Applies: explicitly invoked by the user to organize work actually performed in the current conversation that has not yet been recorded; when the user specifies a requirement, date, or supplementary content, handle only the specified scope.
+- Applies: the user asks to summarize or record work from this conversation, or there is recordable work already performed; when the user specifies a requirement, date, or supplementary content, handle only the specified scope.
 - Does not apply: no recordable content; needing to scan other projects or read other sessions; needing to submit data to a timesheet system or task platform.
 - Summarize only based on the visible conversation, actual operation results, and information provided by the user; do not write discussions, plans, or suggestions as completed items.
 - Maintain only the local work log; do not proactively invoke other skills.

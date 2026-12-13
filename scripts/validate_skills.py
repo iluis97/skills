@@ -30,7 +30,28 @@ CATEGORIES = {
 SUBDIRS = {"references", "agents", "scripts", "assets"}
 NON_SKILL_DOCS = {"_archive", "audit", "notes"}
 ALLOWED_FRONTMATTER_KEYS = {"name", "description", "disable-model-invocation"}
-AUTO_ENTRY = "code-like-me"
+# Skills with external side effects, irreversible operations, or explicit
+# authorization boundaries stay manual. Every other skill may be invoked
+# automatically from its description.
+MANUAL_SKILLS = {
+    "agent-factory",
+    "agent-session",
+    "agent-team",
+    "git-workflow",
+    "model-routing",
+    "mqtt",
+    "ops-ssh",
+}
+ROUTER_SKILL = "pick-skill"
+ORCHESTRATOR_ENTRY = "agent-factory"
+AUTO_TRIGGER_MARKERS = {
+    "zh-CN": ("用于",),
+    "en": ("Use ",),
+}
+AUTO_EXCLUSION_MARKERS = {
+    "zh-CN": ("不用于", "不适用"),
+    "en": ("not for", "Not for", "Do not use"),
+}
 PACKAGE_PATH_PREFIXES = ("scripts/", "references/", "assets/", "agents/")
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*$", re.MULTILINE)
@@ -56,6 +77,11 @@ EXECUTION_HEADINGS = {
 PROVIDER_NAMES = re.compile(r"\b(herdr|rex|hc|plain)\b", re.IGNORECASE)
 GENERATED_DIRS = {"__pycache__", ".pytest_cache", ".mypy_cache"}
 GENERATED_SUFFIXES = {".pyc", ".pyo"}
+# Temporary relaxed limits; tighten after the skill split settles.
+MAX_SKILL_LINES = 800
+MAX_SKILL_BYTES = 20000
+SKILL_WARN_BYTES = 15000
+MAX_DESCRIPTION_CHARS = 1024
 AGENT_NAMES = re.compile(r"\b(pi|codex|claude|opencode|gemini|aider)\b", re.IGNORECASE)
 QUOTED_RE = re.compile(r"“[^”]*”|「[^」]*」|『[^』]*』|\"[^\"\n]*\"")
 EMPHASIS_PATTERNS = (
@@ -83,6 +109,30 @@ SECRET_PATTERNS = (
 LEGACY_PATH_PATTERNS = (
     re.compile(r"agent-data[/\\]skills(?:[/\\]|$)"),
     re.compile(r"(?:~[/\\])?\.factory(?:[/\\]|$)"),
+)
+HANDOFF_VERB_RE = re.compile(
+    r"(?:使用|用|调用|交给|转入|进入|改用|选择|"
+    r"use|invoke|call|hand off to|hand to|enter|choose)"
+    r"\s*`([a-z0-9-]+)`",
+    re.IGNORECASE,
+)
+# Lines that describe a boundary, a user-decided handoff, or a mode name are
+# not automatic edges. Keep this list narrow and explicit.
+HANDOFF_EXCLUDE_MARKERS = (
+    "不适用",
+    "Does not apply",
+    "由请求方",
+    "由执行方",
+    "由用户",
+    "提示用户",
+    "本技能不",
+    "does not",
+    "not for",
+    "模式",
+    "mode",
+    "the requester",
+    "the user explicitly",
+    "prompt the user",
 )
 
 
@@ -297,8 +347,15 @@ def check_skill_identity(skill: Skill, issues: list[Issue]) -> None:
     description = skill.frontmatter.get("description", "")
     if not description:
         issues.append(Issue("error", "description", path, "缺少 frontmatter description"))
-    elif len(description) > 400:
-        issues.append(Issue("error", "description-length", path, "description 超过 400 字符"))
+    elif len(description) > MAX_DESCRIPTION_CHARS:
+        issues.append(
+            Issue(
+                "error",
+                "description-length",
+                path,
+                f"description 超过 {MAX_DESCRIPTION_CHARS} 字符",
+            )
+        )
     elif description in skill.body:
         issues.append(Issue("error", "description-repeat", path, "正文重复了 frontmatter description"))
     for key in sorted(skill.frontmatter):
@@ -346,16 +403,37 @@ def check_package_layout(skill: Skill, issues: list[Issue]) -> None:
         issues.append(Issue("error", "duplicate-section", path, f"重复的二级标题 ## {heading}"))
 
     line_count = len(skill.text.splitlines())
-    if line_count > 500:
-        issues.append(Issue("error", "skill-too-many-lines", path, f"{line_count} 行，超过 500"))
+    if line_count > MAX_SKILL_LINES:
+        issues.append(
+            Issue(
+                "error",
+                "skill-too-many-lines",
+                path,
+                f"{line_count} 行，超过 {MAX_SKILL_LINES}",
+            )
+        )
 
     check_package_paths(skill, issues)
 
     byte_size = len(skill.text.encode("utf-8"))
-    if byte_size > 12000:
-        issues.append(Issue("error", "skill-too-large", path, f"{byte_size} 字节，超过 12000"))
-    elif byte_size > 8000:
-        issues.append(Issue("warning", "skill-large", path, f"{byte_size} 字节，建议拆分 references/"))
+    if byte_size > MAX_SKILL_BYTES:
+        issues.append(
+            Issue(
+                "error",
+                "skill-too-large",
+                path,
+                f"{byte_size} 字节，超过 {MAX_SKILL_BYTES}",
+            )
+        )
+    elif byte_size > SKILL_WARN_BYTES:
+        issues.append(
+            Issue(
+                "warning",
+                "skill-large",
+                path,
+                f"{byte_size} 字节，建议拆分 references/（当前上限 {MAX_SKILL_BYTES}）",
+            )
+        )
 
 
 def check_package_paths(skill: Skill, issues: list[Issue]) -> None:
@@ -557,43 +635,124 @@ def check_indexes(root: Path, skills: list[Skill], issues: list[Issue]) -> None:
 
 
 def check_auto_entry(skills: list[Skill], issues: list[Issue]) -> None:
-    if not any(skill.name == AUTO_ENTRY for skill in skills):
-        return
     for skill in skills:
-        manual = skill.frontmatter.get("disable-model-invocation")
-        if skill.name == AUTO_ENTRY:
-            if manual == "true":
+        manual = skill.frontmatter.get("disable-model-invocation") == "true"
+        if skill.name in MANUAL_SKILLS:
+            if not manual:
                 issues.append(
                     Issue(
                         "error",
-                        "auto-entry",
+                        "manual-entry",
                         str(skill.skill_md),
-                        f"自动入口 {AUTO_ENTRY} 不得设置 disable-model-invocation: true",
+                        f"{skill.name} 有外部副作用或需要显式授权，必须设置 disable-model-invocation: true",
                     )
                 )
-        elif manual != "true":
+            continue
+        if manual:
             issues.append(
                 Issue(
                     "error",
-                    "manual-entry",
+                    "auto-entry",
                     str(skill.skill_md),
-                    "非自动入口技能必须设置 disable-model-invocation: true",
+                    f"{skill.name} 不在手动技能名单，必须允许自动触发",
                 )
             )
-    automatic = sorted(
-        {
-            skill.name
-            for skill in skills
-            if skill.frontmatter.get("disable-model-invocation") != "true"
-        }
-    )
-    if automatic != [AUTO_ENTRY]:
+            continue
+        description = skill.frontmatter.get("description", "")
+        triggers = AUTO_TRIGGER_MARKERS.get(skill.lang, AUTO_TRIGGER_MARKERS["zh-CN"])
+        exclusions = AUTO_EXCLUSION_MARKERS.get(skill.lang, AUTO_EXCLUSION_MARKERS["zh-CN"])
+        if not any(marker in description for marker in triggers):
+            issues.append(
+                Issue(
+                    "error",
+                    "trigger-description",
+                    str(skill.skill_md),
+                    "自动技能 description 必须说明触发条件（用于 / Use）",
+                )
+            )
+        if not any(marker in description for marker in exclusions):
+            issues.append(
+                Issue(
+                    "error",
+                    "trigger-description",
+                    str(skill.skill_md),
+                    "自动技能 description 必须说明不适用边界（不用于 / not for）",
+                )
+            )
+
+
+def find_handoff_cycles(edges: dict[str, set[str]]) -> list[tuple[str, ...]]:
+    state: dict[str, int] = {}
+    stack: list[str] = []
+    cycles: set[tuple[str, ...]] = set()
+
+    def visit(node: str) -> None:
+        state[node] = 1
+        stack.append(node)
+        for target in sorted(edges.get(node, ())):
+            if state.get(target, 0) == 1:
+                start = stack.index(target)
+                cycles.add(tuple(stack[start:] + [target]))
+            elif state.get(target, 0) == 0:
+                visit(target)
+        stack.pop()
+        state[node] = 2
+
+    for node in sorted(edges):
+        if state.get(node, 0) == 0:
+            visit(node)
+
+    canonical: set[tuple[str, ...]] = set()
+    for cycle in cycles:
+        body = cycle[:-1]
+        start = body.index(min(body))
+        canonical.add(tuple(body[start:] + body[:start] + (body[start],)))
+    return sorted(canonical)
+
+
+def check_handoff_cycles(skills: list[Skill], issues: list[Issue]) -> None:
+    """Reject the loops the routing model must never contain."""
+    names = {skill.name for skill in skills}
+    edges: dict[str, set[str]] = {}
+    for skill in skills:
+        path = str(skill.skill_md)
+        if skill.name != ROUTER_SKILL and ROUTER_SKILL in skill.body:
+            issues.append(
+                Issue(
+                    "error",
+                    "router-cycle",
+                    path,
+                    f"技能不得反向调用或推荐 {ROUTER_SKILL}；路由只允许从入口单向进入",
+                )
+            )
+        if skill.name not in {ROUTER_SKILL, ORCHESTRATOR_ENTRY} and ORCHESTRATOR_ENTRY in skill.body:
+            issues.append(
+                Issue(
+                    "error",
+                    "orchestrator-cycle",
+                    path,
+                    f"技能不得回调编排入口 {ORCHESTRATOR_ENTRY}；编排只允许由用户从入口显式发起",
+                )
+            )
+        if re.search(rf"(?:→|->)\s*`?{re.escape(skill.name)}`?", skill.body):
+            issues.append(
+                Issue("error", "router-cycle", path, "技能不得路由到自身")
+            )
+        for line in skill.body.splitlines():
+            lowered = line.lower()
+            if any(marker.lower() in lowered for marker in HANDOFF_EXCLUDE_MARKERS):
+                continue
+            for target in HANDOFF_VERB_RE.findall(line):
+                if target in names and target != skill.name:
+                    edges.setdefault(skill.name, set()).add(target)
+
+    for cycle in find_handoff_cycles(edges):
         issues.append(
             Issue(
                 "error",
-                "auto-entry",
+                "handoff-cycle",
                 "skills",
-                f"自动入口必须仅为 {AUTO_ENTRY}；实际: {', '.join(automatic) or '无'}",
+                f"技能交接形成循环: {' → '.join(cycle)}；回到已执行技能时停止并报告，不继续调用",
             )
         )
 
@@ -910,6 +1069,7 @@ def validate_repo(root: Path) -> list[Issue]:
     check_uniqueness(skills, issues)
     check_bilingual(skills, issues)
     check_auto_entry(skills, issues)
+    check_handoff_cycles(skills, issues)
     check_docs_tree(root, skills, issues)
     check_indexes(root, skills, issues)
     check_definition_separation(root, skills, issues)

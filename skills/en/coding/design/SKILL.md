@@ -1,17 +1,23 @@
 ---
 name: design
-description: Develop or revise a software technical proposal from user goals, the current project state, and constraints, making key tradeoffs, data and interfaces, implementation boundaries, and a validation plan explicit. Use for design-before-implementation or revising an existing proposal; does not directly modify production implementation.
-disable-model-invocation: true
+description: Develop or revise a software technical proposal from goals, current state, and constraints, making key tradeoffs, data and interfaces, implementation boundaries, and validation explicit. Use when requirements or a specification exist and the technical approach must be decided; not for a requirement brief, task decomposition, acceptance, or implementation.
 ---
 
 # Technical design
 
 ## Applicability
 
-- Applies: developing or revising technical proposals for feature changes, defect fixes, refactoring, performance optimization, system integration, and migration.
-- Does not apply: merely explaining code, summaries, independent acceptance, actual coding, and visual asset production; handle these as their corresponding tasks.
-- Invocation source: use this skill only when explicitly specified; invocation does not expand the original task or operation authorization.
+- Applies: requirements, a specification, or a clear goal already exist and a technical proposal must be developed or revised; covers feature changes, defect fixes, refactoring, performance optimization, system integration, and migration.
+- Does not apply: requirement clarification or specification, task breakdown, merely explaining code, summaries, independent acceptance, actual coding, and visual asset production; the requester selects the corresponding skill by stage or object.
+- Invocation source: automatic or explicit; invocation does not expand the original task or operation authorization.
 - Investigation keeps production implementation read-only, and you may write proposal documents as the task requires; do not modify business code, tests, or production configuration on your own, and do not automatically invoke other skills or dispatch executors.
+
+## Adjacent skills
+
+- Requirement brief: `requirement-brief`; task decomposition: `task-breakdown`.
+- Implementation: `code-like-me`, `code-bugfix`, `code-refactor`, `code-perf`.
+- Independent acceptance: `acceptance`; multi-role delivery: the user explicitly invokes `agent-team`; this skill does not invoke it.
+- These handoffs are chosen by the requester or orchestrator; this skill delivers only the proposal and does not automatically invoke other skills.
 
 ## Input and context
 

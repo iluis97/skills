@@ -16,8 +16,8 @@ disable-model-invocation: true
 
 | 角色 | 指定技能 | 专业结果 |
 |---|---|---|
-| Designer | `design` | 方案、依据、实施与验证安排、待决事项 |
-| Builder | `code-like-me` | 实际变更、自检证据、方案偏差、剩余问题 |
+| Designer | `requirement-brief` / `design` / `task-breakdown`（按阶段选用） | 需求简报、技术方案、任务拆解、依据、实施与验证安排、待决事项 |
+| Builder | `code-like-me` / `code-bugfix` / `code-refactor` / `code-perf`（按活动选用） | 实际变更、自检证据、方案偏差、剩余问题 |
 | Reviewer | `acceptance` | 对指定目标、方案或代码的独立检查结论与证据 |
 
 用户调用本技能即允许 Leader 在任务范围内向角色显式委托上述技能，无需逐个再次调用；不授权任意技能互调。角色责任在本技能维护，专业方法以对应技能为准。专业技能只消费请求材料并返回结果，不维护团队角色或调用来源；由 Leader 映射交接。
@@ -58,15 +58,15 @@ disable-model-invocation: true
 
 ### Designer
 
-使用 `design`，对方案可行性、目标覆盖和修订负责；调查保持只读，交回方案与待决影响，不改变任务范围。
+使用 `requirement-brief` 或 `design`，按需要先定需求简报和方案；需要任务顺序时用 `task-breakdown`。对方案可行性、目标覆盖和修订负责；调查保持只读，交回方案与待决影响，不改变任务范围。
 
 ### Builder
 
-使用 `code-like-me`，核对有效方案、验收标准与写入范围，负责实现、整合和自检；改变核心模型、接口、关键行为或授权范围的问题交 Leader。
+按活动使用 `code-like-me`、`code-bugfix`、`code-refactor` 或 `code-perf`，核对有效方案、验收标准与写入范围，负责实现、整合和自检；改变核心模型、接口、关键行为或授权范围的问题交 Leader。
 
 ### Reviewer
 
-使用 `acceptance`，按对象选择 `goal`、`design`、`code`，对独立性与证据负责；向 Leader 返回逐项对照、缺陷归属和未覆盖项，不修改被检查对象后批准自己。证据不足时给 `BLOCKED`；合并前按[合并闸门](references/merge-gate.md)核对 revision。
+使用 `acceptance`，按验收模式选择 `goal`、`design`、`code`，对独立性与证据负责；向 Leader 返回逐项对照、缺陷归属和未覆盖项，不修改被检查对象后批准自己。证据不足时给 `BLOCKED`；合并前按[合并闸门](references/merge-gate.md)核对 revision。
 
 ## 交接与返工
 

@@ -1,7 +1,6 @@
 ---
 name: ops-java
-description: Diagnose issues in a running Java service such as slow responses, unresponsiveness, abnormal resource usage, and steadily growing memory, attributing the cause layer by layer from host resources and runtime environment limits to the JVM and application code; prefer Arthas, fall back to native JDK tools when unavailable, and support conclusions with reviewable evidence.
-disable-model-invocation: true
+description: Diagnose a running Java service with slow responses, unresponsiveness, abnormal resource usage, or growing memory, attributing the cause from host resources and runtime limits to the JVM and application code; prefer Arthas and support conclusions with reviewable evidence. Use for Java diagnosis; not for code changes, deployment, or performance implementation.
 ---
 
 # Java Diagnostics
@@ -39,7 +38,7 @@ Only when a deployment or commit exists near the anomaly start time, or the symp
 
 - Read-only first: Arthas `trace`/`watch`/`profiler` has runtime overhead, so use it briefly and run `stop` when done, and do not keep it attached for long during peak hours; heapdump is a full snapshot, so first confirm disk headroom and user authorization.
 - Do not change JVM parameters or restart the service; hand tuning and remediation suggestions to the user for decision.
-- When log-side evidence is needed, prompt the user to explicitly call `$ops-log`; do not proactively load other skills.
+- When log-side evidence is needed, prompt the user to use `$ops-log`; do not proactively load other skills.
 
 ## 5. Delivery
 

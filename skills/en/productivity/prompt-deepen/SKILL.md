@@ -1,7 +1,6 @@
 ---
 name: prompt-deepen
-description: Make a task deeper rather than bigger: first compare it against domain experts' practices, primary materials, specific methods, and independent verification, then rewrite the prompt around these four points; leave choices that experiments can settle to prototypes and observation, and preference choices to the user.
-disable-model-invocation: true
+description: Make a task deeper rather than bigger: first compare it against domain experts' practices, primary materials, specific methods, and independent verification, then rewrite the prompt around these four points. Use when a task stays superficial; not for expanding requirements, adding features, or replacing execution.
 ---
 
 # Deepen the Task

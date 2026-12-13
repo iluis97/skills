@@ -1,16 +1,15 @@
 ---
 name: gets-me
-description: States the user's goal, current problem, and this round's scope in your own words, separating facts from inferences to help surface misunderstandings.
-disable-model-invocation: true
+description: State the goal, current problem, and this round's scope in your own words, separating facts from inferences. Use when a task is large, direction may drift, requirements are vague, or key tradeoffs are involved; not for pure Q&A, already-confirmed content, or producing a specification, design, or plan.
 ---
 
 # Understand Me
 
 ## Applicability
 
-- Applies: larger tasks, possible direction drift, vague requirements, or key trade-offs where understanding of the goal and scope needs checking.
-- Does not apply: pure Q&A; content already confirmed without new ambiguity is not re-aligned.
-- Boundary: this skill only aligns understanding and does not judge whether the goal is achieved; when a pass conclusion against acceptance criteria is needed, the user explicitly invokes `acceptance`.
+- Applies: larger tasks, possible direction drift, vague requirements, or key tradeoffs where understanding of the goal and scope needs checking.
+- Does not apply: pure Q&A; content already confirmed without new ambiguity is not re-aligned; when a requirement brief, technical design, or task breakdown must be produced, use `requirement-brief`, `design`, or `task-breakdown`.
+- Boundary: this skill only aligns understanding and does not judge whether the goal is achieved; when a pass conclusion against acceptance criteria is needed, use `acceptance`.
 
 ## What to align
 
