@@ -1,3 +1,5 @@
 interface:
   display_name: "选技能"
   short_description: "按决策树选择技能、组合顺序与调用方式，不代替执行"
+policy:
+  allow_implicit_invocation: false

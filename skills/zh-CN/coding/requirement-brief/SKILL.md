@@ -1,6 +1,7 @@
 ---
 name: requirement-brief
 description: 把模糊需求或想法整理成需求简报（可执行规格）：目标、非目标、使用场景、验收标准和边界；用于新项目、新功能或重大变更尚无规格、需求含糊时，不用于技术方案、任务拆分、直接实现，或只做口头理解对齐。
+disable-model-invocation: true
 ---
 
 # 需求简报

@@ -1,6 +1,7 @@
 ---
 name: task-breakdown
 description: 把已有需求、规格或明确目标拆成有依赖、可验证的任务，标注并行点、检查点和完成证据；用于任务过大、需要排依赖或安排并行时，不用于需求澄清、技术方案、判断方案是否成立或直接实现。
+disable-model-invocation: true
 ---
 
 # 任务拆解

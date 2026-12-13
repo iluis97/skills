@@ -215,7 +215,7 @@ class ValidatorTests(unittest.TestCase):
     def test_skill_guide_must_list_every_skill(self) -> None:
         root = Path(self.tmp.name) / "guide"
         add_skill(root, name="foo")
-        guide = add_skill(root, name="pick-skill", category="workflow")
+        guide = add_skill(root, name="pick-skill", category="workflow", manual=True)
         table = (
             "| 分类 | 技能 | 适合的任务 |\n"
             "| --- | --- | --- |\n"
@@ -238,7 +238,7 @@ class ValidatorTests(unittest.TestCase):
     def test_english_skill_guide_must_list_every_skill(self) -> None:
         root = Path(self.tmp.name) / "english-guide"
         add_skill(root, name="foo", lang="en")
-        guide = add_skill(root, name="pick-skill", category="workflow", lang="en")
+        guide = add_skill(root, name="pick-skill", category="workflow", lang="en", manual=True)
         table = (
             "| Category | Skill | Best for |\n"
             "| --- | --- | --- |\n"

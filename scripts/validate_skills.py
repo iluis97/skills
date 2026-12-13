@@ -30,17 +30,30 @@ CATEGORIES = {
 SUBDIRS = {"references", "agents", "scripts", "assets"}
 NON_SKILL_DOCS = {"_archive", "audit", "notes"}
 ALLOWED_FRONTMATTER_KEYS = {"name", "description", "disable-model-invocation"}
-# Skills with external side effects, irreversible operations, or explicit
-# authorization boundaries stay manual. Every other skill may be invoked
-# automatically from its description.
+# Only the code-* skills may be invoked automatically from their description.
+# Every other skill stays manual and requires an explicit user invocation or
+# confirmation.
 MANUAL_SKILLS = {
+    "acceptance",
     "agent-factory",
     "agent-session",
     "agent-team",
+    "automation-plan",
+    "axure-read",
+    "design",
+    "gets-me",
     "git-workflow",
     "model-routing",
     "mqtt",
+    "ops-diagnose",
     "ops-ssh",
+    "pick-skill",
+    "plain-summary",
+    "prompt-refine",
+    "release-readiness",
+    "requirement-brief",
+    "task-breakdown",
+    "work-log",
 }
 ROUTER_SKILL = "pick-skill"
 ORCHESTRATOR_ENTRY = "agent-factory"

@@ -1,6 +1,7 @@
 ---
 name: axure-read
 description: 读取一个或一批 Axure、Axhub 原型链接，逐链接提取页面内容、批注与交互，并分别整理需求；用于原型分析、需求总结或字段及交互梳理，不用于本地页面抓取、视觉设计或直接实现；形成正式需求简报时交给 `requirement-brief`。
+disable-model-invocation: true
 ---
 
 # 读 Axure 原型与需求整理

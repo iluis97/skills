@@ -4,13 +4,14 @@
 
 ## 1. 调用模型
 
-当前是 auto-first：默认允许模型按 description 自动选择；只有带外部副作用、不可逆操作或需要显式授权的技能保持手动。
+当前只有五个 `code-*` 技能自动触发，其余技能全部手动。自动模式在其他场景效果不稳定，先收窄到同一类高确定性任务；其余技能由用户显式调用或确认后执行。
 
-- 自动技能：`acceptance`、`code-audit`、`code-bugfix`、`code-like-me`、`code-perf`、`code-refactor`、`design`、`requirement-brief`、`task-breakdown`、`gets-me`、`pick-skill`、`ops-diagnose`、`release-readiness`、`axure-read`、`automation-plan`、`plain-summary`、`prompt-refine`、`work-log`。description 必须写清“做什么 + 何时用 + 产出什么 + 不用于什么”，由宿主按描述选择。
-- 手动技能：`agent-factory`、`agent-session`、`agent-team`、`git-workflow`、`model-routing`、`mqtt`、`ops-ssh`。它们设置 `disable-model-invocation: true` 和 `allow_implicit_invocation: false`；即使用户提到相关动作，也要先取得明确调用或确认。
+- 自动技能：`code-audit`、`code-bugfix`、`code-like-me`、`code-perf`、`code-refactor`。description 必须写清“做什么 + 何时用 + 产出什么 + 不用于什么”，由宿主按描述选择。
+- 手动技能：其余全部技能，包括 `acceptance`、`design`、`requirement-brief`、`task-breakdown`、`agent-factory`、`agent-session`、`agent-team`、`gets-me`、`model-routing`、`pick-skill`、
+  `git-workflow`、`ops-diagnose`、`ops-ssh`、`release-readiness`、`axure-read`、`mqtt`、`automation-plan`、`plain-summary`、`prompt-refine`、`work-log`。它们设置 `disable-model-invocation: true` 和 `allow_implicit_invocation: false`；即使用户提到相关动作，也要先取得明确调用或确认。
 - 拆分原则：一个入口对应一个可独立触发的场景类型或普适能力；同一场景内的步骤和方法不拆成多个入口。`code-like-me` 只负责新功能、行为变更和接受方案后的实现；缺陷、行为不变重构、性能优化分别由 `code-bugfix`、`code-refactor`、`code-perf` 处理。`requirement-brief`、`design`、`task-breakdown` 分别负责做什么、怎么做、怎么拆。
-- 冲突处理：用户点名优先；否则最窄适用技能优先；候选技能的“不适用”命中即排除；跨阶段按 `gets-me → requirement-brief → design → task-breakdown → code-* → code-audit → acceptance` 依赖顺序，只取当前任务需要的环节；仍不确定时用 `pick-skill`，只问一个会改变选择的问题。
-- 自动技能可以按决策树或交接顺序进入下一个技能；被调用技能独立加载并满足自身契约，不读取调用方正文代替加载。不得跳过手动技能的显式调用要求，也不把多个技能合并成一次隐式调用。用户显式调用 `agent-team` 后，允许其在任务范围内为 Designer、Builder、Reviewer 分别显式调用 `requirement-brief`/`design`/`task-breakdown`、`code-*`、`acceptance`，无需逐个再次取得用户调用。
+- 冲突处理：用户点名优先；否则最窄适用技能优先；候选技能的“不适用”命中即排除；跨阶段按 `gets-me → requirement-brief → design → task-breakdown → code-* → code-audit → acceptance` 依赖顺序，只取当前任务需要的环节；仍不确定时由用户显式调用 `pick-skill`，只问一个会改变选择的问题。
+- 技能按决策树或交接顺序逐个进入；被调用技能独立加载并满足自身契约，不读取调用方正文代替加载。不得把多个技能合并成一次隐式调用。用户显式调用 `agent-team` 后，允许其在任务范围内为 Designer、Builder、Reviewer 分别显式调用 `requirement-brief`/`design`/`task-breakdown`、`code-*`、`acceptance`，无需逐个再次取得用户调用。
 - 这项组合授权由 `agent-team` 单向维护。专业技能只声明自身输入、输出和适用边界，不需要了解团队角色、读取调用方技能或依赖其安装。
 - 角色必须取得具体技能位置并实际加载完整入口及适用引用；宿主不支持时如实报告。组合规则不能覆盖宿主限制或扩大外部操作授权。
 - `agent-session` 保持手动，仅在用户显式调用时把任务交给外部 CLI 代理；其 description 必须保持“做什么 + 何时用”准确。
@@ -34,7 +35,7 @@
 - `agent-factory` 是唯一允许从入口编排 `agent-team` 的技能；其他技能不得回调 `agent-factory`。验证器同时拒绝技能路由到自身，并检查“使用/调用 X”形成的交接图是否成环。
 - 主链 `gets-me → requirement-brief → design → task-breakdown → code-* → code-audit → acceptance` 是默认依赖顺序；`acceptance` 的结论交回请求方。上游结论需要修订时，可根据新证据回到对应技能，说明影响后继续。
 - `agent-team` 和 `agent-factory` 是允许多技能编排的技能：`agent-factory` 必须由用户显式调用；`agent-team` 由用户显式调用，或被 `agent-factory` 在已确认合同内调用。其他技能不回调它们。
-- 技能正文提到其他技能只用于边界说明，不构成自动调用；是否进入由 agent 根据 description 和当前证据判断。
+- 技能正文提到其他技能只用于边界说明，不构成调用；进入下一个技能需要用户显式调用或确认，`agent-team` 的内部委托按第 1 节授权。
 
 ### 技能调用边界
 

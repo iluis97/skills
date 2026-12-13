@@ -1,3 +1,5 @@
 interface:
   display_name: "发布准备"
   short_description: "检查上线前的代码、安全、监控、灰度与回滚条件，不执行实际部署"
+policy:
+  allow_implicit_invocation: false

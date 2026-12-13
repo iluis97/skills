@@ -1,6 +1,7 @@
 ---
 name: automation-plan
 description: 把一个日常重复流程设计成可回退的自动化方案，明确可观察目标、现状、隐性规则、人工兜底和验证方式；用于设计自动化流程，不用于直接写脚本、搭建工具、执行不可逆操作或软件功能的技术方案；软件方案用 `design`。
+disable-model-invocation: true
 ---
 
 # 自动化设计

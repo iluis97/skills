@@ -1,6 +1,7 @@
 ---
 name: work-log
 description: 整理当前对话中已开展的工作，按完整需求归并、判断时间与状态并估算投入，经用户确认后保存每日 Markdown 记录；用于记录本次工作，不用于扫描其他项目或会话、压缩外部材料、提交工时系统或编写正式报告。
+disable-model-invocation: true
 ---
 
 # 工作记录
