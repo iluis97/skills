@@ -7,7 +7,7 @@
 | 分类 | 技能 | 用途 | 调用 |
 | --- | --- | --- | --- |
 | coding | `acceptance` | 独立验收设计方案（含需求目标）或代码 | 手动 |
-| coding | `code-like-me` | 完成代码需求，默认最小充分改动，按需求与授权重构 | 自动 |
+| coding | `code-like-me` | 按项目规范与习惯完成代码需求，默认最小充分改动 | 自动 |
 | coding | `design` | 按需定义需求、制定技术方案与实施计划 | 手动 |
 | workflow | `agent-factory` | 需求变成 issue 合同、隔离执行、独立验收与合并 | 手动 |
 | workflow | `agent-session` | 把外部 CLI 代理任务放进可见或可进入的会话并确认送达 | 手动 |
@@ -28,7 +28,7 @@
 
 `ops-diagnose` 另有人读命令速查：[Java](docs/operations/ops-diagnose/java-commands-cheatsheet.md)、[日志](docs/operations/ops-diagnose/logs-commands-cheatsheet.md)。
 
-原 `code-audit` 已并入 `acceptance` 的代码检查；原 `requirement-brief` 与 `task-breakdown` 已并入 `design`；原 `code-refactor` 已并入 `code-like-me`，局部修改与功能重构为内部策略；原 `code-bugfix`、`code-perf` 已下沉为其专项细则。原 `prompt-deepen`、`prompt-reframe` 已合并为 `prompt-refine`；原 `ops-java`、`ops-log` 已合并为 `ops-diagnose`；`work-summary` 已改名为 `work-log`（旧数据目录 `data/work-summary/` 需迁移到 `data/work-log/`）。英文包已移除，当前只维护 `zh-CN`。
+原 `code-audit` 已并入 `acceptance` 的代码检查；原 `requirement-brief` 与 `task-breakdown` 已并入 `design`；原 `code-refactor` 已并入 `code-like-me`，统一沿用通用编码规范；原 `code-bugfix`、`code-perf` 已下沉为其专项细则。原 `prompt-deepen`、`prompt-reframe` 已合并为 `prompt-refine`；原 `ops-java`、`ops-log` 已合并为 `ops-diagnose`；`work-summary` 已改名为 `work-log`（旧数据目录 `data/work-summary/` 需迁移到 `data/work-log/`）。英文包已移除，当前只维护 `zh-CN`。
 
 ## 架构
 
