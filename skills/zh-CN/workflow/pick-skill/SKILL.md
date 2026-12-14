@@ -17,14 +17,10 @@ disable-model-invocation: true
 ```text
 任务开始
 ├─ 目标、范围或方向不清楚，需要先对齐 ─────→ gets-me
-├─ 要写清做什么、验收标准和边界 ───────────→ requirement-brief
-├─ 已有需求，要定技术方案、接口和取舍 ─────→ design
-├─ 已有需求简报或规格，要拆任务、排依赖 ───→ task-breakdown
-├─ 要改代码
-│  ├─ 有可复现的缺陷 ─────────────────────→ code-bugfix（自动）
-│  ├─ 行为不变，只调整结构 ───────────────→ code-refactor（自动）
-│  ├─ 有指标、基线或性能回归 ─────────────→ code-perf（自动）
-│  └─ 新功能、行为变更或接受方案 ─────────→ code-like-me（自动）
+├─ 要定义需求、定技术方案或拆任务、排依赖 → design
+├─ 要改代码（功能、缺陷、结构或性能）
+│  ├─ 指定模块重新设计并完整替换 ─────────→ code-refactor（自动）
+│  └─ 沿用主体结构，或未指定策略 ─────────→ code-like-me（自动）
 ├─ 要在验收前做代码质量审查 ───────────────→ code-audit（自动）
 ├─ 要独立判定目标、方案或代码 ─────────────→ acceptance
 ├─ 要准备上线、灰度或回滚 ────────────────→ release-readiness
@@ -49,13 +45,9 @@ disable-model-invocation: true
 |---|---|---|
 | coding | `acceptance` | 对目标、设计方案或代码变更做独立验收 |
 | coding | `code-audit` | 按正确性、可读性、架构、安全和性能审查代码质量 |
-| coding | `code-bugfix` | 复现并修复缺陷，补失败测试和回归 |
-| coding | `code-like-me` | 新功能、行为变更或接受方案后实际写代码 |
-| coding | `code-perf` | 有指标和基线的性能优化 |
-| coding | `code-refactor` | 行为不变的结构调整、消除重复和迁移调用方 |
-| coding | `design` | 已有需求或规格，制定或修订技术方案 |
-| coding | `requirement-brief` | 把模糊需求整理成目标、范围、验收标准和边界 |
-| coding | `task-breakdown` | 把需求或规格拆成有依赖、可验证的任务 |
+| coding | `code-like-me` | 沿用现有结构，以最小充分改动完成需求 |
+| coding | `code-refactor` | 重新设计并完整替换指定模块或功能 |
+| coding | `design` | 按需定义需求、制定技术方案或拆解实施计划 |
 | workflow | `agent-factory` | 合同、issue、隔离执行、独立验收与合并的端到端交付 |
 | workflow | `agent-session` | 把外部 CLI 代理任务放进可见或可进入的会话 |
 | workflow | `agent-team` | 组织设计、实现与独立验收的多角色交付 |
@@ -76,12 +68,13 @@ disable-model-invocation: true
 ## 冲突与组合
 
 1. **用户点名优先**：用户明确指定技能时按指定执行；若该技能不适用或涉及未授权操作，说明原因并给出替代，不静默改选。
-2. **最窄适用技能优先**：`code-bugfix`、`code-refactor`、`code-perf` 分别优先于通用的 `code-like-me`；`requirement-brief`、`design`、`task-breakdown` 按“做什么 → 怎么做 → 怎么拆”分工，不互相替代。`code-audit` 只输出质量问题，`acceptance` 只输出验收判定，两者不互相替代。
+2. **按产出与策略选择**：`design` 按请求交付需求定义、技术方案或实施计划，已有有效内容直接复用。实现默认 `code-like-me` 最小充分改动；指定模块重新设计并完整替换时选择 `code-refactor`，先核对范围和已有授权。缺陷、性能与局部简化不单独决定入口，混合任务组合专项验证。`code-audit` 输出质量问题，`acceptance` 输出独立验收判定。
 3. **命中不适用即排除**：候选技能的“不适用”描述了当前任务时，换下一个候选；不要因为技能熟悉而强行匹配。
-4. **跨阶段按依赖排序**：常见链路是 `gets-me → requirement-brief → design → task-breakdown → code-* → code-audit → acceptance`；只列当前任务真正需要的环节，不把完整链路强加给简单任务。
+4. **跨阶段按依赖排序**：常见链路是 `gets-me → design → code-* → code-audit → acceptance`；只列当前任务真正需要的环节，不把完整链路强加给简单任务。
 5. **自动与手动分开**：`code-*` 自动技能可由模型按触发条件直接进入；其余技能均为手动，必须由用户明确调用或确认后再执行，推荐不等于授权。
 6. **仍不确定时只问关键问题**：列出两个候选及差异，问一个会改变选择的问题；不要同时启动多个技能，也不要把多个技能打包成一次隐式调用。
 7. **单向路由**：本技能只在任务入口使用一次，不把自己列为推荐结果，任务中途不得被其他技能反向调用。`agent-factory` 必须由用户显式调用；`agent-team` 可由用户显式调用，或由 `agent-factory` 在已确认合同内调用。
+8. **专业技能独立**：专业技能之间不自行调用；本技能提供选择建议，后续组合由宿主或已授权的编排技能负责。专业技能只返回本次产出、证据与缺口，不把交付自动变成下一技能的调用。
 
 ## 交付
 

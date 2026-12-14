@@ -1,5 +1,5 @@
 interface:
-  display_name: "技术设计"
-  short_description: "基于项目现状制定技术方案，明确关键取舍、实施边界和验证计划"
+  display_name: "需求与方案规划"
+  short_description: "按需定义需求、设计技术方案或拆解实施计划，沿用已有有效成果"
 policy:
   allow_implicit_invocation: false

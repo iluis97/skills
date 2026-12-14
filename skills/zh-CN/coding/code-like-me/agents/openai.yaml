@@ -1,3 +1,3 @@
 interface:
-  display_name: "像我一样编码"
-  short_description: "在新增功能、修改行为或接受方案后写代码，沿用项目既有习惯"
+  display_name: "最小改动实现"
+  short_description: "沿用现有结构完成需求，覆盖功能、缺陷、局部调整与性能优化"

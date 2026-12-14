@@ -1,5 +1,0 @@
-interface:
-  display_name: "任务拆解"
-  short_description: "把需求拆成有依赖、可验证、可并行的任务"
-policy:
-  allow_implicit_invocation: false

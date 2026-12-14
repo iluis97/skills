@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import sys
+import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
@@ -167,7 +168,9 @@ class OutputTests(unittest.TestCase):
 class CoreCliTests(unittest.TestCase):
     def test_fake_provider_runs_without_core_changes(self) -> None:
         fake = FakeProvider()
-        with patch.object(backends, "PROVIDERS", (fake,)):
+        with tempfile.TemporaryDirectory() as cwd, patch.object(
+            backends, "PROVIDERS", (fake,)
+        ):
             code, stdout, _ = run_cli(
                 [
                     "--agent",
@@ -175,7 +178,7 @@ class CoreCliTests(unittest.TestCase):
                     "--task",
                     "hello",
                     "--cwd",
-                    "/tmp",
+                    cwd,
                     "--backend",
                     fake.name,
                     "--option",
@@ -192,7 +195,7 @@ class CoreCliTests(unittest.TestCase):
         self.assertFalse(dry_run)
         self.assertEqual(request.agent_argv, ("pi",))
         self.assertEqual(request.task, "hello")
-        self.assertEqual(request.cwd, "/tmp")
+        self.assertEqual(request.cwd, str(Path(cwd).resolve()))
         self.assertEqual(request.options, {"flag": "on"})
 
     def test_dry_run_is_forwarded(self) -> None:

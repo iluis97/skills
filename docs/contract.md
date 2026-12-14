@@ -32,15 +32,15 @@
 | 输入 | 需要用户提供什么；缺失时怎么办 |
 | 输出 | 交付格式、结果形态和证据；是否包含判定权 |
 | 非目标 | 明确不做什么 |
-| 相邻技能 | 与谁重叠、如何分界、何时交接 |
-| 组合 | 多技能的顺序和 handoff |
+| 职责边界 | 本技能负责什么、不负责什么、缺少输入时交回什么 |
+| 交接 | 向宿主或编排方提供哪些结果、证据与待决项；编排技能另声明组合顺序 |
 | 调用 | 手动或自动；是否允许隐式调用 |
 
 ## 写法
 
 - **适用与不适用**：同时写清适用和不适用；边界写清不修改什么、不代替谁判定。
 - **交付**：用列表或代码块写输出结构，并说明证据和未覆盖项。
-- **相邻与组合**：在职责、交接或依赖段落说明与谁重叠、何时交接；专业技能只声明自身输入输出，不维护调用方角色。
+- **独立与组合**：专业技能之间不自行调用，组合由宿主或专门的编排技能负责。专业技能声明自身输入、职责边界、产出和完成条件，不维护其他技能的选择表、调用顺序或调用方角色；缺少输入或需要后续工作时，将证据与影响交回宿主或编排方。自身包内 `references/`、脚本和资产属于内部资源，不是跨技能调用。
 - **调用**：自动/手动写在 frontmatter 的 `disable-model-invocation`，宿主展示与隐式调用策略写在 `agents/openai.yaml`。自动技能的 description 必须同时写清“做什么、何时用、产出什么、不用于什么”；手动技能设置 `disable-model-invocation: true` 和 `allow_implicit_invocation: false`。当前只有 `code-*` 技能自动触发，其余技能手动。
 - **单一来源**：具体契约只写在 `SKILL.md`；根 `README.md` 只做技能索引，本文件只做检查项，不重复技能内容。
 - **可执行边界**：校验器检查章节是否存在、`交付` 是否用列表或代码块、调用字段和链接是否成立；三要素是否同坐标、description 是否写清产出、内容是否准确、证据是否充分、相邻边界是否合理由评审判断。
@@ -65,7 +65,7 @@
 ## 命名
 
 - 技能 ID 用小写 kebab-case，优先 `<领域>-<动作|对象>`；同领域共享前缀，在宿主 `/` 列表中按字母聚在一起，便于定位：`agent-*`、`code-*`、`git-*`、`ops-*`、`prompt-*`、`mqtt`、`axure-*`、`automation-*`。
-- 没有自然领域的技能用简短描述名，如 `requirement-brief`、`task-breakdown`、`design`、`plain-summary`、`work-log`；后缀优先用动词（`refine`、`diagnose`、`audit`、`publish`、`read`）或名词（`team`、`factory`、`session`、`ssh`、`workflow`、`brief`、`breakdown`）。
+- 没有自然领域的技能用简短描述名，如 `design`、`plain-summary`、`work-log`；后缀优先用动词（`refine`、`diagnose`、`audit`、`publish`、`read`）或名词（`team`、`factory`、`session`、`ssh`、`workflow`、`brief`、`breakdown`）。
 - 不用第一人称（`me`/`you`）、隐喻动词和 `-er`/`-or` 名词；领域前缀已表达范围时，后缀不再重复领域，也不用 `troubleshooting`、`automation`、`routing` 这类长后缀。
 - 保留名：`acceptance`、`code-like-me`、`gets-me`、`work-log`。`pick-skill` 是导航与编排入口；改名需同步 `scripts/validate_skills.py` 与测试。
 - 显示名用简短动作短语，与 ID 同义；ID 是调用名，只放 `agents/openai.yaml` 的 `display_name`。

@@ -4,15 +4,16 @@
 
 ## 1. 调用模型
 
-当前只有五个 `code-*` 技能自动触发，其余技能全部手动。自动模式在其他场景效果不稳定，先收窄到同一类高确定性任务；其余技能由用户显式调用或确认后执行。
+当前只有三个 `code-*` 技能自动触发，其余技能全部手动。自动模式在其他场景效果不稳定，先收窄到同一类高确定性任务；其余技能由用户显式调用或确认后执行。
 
-- 自动技能：`code-audit`、`code-bugfix`、`code-like-me`、`code-perf`、`code-refactor`。description 必须写清“做什么 + 何时用 + 产出什么 + 不用于什么”，由宿主按描述选择。
-- 手动技能：其余全部技能，包括 `acceptance`、`design`、`requirement-brief`、`task-breakdown`、`agent-factory`、`agent-session`、`agent-team`、`gets-me`、`model-routing`、`pick-skill`、
+- 自动技能：`code-audit`、`code-like-me`、`code-refactor`。description 必须写清“做什么 + 何时用 + 产出什么 + 不用于什么”，由宿主按描述选择。
+- 手动技能：其余全部技能，包括 `acceptance`、`design`、`agent-factory`、`agent-session`、`agent-team`、`gets-me`、`model-routing`、`pick-skill`、
   `git-workflow`、`ops-diagnose`、`ops-ssh`、`release-readiness`、`axure-read`、`mqtt`、`automation-plan`、`plain-summary`、`prompt-refine`、`work-log`。它们设置 `disable-model-invocation: true` 和 `allow_implicit_invocation: false`；即使用户提到相关动作，也要先取得明确调用或确认。
-- 拆分原则：一个入口对应一个可独立触发的场景类型或普适能力；同一场景内的步骤和方法不拆成多个入口。`code-like-me` 只负责新功能、行为变更和接受方案后的实现；缺陷、行为不变重构、性能优化分别由 `code-bugfix`、`code-refactor`、`code-perf` 处理。`requirement-brief`、`design`、`task-breakdown` 分别负责做什么、怎么做、怎么拆。
-- 冲突处理：用户点名优先；否则最窄适用技能优先；候选技能的“不适用”命中即排除；跨阶段按 `gets-me → requirement-brief → design → task-breakdown → code-* → code-audit → acceptance` 依赖顺序，只取当前任务需要的环节；仍不确定时由用户显式调用 `pick-skill`，只问一个会改变选择的问题。
-- 技能按决策树或交接顺序逐个进入；被调用技能独立加载并满足自身契约，不读取调用方正文代替加载。不得把多个技能合并成一次隐式调用。用户显式调用 `agent-team` 后，允许其在任务范围内为 Designer、Builder、Reviewer 分别显式调用 `requirement-brief`/`design`/`task-breakdown`、`code-*`、`acceptance`，无需逐个再次取得用户调用。
-- 这项组合授权由 `agent-team` 单向维护。专业技能只声明自身输入、输出和适用边界，不需要了解团队角色、读取调用方技能或依赖其安装。
+- 拆分原则：实现按改动策略分为 `code-like-me`（默认最小充分改动）与 `code-refactor`（指定模块或功能的重新设计和完整替换）。功能、缺陷、行为保持、性能是两者内部可组合的方法与证据要求，不单独设入口。`design` 统一需求定义、技术方案与实施计划，按请求选择交付范围；只要需求不展开技术方案，已有需求不重新定义，已有方案只拆任务时不重新设计。规划不作为实现的必经步骤。
+- 冲突处理：用户点名优先；否则按所需产出与改动策略选择，未指定实现策略时默认最小改动；候选技能的“不适用”命中即排除；跨阶段按 `gets-me → design → code-* → code-audit → acceptance` 依赖顺序，只取当前任务需要的环节；仍不确定时由用户显式调用 `pick-skill`，只问一个会改变选择的问题。
+- 技能按决策树或交接顺序逐个进入；被调用技能独立加载并满足自身契约，不读取调用方正文代替加载。不得把多个技能合并成一次隐式调用。用户显式调用 `agent-team` 后，允许其在任务范围内为 Designer、Builder、Reviewer 分别显式调用 `design`、`code-*`、`acceptance`，无需逐个再次取得用户调用。
+- 专业技能之间不自行调用，组合由宿主或专门的编排技能负责。专业技能只声明自身输入、职责、边界、产出和完成条件；不维护其他技能的选择表或执行链，不需要了解团队角色、读取调用方技能或依赖其安装。缺少输入或发现后续工作时交回证据、影响与待决项，由宿主或编排方决定下一步。
+- 宿主按用户目标与已有授权选择和加载技能；手动入口仍遵守显式调用要求，组合不扩大操作授权。自身包内的引用、脚本和资产属于内部资源，可以按条件加载。`agent-team` 的组合授权由其单向维护。
 - 角色必须取得具体技能位置并实际加载完整入口及适用引用；宿主不支持时如实报告。组合规则不能覆盖宿主限制或扩大外部操作授权。
 - `agent-session` 保持手动，仅在用户显式调用时把任务交给外部 CLI 代理；其 description 必须保持“做什么 + 何时用”准确。
 
@@ -33,22 +34,22 @@
 
 - `pick-skill` 是单向路由入口：只在任务入口使用一次，不把自己列为推荐结果，任何技能不得反向调用或推荐它。`scripts/validate_skills.py` 会拒绝其他技能正文出现 `pick-skill`。
 - `agent-factory` 是唯一允许从入口编排 `agent-team` 的技能；其他技能不得回调 `agent-factory`。验证器同时拒绝技能路由到自身，并检查“使用/调用 X”形成的交接图是否成环。
-- 主链 `gets-me → requirement-brief → design → task-breakdown → code-* → code-audit → acceptance` 是默认依赖顺序；`acceptance` 的结论交回请求方。上游结论需要修订时，可根据新证据回到对应技能，说明影响后继续。
+- 主链 `gets-me → design → code-* → code-audit → acceptance` 是默认依赖顺序；`acceptance` 的结论交回请求方。上游结论需要修订时，可根据新证据回到对应技能，说明影响后继续。
 - `agent-team` 和 `agent-factory` 是允许多技能编排的技能：`agent-factory` 必须由用户显式调用；`agent-team` 由用户显式调用，或被 `agent-factory` 在已确认合同内调用。其他技能不回调它们。
-- 技能正文提到其他技能只用于边界说明，不构成调用；进入下一个技能需要用户显式调用或确认，`agent-team` 的内部委托按第 1 节授权。
+- 技能选择与执行顺序集中维护在路由、编排入口和宿主规则中；专业技能正文用职责描述边界，不承担跨技能推荐或后续调用。宿主进入自动技能可按触发条件执行，手动技能需要用户显式调用或确认；编排技能内部委托按第 1 节授权。
 
 ### 技能调用边界
 
-- `code-like-me`：宿主新增功能、修改现有行为或接受方案后实现时使用；缺陷、重构和性能优化分别用 `code-bugfix`、`code-refactor`、`code-perf`。
+- `code-like-me`：默认沿用主体结构完成需求，包括功能、缺陷、局部调整和性能；指定模块的重新设计与完整替换由 `code-refactor` 承担。先核对已有授权，不因修复或性能字样切换策略。
 - `agent-session`：用户显式调用时，把任务委派给外部 CLI 代理，并在可见或可进入的会话中启动；具体代理命令由调用方给出，具体会话后端由实现层注册和选择，宿主不绑定发起者。
-- 显式使用 `agent-session` 委派外部代理时，由它负责启动，不因任务内容是编码而叠加 `code-*`；宿主自己改代码时按活动使用 `code-like-me`、`code-bugfix`、`code-refactor` 或 `code-perf`。
+- 显式使用 `agent-session` 委派外部代理时，由它负责启动，不因任务内容是编码而叠加 `code-*`；宿主自己改代码时按改动策略使用 `code-like-me`（默认最小改动）或 `code-refactor`（模块重构）。
 - 用户要求一次性 print/exec 模式、后台静默执行，或只要一条启动命令时，不调用 `agent-session`。
 - `agent-session` 的说明变化时，必须跑[技能入口](../skills/zh-CN/workflow/agent-session/SKILL.md)中的边界用例；没有行为对比数据时先保留旧描述。
 - `agent-session` 的技能定义文件（`SKILL.md`、`agents/openai.yaml`、`references/`）不得出现具体会话后端名称或具体代理名称；代理预设、后端名称、检测逻辑和命令只允许出现在实现层 `scripts/` 与测试中。新增代理或后端只改实现层，不修改技能契约。`model-routing` 的宿主适配内容可以写明宿主名称，因为它描述路由适配，不绑定会话后端。
 
 ### 团队交接与依赖
 
-`agent-team` 的角色映射、技能加载、缺失处理、审查独立性与返工规则以其 `SKILL.md` 为准。完整代码交付需安装 `requirement-brief`、`design`、`task-breakdown`、四个 `code-*` 技能和 `acceptance` 的完整包；只进行局部任务时按实际启用的角色使用。模型路由保持独立，只有显式调用时参与。
+`agent-team` 的角色映射、技能加载、缺失处理、审查独立性与返工规则以其 `SKILL.md` 为准。完整代码交付需安装 `design`、两个实现技能（`code-like-me`、`code-refactor`）和 `acceptance` 的完整包；只进行局部任务时按实际启用的角色使用。模型路由保持独立，只有显式调用时参与。
 
 设计或实现者的自检不产生独立检查结论。Reviewer 使用 `acceptance` 对对象和证据判定，Leader 核对当前实际成果后汇总；两者均不能代替用户对关键取舍和最终接收的决定。缺少所需独立性或关键证据时，按实际范围交付，不声称整体通过。
 

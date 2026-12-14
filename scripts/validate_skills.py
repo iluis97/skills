@@ -51,8 +51,6 @@ MANUAL_SKILLS = {
     "plain-summary",
     "prompt-refine",
     "release-readiness",
-    "requirement-brief",
-    "task-breakdown",
     "work-log",
 }
 ROUTER_SKILL = "pick-skill"

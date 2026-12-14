@@ -183,15 +183,22 @@ class FactoryTests(unittest.TestCase):
         body.write_text(VALID_CONTRACT, encoding="utf-8")
         write_executable(bin_dir / "gh", GH_FAKE)
         write_executable(bin_dir / "glab", GLAB_FAKE)
-        old_path = os.environ.get("PATH", "")
+        run_subprocess = subprocess.run
+
+        def run_fake_cli(args, **kwargs):
+            # Run the fixture through Python on every platform; never resolve
+            # gh/glab from PATH, where a real authenticated CLI may be installed.
+            if args[0] in {"gh", "glab"}:
+                args = [sys.executable, str(bin_dir / args[0]), *args[1:]]
+            return run_subprocess(args, **kwargs)
+
         with mock.patch.dict(
             os.environ,
             {
-                "PATH": f"{bin_dir}{os.pathsep}{old_path}",
                 "FAKE_CLI_LOG": str(log),
                 "FAKE_ISSUE_BODY": str(body),
             },
-        ):
+        ), mock.patch.object(factory.subprocess, "run", side_effect=run_fake_cli):
             yield log
 
     def test_plan_creates_contract_and_manifest(self) -> None:

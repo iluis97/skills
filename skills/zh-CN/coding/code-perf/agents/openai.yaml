@@ -1,3 +1,0 @@
-interface:
-  display_name: "性能优化"
-  short_description: "先定义基线和定位瓶颈，再优化并在同环境复测"

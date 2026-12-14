@@ -77,14 +77,10 @@ class RoutingTests(unittest.TestCase):
 
     def test_representative_chinese_triggers(self) -> None:
         cases = {
-            "code-bugfix": ("缺陷", "修复"),
             "code-audit": ("代码", "审查"),
-            "code-refactor": ("重构", "结构"),
+            "code-refactor": ("模块", "替换"),
             "release-readiness": ("发布", "回滚"),
-            "code-perf": ("性能", "优化"),
-            "code-like-me": ("功能", "行为"),
-            "requirement-brief": ("规格", "需求"),
-            "task-breakdown": ("任务", "拆解"),
+            "code-like-me": ("最小", "需求"),
             "design": ("技术方案", "方案"),
             "acceptance": ("验收", "判定"),
             "gets-me": ("对齐", "范围"),

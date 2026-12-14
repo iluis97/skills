@@ -1,6 +1,6 @@
 ---
 name: release-readiness
-description: 检查发布前准备：代码质量、安全、性能、可访问性、基础设施、文档、监控、灰度、回滚和发布后验证；用于准备上线、灰度或正式发布前，不用于实际部署、代替独立验收或修改代码；版本操作、tag 和 changelog 用 `git-workflow`。
+description: 检查发布前准备：代码质量、安全、性能、可访问性、基础设施、文档、监控、灰度、回滚和发布后验证；用于准备上线、灰度或正式发布前，不用于实际部署、代替独立验收或修改代码、版本操作、tag 或 changelog 修改。
 disable-model-invocation: true
 ---
 
