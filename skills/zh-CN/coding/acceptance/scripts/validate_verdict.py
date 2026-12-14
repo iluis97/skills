@@ -4,7 +4,7 @@
 Verdict JSON:
     {
       "verdict": "PASS" | "ISSUES" | "BLOCKED",
-      "object": "goal" | "design" | "code",
+      "object": "design" | "code",
       "scope": "what was checked",
       "revision": "commit SHA or uncommitted range",
       "evidence": [{"kind": "sha|file|command|artifact|url", "ref": "..."}],
@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 VERDICTS = ("PASS", "ISSUES", "BLOCKED")
-OBJECTS = ("goal", "design", "code")
+OBJECTS = ("design", "code")
 EVIDENCE_KINDS = ("sha", "file", "command", "artifact", "url")
 
 
@@ -115,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
         epilog=(
             "字段：\n"
             "  verdict: PASS | ISSUES | BLOCKED\n"
-            "  object: goal | design | code\n"
+            "  object: design | code\n"
             "  scope: 本次检查范围\n"
             "  revision: code 必填，commit SHA 或未提交差异范围\n"
             "  evidence: [{kind: sha|file|command|artifact|url, ref: ...}]\n"

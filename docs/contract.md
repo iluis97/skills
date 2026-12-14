@@ -41,7 +41,7 @@
 - **适用与不适用**：同时写清适用和不适用；边界写清不修改什么、不代替谁判定。
 - **交付**：用列表或代码块写输出结构，并说明证据和未覆盖项。
 - **独立与组合**：专业技能之间不自行调用，组合由宿主或专门的编排技能负责。专业技能声明自身输入、职责边界、产出和完成条件，不维护其他技能的选择表、调用顺序或调用方角色；缺少输入或需要后续工作时，将证据与影响交回宿主或编排方。自身包内 `references/`、脚本和资产属于内部资源，不是跨技能调用。
-- **调用**：自动/手动写在 frontmatter 的 `disable-model-invocation`，宿主展示与隐式调用策略写在 `agents/openai.yaml`。自动技能的 description 必须同时写清“做什么、何时用、产出什么、不用于什么”；手动技能设置 `disable-model-invocation: true` 和 `allow_implicit_invocation: false`。当前只有 `code-*` 技能自动触发，其余技能手动。
+- **调用**：自动/手动写在 frontmatter 的 `disable-model-invocation`，宿主展示与隐式调用策略写在 `agents/openai.yaml`。自动技能的 description 必须同时写清“做什么、何时用、产出什么、不用于什么”；手动技能设置 `disable-model-invocation: true` 和 `allow_implicit_invocation: false`。当前只有 `code-like-me` 自动触发，其余技能手动。
 - **单一来源**：具体契约只写在 `SKILL.md`；根 `README.md` 只做技能索引，本文件只做检查项，不重复技能内容。
 - **可执行边界**：校验器检查章节是否存在、`交付` 是否用列表或代码块、调用字段和链接是否成立；三要素是否同坐标、description 是否写清产出、内容是否准确、证据是否充分、相邻边界是否合理由评审判断。
 

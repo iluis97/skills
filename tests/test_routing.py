@@ -77,8 +77,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_representative_chinese_triggers(self) -> None:
         cases = {
-            "code-audit": ("代码", "审查"),
-            "code-refactor": ("模块", "替换"),
             "release-readiness": ("发布", "回滚"),
             "code-like-me": ("最小", "需求"),
             "design": ("技术方案", "方案"),

@@ -43,6 +43,15 @@ class ValidateVerdictTests(unittest.TestCase):
     def test_valid_pass(self) -> None:
         self.assertEqual(validate_verdict.validate(verdict()), [])
 
+    def test_design_accepts_goal_scope_without_code_revision(self) -> None:
+        data = verdict(object="design", scope="需求目标与验收标准")
+        del data["revision"]
+        self.assertEqual(validate_verdict.validate(data), [])
+
+    def test_retired_goal_mode_is_rejected(self) -> None:
+        errors = validate_verdict.validate(verdict(object="goal"))
+        self.assertTrue(any("object" in error for error in errors))
+
     def test_code_pass_requires_revision(self) -> None:
         errors = validate_verdict.validate(verdict(revision=""))
         self.assertTrue(any("revision" in error for error in errors))
