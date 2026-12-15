@@ -52,7 +52,7 @@ description: 沿用项目规范和编码习惯完成代码需求，默认最小�
 设计与实现细则按需读取：
 
 - 接受方案交接时读 [方案交接](references/design.md#方案交接)。
-- 涉及结构、契约或行为风险的改动，读 [设计与实现细则](references/design.md)；注释、日志与格式按需查同文对应章节。
+- 涉及结构、契约或行为风险的改动，读 [设计与实现细则](references/design.md)。新增或修改业务字段、属性、配置参数、常量、枚举项或业务分支时，读取其中的[注释规则与交付核对](references/design.md#注释日志与格式)；日志与格式按需读取对应小节。
 - 仅当任务处理 Java 代码时，完整读取 [Java 编码规则](references/java.md)。
 - 涉及缺陷修复、行为保持或性能优化时，读取 [专项验证](references/verification.md) 的对应部分；混合任务组合所需证据，不切换实现入口。缺陷定位按需读取 [诊断与恢复细则](references/triage.md)，局部结构简化按需读取 [简化细则](references/simplification.md)。
 
