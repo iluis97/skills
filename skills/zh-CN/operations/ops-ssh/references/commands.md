@@ -38,6 +38,17 @@ $sshExitCode = $LASTEXITCODE
 
 用户指定密钥时加 `-i` 和按当前 Shell 路径语法引用的密钥路径。不假设 Windows 路径可直接用于 WSL，也不假设 POSIX 路径可直接用于 PowerShell。命令中使用经过校验的字面量参数，不把不可信文本拼接成 Shell 代码。
 
+## JavaScript 调用
+
+通过 JavaScript 调用执行工具时，用 `String.raw` 保留命令中的反斜杠；模板内的反引号和 `${...}` 仍需按 JavaScript 语法处理。
+执行前检查命令字符串是否符合执行工具、本地 Shell 和远端 Shell 的语法要求。
+
+```javascript
+await tools.exec_command({
+  cmd: String.raw`ssh -T -n -p 22 -o HostName=<server-ip> -o BatchMode=yes -o ConnectTimeout=10 -o ConnectionAttempts=1 -o StrictHostKeyChecking=accept-new -o RemoteCommand=none -o PermitLocalCommand=no -o ClearAllForwardings=yes <user>@<server-ip> 'printf "SSH_OK\n" && hostname && whoami'`
+});
+```
+
 ## 一条命令安装公钥
 
 以下模板由用户在自己的终端执行，适用于 POSIX 远程账号。把占位符替换为实际值，必要时调整公钥路径；安装命令不添加 `-n`，SSH 需要从标准输入读取公钥。
