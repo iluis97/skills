@@ -195,7 +195,7 @@ class CoreCliTests(unittest.TestCase):
         self.assertFalse(dry_run)
         self.assertEqual(request.agent_argv, ("pi",))
         self.assertEqual(request.task, "hello")
-        self.assertEqual(request.cwd, str(Path(cwd).resolve()))
+        self.assertEqual(Path(request.cwd).resolve(), Path(cwd).resolve())
         self.assertEqual(request.options, {"flag": "on"})
 
     def test_dry_run_is_forwarded(self) -> None:

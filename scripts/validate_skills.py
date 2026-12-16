@@ -71,8 +71,8 @@ FENCE_RE = re.compile(r"(?ms)^[ \t]*(`{3,}|~{3,})[^\n]*\n.*?^[ \t]*\1[^\n]*(?:\n
 INLINE_CODE_RE = re.compile(r"`([^`\n]*)`")
 SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 SECTION_NAMES = {
-    "zh-CN": ("适用与不适用", "交付"),
-    "en": ("Applicability", "Delivery"),
+    "zh-CN": ("适用", "约束", "参考", "交付"),
+    "en": ("Applicability", "Constraints", "References", "Delivery"),
 }
 APPLICABILITY_MARKERS = {
     "zh-CN": (r"适用[:：]", r"不适用[:：]"),
@@ -387,6 +387,9 @@ def check_package_layout(skill: Skill, issues: list[Issue]) -> None:
     for nested in skill.package.rglob("AGENTS.md"):
         issues.append(Issue("error", "nested-agents", str(nested), "技能包内不得放 AGENTS.md"))
 
+    if re.search(r"^#\s+\S", skill.body, re.MULTILINE):
+        issues.append(Issue("error", "h1-heading", path, "正文不得设置一级标题"))
+
     sections = SECTION_NAMES.get(skill.lang, SECTION_NAMES["zh-CN"])
     for section in sections:
         pattern = re.compile(rf"^##\s+(?:\d+\.\s*)?{re.escape(section)}\s*$", re.MULTILINE)
@@ -398,11 +401,15 @@ def check_package_layout(skill: Skill, issues: list[Issue]) -> None:
         skill.lang, APPLICABILITY_MARKERS["zh-CN"]
     )
     if not re.search(rf"(?m)^\s*[-*]?\s*{applies_marker}", applicable):
-        issues.append(Issue("error", "section-applicable", path, "## 适用与不适用 缺少“适用”说明"))
+        issues.append(Issue("error", "section-applicable", path, f"## {sections[0]} 缺少“适用”说明"))
     if not re.search(rf"(?m)^\s*[-*]?\s*{not_applies_marker}", applicable):
-        issues.append(Issue("error", "section-not-applicable", path, "## 适用与不适用 缺少“不适用”说明"))
+        issues.append(Issue("error", "section-not-applicable", path, f"## {sections[0]} 缺少“不适用”说明"))
 
-    delivery = section_body(skill.body, sections[1])
+    references = section_body(skill.body, sections[2])
+    if not references.strip():
+        issues.append(Issue("error", "section-references-empty", path, f"## {sections[2]} 内容为空；无资料写“无”"))
+
+    delivery = section_body(skill.body, sections[3])
     if not delivery.strip():
         issues.append(Issue("error", "section-delivery-empty", path, "## 交付 内容为空"))
     elif "```" not in delivery and not re.search(r"(?m)^\s*[-*]\s+\S", delivery):
@@ -412,6 +419,8 @@ def check_package_layout(skill: Skill, issues: list[Issue]) -> None:
     duplicates = sorted({heading for heading in headings if headings.count(heading) > 1})
     for heading in duplicates:
         issues.append(Issue("error", "duplicate-section", path, f"重复的二级标题 ## {heading}"))
+    for heading in sorted(set(headings) - {re.sub(r"^\d+\.\s*", "", s) for s in sections}):
+        issues.append(Issue("error", "unexpected-section", path, f"未允许的二级章节 ## {heading}"))
 
     line_count = len(skill.text.splitlines())
     if line_count > MAX_SKILL_LINES:
@@ -533,6 +542,17 @@ def check_links(skill: Skill, issues: list[Issue]) -> None:
                     "references/ 文件没有被 SKILL.md 链接并说明读取条件",
                 )
             )
+        for target in iter_links(strip_markdown_code(reference.read_text(encoding="utf-8"))):
+            if target.startswith("#") or target.startswith("//") or SCHEME_RE.match(target):
+                continue
+            target = unquote(target.partition("#")[0])
+            if not target:
+                continue
+            resolved = (reference.parent / target).resolve()
+            if is_within(resolved, skill.package / "references") and resolved.suffix == ".md":
+                issues.append(
+                    Issue("error", "nested-reference", str(reference), f"参考资料不得嵌套引用: {target}")
+                )
 
 
 def check_skill_table(

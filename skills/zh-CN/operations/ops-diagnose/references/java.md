@@ -4,12 +4,10 @@
 
 ## 工具选择
 
-- **有 Arthas → 优先使用**：非侵入挂载，命令覆盖完整。Docker 内经 `docker exec` 进入容器后运行 `java -jar arthas-boot.jar` 选择目标 JVM 进程；宿主机部署直接执行。多容器、多进程时先确认目标，不猜。
-- **Arthas 不可用 → 改用 JDK 原生工具**：宿主机直接执行，Docker 内经 `docker exec` 执行；不为排查主动安装 Arthas。
+- 有 Arthas 时优先使用：Docker 内经 `docker exec` 进入容器后运行 `java -jar arthas-boot.jar` 选择目标 JVM 进程，宿主机部署直接执行；多容器、多进程时先确认目标，不猜。
+- Arthas 不可用时改用 JDK 原生工具：宿主机直接执行，Docker 内经 `docker exec` 执行；不为排查主动安装 Arthas。
 
-## 表现 → 命令映射
-
-按表现选择对应方向与命令，不逐行跑完全部：
+## 表现与命令映射
 
 | 表现特征 | 方向 | Arthas（优先） | JDK 原生（回退） |
 | :--- | :--- | :--- | :--- |
@@ -25,26 +23,17 @@
 宿主机资源充足但容器内服务仍异常时，先核对容器限额再进 JVM 层：
 
 ```bash
-# 实时资源用量
 docker stats <container>
-
-# CPU throttling（值持续非零说明被限流）
-# 先确认 cgroup 版本：cgroup2fs 为 v2，tmpfs 通常为 v1
-stat -fc %T /sys/fs/cgroup
-# cgroup v2（新系统）
-cat /sys/fs/cgroup/cpu.stat | grep throttled
-# cgroup v1（旧系统）
-cat /sys/fs/cgroup/cpu/cpu.stat | grep throttled
-
-# 内存 limit
+stat -fc %T /sys/fs/cgroup                    # cgroup2fs 为 v2，tmpfs 通常为 v1
+cat /sys/fs/cgroup/cpu.stat | grep throttled  # cgroup v2；值持续非零说明被限流
+cat /sys/fs/cgroup/cpu/cpu.stat | grep throttled  # cgroup v1
 docker inspect <container> --format '{{.HostConfig.Memory}}'
 ```
 
-JVM 对容器 CPU 核数的感知：JDK 8u191 之前默认以宿主机核数计算线程池和 GC 线程数，可能导致资源争抢；核对 JVM 版本与 `-XX:ActiveProcessorCount` 配置。
+JVM 对容器 CPU 核数的感知：JDK 8u191 之前默认以宿主机核数计算线程池和 GC 线程数，可能造成资源争抢；核对 JVM 版本与 `-XX:ActiveProcessorCount` 配置。
 
 ## 生产安全
 
-- `trace`/`watch`/`profiler` 有运行时开销：短时观察，用完执行 `stop`，不在高峰期长时间挂载。
+- `trace`/`watch`/`profiler` 有运行时开销：短时观察，用完执行 `stop`，不在高峰期长时间挂载；诊断结束确认 `stop` 退出，避免残留 Agent。
 - `heapdump` 是全量堆快照：先确认磁盘余量与用户授权，导出期间有短暂 STW。
-- Arthas 不改 JVM 参数、不重启服务；诊断结束确认 `stop` 退出，避免残留 Agent。
-- JDK 原生工具（`jstack`/`jmap`）同样有短暂停顿风险，高峰期谨慎使用；单次快照适合时间点观察，建议间隔多次采样提高命中率。
+- Arthas 不改 JVM 参数、不重启服务；JDK 原生工具（`jstack`/`jmap`）同样有短暂停顿风险，高峰期谨慎使用；单次快照适合时间点观察，建议间隔多次采样提高命中率。

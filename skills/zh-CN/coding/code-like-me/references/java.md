@@ -4,16 +4,14 @@
 
 ## Lombok 与对象建模
 
-- 用 Lombok 简化 Bean、请求/响应、配置对象与枚举，按需选择访问器、构造器、builder 和日志注解；构造器须满足框架实例化要求，不默认给所有类添加 `@Builder`，也不以 builder 代替必填校验，须核对其实际调用的构造路径。
-- 可变 Bean 沿用 `@Data` 风格，只读对象仅开放读取；涉及继承、实体关联或敏感字段时，显式控制 `equals`、`hashCode` 和 `toString`，避免错误相等性、递归或泄露。
-- 无既定注入方式且使用 Lombok 时，可用 `@RequiredArgsConstructor` 配合 `private final`；不为统一形式批量替换存量注入。
+- 用 Lombok 简化 Bean、请求/响应、配置对象与枚举，按需选择访问器、构造器、builder 和日志注解；构造器须满足框架实例化要求，不默认给所有类加 `@Builder`，不用 builder 代替必填校验，核对实际调用的构造路径。
+- 可变 Bean 沿用 `@Data` 风格，只读对象仅开放读取；涉及继承、实体关联或敏感字段时显式控制 `equals`、`hashCode` 和 `toString`，避免错误相等性、递归或泄露。
+- 无既定注入方式且使用 Lombok 时，可用 `@RequiredArgsConstructor` 配合 `private final`；不为统一形式批量替换存量注入。实体沿用公共基类字段及表映射，仅当父类字段应参与相等性判断时使用 `@EqualsAndHashCode(callSuper = true)`。
 - 简单稳定的响应转换可用 `static of(...)` 逐字段映射。
-- 实体沿用公共基类字段及表映射，仅在父类字段应参与相等性判断时使用 `@EqualsAndHashCode(callSuper = true)`。
 
 ## 枚举
 
-- 编码与描述存入构造器初始化的字段，对外使用显式定义的稳定编码，禁止使用 `ordinal()` 作为对外编码。
-- 使用 Lombok 时可用 `@Getter`、`@AllArgsConstructor` 和 `private final` 属性；不强制 `Enum` 后缀、`Integer` 编码类型或构造器注解。
+- 编码与描述存入构造器初始化的字段，对外使用显式定义的稳定编码，不使用 `ordinal()` 作为对外编码；使用 Lombok 时可用 `@Getter`、`@AllArgsConstructor` 和 `private final`，不强制 `Enum` 后缀、`Integer` 编码类型或构造器注解。
 
 ## 类型建模
 
@@ -24,5 +22,4 @@
 ## Javadoc
 
 - 说明职责、行为、调用前提、副作用、边界和失败语义；仅按实际契约填写参数、返回值和异常标签。
-- 重写方法仅在继承文档完整准确时复用；实现特有的约束、副作用或失败行为须补充。
-- Javadoc 放在声明整个注解块上方；无注解时直接放在声明上方。
+- 重写方法仅在继承文档完整准确时复用，实现特有的约束、副作用或失败行为须补充；Javadoc 放在声明整个注解块上方，无注解时放在声明上方。

@@ -47,17 +47,19 @@ def add_skill(
     frontmatter += "---\n"
     if lang == "zh-CN":
         body = (
-            f"{frontmatter}\n# {name}\n\n"
-            "## 适用与不适用\n\n- 适用：测试场景。\n- 不适用：其他场景。\n\n"
-            f"## 主体\n\n- 按步骤执行。{reference_line}\n\n"
+            f"{frontmatter}\n"
+            "## 适用\n\n- 适用：测试场景。\n- 不适用：其他场景。\n\n"
+            f"## 约束\n\n- 按步骤执行。\n\n"
+            f"## 参考\n\n{reference_line or '无。'}\n\n"
             "## 交付\n\n- 说明结果。\n"
         )
     else:
         body = (
-            f"{frontmatter}\n# {name}\n\n"
+            f"{frontmatter}\n"
             "## Applicability\n\n- Applies: test scenarios.\n"
             "- Does not apply: other scenarios.\n\n"
-            f"## Body\n\n- Follow the steps.{reference_line}\n\n"
+            f"## Constraints\n\n- Follow the steps.\n\n"
+            f"## References\n\n{reference_line or 'None.'}\n\n"
             "## Delivery\n\n- Report the result.\n"
         )
     write(package / "SKILL.md", body)
