@@ -1,5 +1,0 @@
-interface:
-  display_name: "验收"
-  short_description: "分别验收设计方案与代码，方案内先核对目标和标准，按标准与实际证据给出结论和未覆盖项"
-policy:
-  allow_implicit_invocation: false

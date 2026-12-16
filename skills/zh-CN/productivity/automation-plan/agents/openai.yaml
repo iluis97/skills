@@ -1,5 +1,0 @@
-interface:
-  display_name: "自动化设计"
-  short_description: "把日常重复流程设计成可回退的自动化方案，明确目标、隐性规则、人工兜底与验证"
-policy:
-  allow_implicit_invocation: false

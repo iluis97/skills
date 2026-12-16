@@ -6,9 +6,7 @@
 
 | 分类 | 技能 | 用途 | 调用 |
 | --- | --- | --- | --- |
-| coding | `acceptance` | 独立验收设计方案（含需求目标）或代码 | 手动 |
 | coding | `code-like-me` | 按项目规范与习惯完成代码需求，默认最小充分改动 | 自动 |
-| coding | `design` | 按需定义需求、制定技术方案与实施计划 | 手动 |
 | workflow | `agent-factory` | 需求变成 issue 合同、隔离执行、独立验收与合并 | 手动 |
 | workflow | `agent-session` | 把外部 CLI 代理任务放进可见或可进入的会话并确认送达 | 手动 |
 | workflow | `agent-team` | 多角色组织设计、实现与检查 | 手动 |
@@ -21,14 +19,11 @@
 | operations | `release-readiness` | 检查上线、灰度、监控和回滚条件 | 手动 |
 | tools | `axure-read` | 读取原型并整理需求 | 手动 |
 | tools | `mqtt` | 管理 MQTT 配置，发布、订阅并在 Broker 间转发 | 手动 |
-| productivity | `automation-plan` | 设计日常流程自动化 | 手动 |
-| productivity | `plain-summary` | 大白话总结 | 手动 |
-| productivity | `prompt-refine` | 诊断提示词问题并改写成可执行说明 | 手动 |
 | productivity | `work-log` | 整理每日工作记录 | 手动 |
 
 `ops-diagnose` 另有人读命令速查：[Java](docs/operations/ops-diagnose/java-commands-cheatsheet.md)、[日志](docs/operations/ops-diagnose/logs-commands-cheatsheet.md)。
 
-原 `code-audit` 已并入 `acceptance` 的代码检查；原 `requirement-brief` 与 `task-breakdown` 已并入 `design`；原 `code-refactor` 已并入 `code-like-me`，统一沿用通用编码规范；原 `code-bugfix`、`code-perf` 已下沉为其专项细则。原 `prompt-deepen`、`prompt-reframe` 已合并为 `prompt-refine`；原 `ops-java`、`ops-log` 已合并为 `ops-diagnose`；`work-summary` 已改名为 `work-log`（旧数据目录 `data/work-summary/` 需迁移到 `data/work-log/`）。英文包已移除，当前只维护 `zh-CN`。
+原 `acceptance`、`design`、`plain-summary`、`automation-plan`、`prompt-refine` 已移除，相关能力直接由当前模型完成；原 `code-refactor` 已并入 `code-like-me`，统一沿用通用编码规范；原 `code-bugfix`、`code-perf` 已下沉为其专项细则。原 `ops-java`、`ops-log` 已合并为 `ops-diagnose`；`work-summary` 已改名为 `work-log`（旧数据目录 `data/work-summary/` 需迁移到 `data/work-log/`）。英文包已移除，当前只维护 `zh-CN`。
 
 ## 架构
 
@@ -40,7 +35,7 @@
 2. 复制到宿主技能目录，保持文件夹名称不变。
 3. `code-*` 技能按 `description` 的触发条件自动进入；其余技能在新会话按名称显式调用或确认后执行。
 
-使用 `agent-team` 完成代码交付时，同时安装 `design`、实现技能 `code-like-me`和 `acceptance` 的完整包。团队负责为角色显式调用这些技能；专业技能也可独立使用。局部任务仅需本次实际使用的技能。
+`agent-team` 自包含设计、实现与检查角色，不引用或依赖其他技能；其他技能按任务需要独立安装。
 
 ## 维护
 

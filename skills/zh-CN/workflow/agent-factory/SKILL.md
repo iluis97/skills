@@ -33,7 +33,7 @@ disable-model-invocation: true
 
 - 默认一个 issue、一个 run；只有独立验收、独立合并、失败不影响其他部分时才拆，每个仓库一个 run/issue，用 `--parent-run` 关联同一需求。跨仓库必须原子合并时建协调 issue + 多个 PR，按依赖顺序合，不拆成假独立 issue；不为并行而拆。
 - 用户只在合同确认时出现一次；删除数据、密钥/权限、生产发布、越界修改、force-push 等安全边界仍需用户明确授权。
-- 不自动创建 issue 草案，不做 scheduler、dashboard 或队列；不修改 `agent-team`、`acceptance` 规则；不把 issue 当讨论记录；不无证据 PASS，不把“已排队/CI 绿”写成“已合并”。
+- 不自动创建 issue 草案，不做 scheduler、dashboard 或队列；不修改 `agent-team` 规则；不把 issue 当讨论记录；不无证据 PASS，不把“已排队/CI 绿”写成“已合并”。
 
 ## 参考
 

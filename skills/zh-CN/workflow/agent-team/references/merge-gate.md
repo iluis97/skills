@@ -1,10 +1,10 @@
 # 合并闸门
 
-由[技能入口](../SKILL.md)在代码交付需要合并或落地时读取。只在用户明确授权合并时使用；读本文件不授权提交、推送、合并或部署。
+由[入口](../SKILL.md)在代码交付需要合并或落地时读取。只在用户明确授权合并时使用；读本文件不授权提交、推送、合并或部署。
 
 ## 输入与顺序
 
-输入：原始目标、验收标准和允许的检查范围；独立 Reviewer 的 `PASS` verdict（已经 `acceptance` 技能包内 `scripts/validate_verdict.py` 校验）；verdict 对应的 revision（commit SHA 或未提交差异范围）；当前 head、目标分支和合并方式；决策日志路径（如有）。
+输入：原始目标、验收标准和允许的检查范围；独立 Reviewer 的 `PASS` verdict（已经本包内 `scripts/validate_verdict.py` 校验）；verdict 对应的 revision（commit SHA 或未提交差异范围）；当前 head、目标分支和合并方式；决策日志路径（如有）。
 
 1. **确认独立性**：Reviewer 没有参与被检查代码的编写或修改；自检、同一执行者换视角和会话自报都不算独立 verdict。
 2. **校验 verdict**：检查 `verdict / object / scope / revision / evidence`；PASS 至少有一条可复核证据，代码 verdict 必须有 revision。校验失败或证据缺口按 `BLOCKED` 处理，不进入合并。
@@ -19,7 +19,7 @@
 
 ## 外部 Reviewer
 
-需要独立会话时可显式调用 `agent-session` 启动一个未参与实现的代理，交由其原始目标、验收标准、revision、允许范围和 verdict 输出路径；要求它只输出 `PASS / ISSUES / BLOCKED`，证据指向 SHA、`file:line`、命令结果或 artifact。只接受通过 `validate_verdict.py` 的 verdict 文件或结构化结果，会话里的自报不算 verdict；外部代理不能写文件时由 Leader 原样转录到 verdict JSON 再校验，转录不改变内容，转录者不被当作 Reviewer。
+需要独立会话时可交给一个未参与实现的独立代理，交由其原始目标、验收标准、revision、允许范围和 verdict 输出路径；要求它只输出 `PASS / ISSUES / BLOCKED`，证据指向 SHA、`file:line`、命令结果或 artifact。只接受通过 `validate_verdict.py` 的 verdict 文件或结构化结果，会话里的自报不算 verdict；外部代理不能写文件时由 Leader 原样转录到 verdict JSON 再校验，转录不改变内容，转录者不被当作 Reviewer。
 
 任务至少写清：
 
@@ -32,7 +32,7 @@ Revision：<sha 或未提交范围>
 输出：<path>/verdict.json，字段按 validate_verdict.py
 ```
 
-把这段作为 `agent-session` 的 `--task` 内容，并给它独立的可写输出目录。
+把这段作为独立代理的任务内容，并给它独立的可写输出目录。
 
 ## 记录
 

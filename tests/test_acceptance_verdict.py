@@ -9,10 +9,10 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-ACCEPTANCE_SCRIPTS = (
-    REPO_ROOT / "skills" / "zh-CN" / "coding" / "acceptance" / "scripts"
+TEAM_SCRIPTS = (
+    REPO_ROOT / "skills" / "zh-CN" / "workflow" / "agent-team" / "scripts"
 )
-sys.path.insert(0, str(ACCEPTANCE_SCRIPTS))
+sys.path.insert(0, str(TEAM_SCRIPTS))
 
 import validate_verdict  # noqa: E402
 

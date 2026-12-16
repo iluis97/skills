@@ -17,10 +17,8 @@ disable-model-invocation: true
 ```text
 任务开始
 ├─ 目标、范围或方向不清楚，需要先对齐 ─────→ gets-me
-├─ 要定义需求、定技术方案或拆任务、排依赖 → design
 ├─ 要改代码（功能、缺陷、结构或性能）
 │  └─ 实际代码变更 ─────────────→ code-like-me（自动）
-├─ 要独立判定设计方案或代码 ─────────────→ acceptance
 ├─ 要准备上线、灰度或回滚 ────────────────→ release-readiness
 ├─ 要排查运行中的服务 ────────────────────→ ops-diagnose
 ├─ 要提交、分支、整理历史或发布版本 ──────→ git-workflow
@@ -31,9 +29,6 @@ disable-model-invocation: true
 ├─ 要多角色设计、实现和验收 ──────────────→ agent-team
 ├─ 要解析多角色的模型与思考强度 ──────────→ model-routing
 ├─ 要读 Axure、Axhub 原型 ────────────────→ axure-read
-├─ 要压缩材料 ────────────────────────────→ plain-summary
-├─ 要改写提示词 ──────────────────────────→ prompt-refine
-├─ 要设计自动化流程 ──────────────────────→ automation-plan
 └─ 要记录当前工作 ────────────────────────→ work-log
 ```
 
@@ -41,9 +36,7 @@ disable-model-invocation: true
 
 | 分类 | 技能 | 适合的任务 |
 |---|---|---|
-| coding | `acceptance` | 对设计方案（含需求目标）或代码变更做独立验收 |
 | coding | `code-like-me` | 按项目规范与习惯完成代码需求，默认最小充分改动 |
-| coding | `design` | 按需定义需求、制定技术方案或拆解实施计划 |
 | workflow | `agent-factory` | 合同、issue、隔离执行、独立验收与合并的端到端交付 |
 | workflow | `agent-session` | 把外部 CLI 代理任务放进可见或可进入的会话 |
 | workflow | `agent-team` | 组织设计、实现与独立验收的多角色交付 |
@@ -56,17 +49,14 @@ disable-model-invocation: true
 | operations | `release-readiness` | 检查上线、灰度、监控和回滚条件 |
 | tools | `axure-read` | 读取 Axure、Axhub 原型并整理需求 |
 | tools | `mqtt` | 管理 MQTT 配置，发布、订阅并在 Broker 间转发 |
-| productivity | `automation-plan` | 设计可回退的日常流程自动化方案 |
-| productivity | `plain-summary` | 用大白话压缩长文、报告、会议或对话 |
-| productivity | `prompt-refine` | 诊断提示词的表达、深度和术语问题并改写 |
 | productivity | `work-log` | 整理并保存当前对话的工作记录 |
 
 ### 冲突与组合
 
 - 用户点名优先：按指定执行；若该技能不适用或涉及未授权操作，说明原因并给出替代，不静默改选。
-- 按产出选择：`design` 按请求交付需求定义、技术方案或实施计划，已有有效内容直接复用；实现统一选择 `code-like-me`，默认最小充分改动并核对范围，缺陷、性能与局部简化不单独决定入口；`acceptance` 统一设计方案与代码检查，按请求输出质量问题或有证据的验收判定。
+- 按产出选择：实现统一选择 `code-like-me`，默认最小充分改动并核对范围，缺陷、性能与局部简化不单独决定入口；需求规划、审查总结或提示词改写直接在对话中完成，不进入技能。
 - 命中不适用即排除：候选技能的“不适用”描述当前任务时换下一个候选，不因熟悉强行匹配。
-- 跨阶段按依赖排序：常见链路是 `gets-me → design → code-like-me → acceptance`，只列当前任务真正需要的环节，不把完整链路强加给简单任务。
+- 跨阶段按依赖排序：常见链路是 `gets-me → code-like-me`，只列当前任务真正需要的环节，不把完整链路强加给简单任务。
 - 自动与手动分开：`code-*` 自动技能可由模型按触发条件直接进入；其余技能均为手动，必须由用户明确调用或确认后再执行，推荐不等于授权。
 - 仍不确定时列出两个候选及差异，只问一个会改变选择的问题；不同时启动多个技能，不把多个技能打包成一次隐式调用。
 - 单向路由：本技能只在任务入口使用一次，不把自己列为推荐结果，任务中途不得被其他技能反向调用。`agent-factory` 必须由用户显式调用；`agent-team` 可由用户显式调用，或由 `agent-factory` 在已确认合同内调用。

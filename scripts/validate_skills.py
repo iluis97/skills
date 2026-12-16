@@ -34,13 +34,10 @@ ALLOWED_FRONTMATTER_KEYS = {"name", "description", "disable-model-invocation"}
 # Every other skill stays manual and requires an explicit user invocation or
 # confirmation.
 MANUAL_SKILLS = {
-    "acceptance",
     "agent-factory",
     "agent-session",
     "agent-team",
-    "automation-plan",
     "axure-read",
-    "design",
     "gets-me",
     "git-workflow",
     "model-routing",
@@ -48,8 +45,6 @@ MANUAL_SKILLS = {
     "ops-diagnose",
     "ops-ssh",
     "pick-skill",
-    "plain-summary",
-    "prompt-refine",
     "release-readiness",
     "work-log",
 }
