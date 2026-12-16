@@ -2,6 +2,10 @@
 
 修改技能后运行 `python3 scripts/validate_skills.py .` 与 `python3 -m unittest discover -s tests`；改行为规则另做同一任务前后对比。
 
+## 技能正文结构
+
+新增或改造 `SKILL.md`：无一级标题，仅设 **适用、约束、参考、交付** 四个二级章节，可设三级小节；参考注明读取条件，无资料写“无”，不嵌套引用；冲突以此为准。
+
 ## 可执行校验
 
 校验项、包结构、调用策略与全仓链接以验证器和测试为准；判断规则见[维护与治理](docs/maintenance.md)，契约写法见[技能契约](docs/contract.md)。
