@@ -6,9 +6,8 @@ disable-model-invocation: true
 
 ## 适用
 
-- 适用：多角色工作流派发前解析路由，或在任务启动后为后续派发重新解析路由。
-- 不适用：单角色任务、需要改变角色职责或调度、把路由结果当作 token/费用配额。
-- 路由结果只决定已启用角色的派发参数，不决定启用哪些角色、如何调度或如何分工。使用方式如 `$model-routing $agent-team 完成这个需求：……`；未显式调用时本技能不介入，宿主自行决定或继承。
+- 多角色工作流派发前解析路由，或在任务启动后为后续派发重新解析路由。
+- 使用方式如 `$model-routing $agent-team 完成这个需求：……`；未显式调用时本技能不介入，宿主自行决定或继承。
 
 ## 约束
 
@@ -18,7 +17,7 @@ disable-model-invocation: true
 - 确认任务复杂度 `small` / `medium` / `large`：用户指定时采用；未指定时按 `agent-team` 的复杂度定义判断并记录依据；不同工作流复杂度不同时分别解析。
 - 每个字段独立合并，先命中者胜：对话明确指定 → 项目 `complexity.<level>.<role>.<field>` → 项目 `roles.<role>.<field>` → 内置 `complexity.<level>.<role>.<field>` → 内置 `roles.<role>.<field>` → `inherit`。省略字段才继续向下回退；写 `inherit` 表示交给宿主继承，不再回退。
 - 输出路由表，标明每个值的来源和宿主限制；需要时交给宿主适配层应用。
-- 配置只使用 `version`、`roles`、`complexity` 三个顶层字段，不建全局配置，也不建 `hosts` 或 `defaults` 段；宿主字段差异在派发时按参考映射，不写进路由配置。
+- 宿主字段差异在派发时应用。
 
 ### 约束
 
@@ -30,7 +29,7 @@ disable-model-invocation: true
 
 ## 参考
 
-- 配置格式、内置默认值、复杂度档位、宿主映射和失败处理见 [角色模型路由资料](references/model-routing.md)。
+- 读取或编辑路由配置、核对默认档位、映射宿主参数或处理派发失败时，读取 [角色模型路由资料](references/model-routing.md)。
 
 ## 交付
 

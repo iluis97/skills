@@ -32,7 +32,7 @@ $sshExitCode = $LASTEXITCODE
 | Windows cmd | `echo SSH_OK && hostname && whoami` |
 | Windows PowerShell | `Write-Output 'SSH_OK'; hostname; whoami` |
 
-网络、主机密钥或认证错误属于连接失败；已执行远程命令但返回非零状态时按操作失败或该命令的约定解释。用户指定密钥时加 `-i` 和按当前 Shell 路径语法引用的密钥路径；不假设 Windows 路径可直接用于 WSL，也不假设 POSIX 路径可直接用于 PowerShell。命令使用经过校验的字面量参数，不把不可信文本拼接成 Shell 代码。
+网络、主机密钥或认证错误属于连接失败；已执行远程命令但返回非零状态时按操作失败或该命令的约定解释。用户指定密钥时加 `-i` 和按当前 Shell 路径语法引用的密钥路径；不假设 Windows 路径可直接用于 WSL，也不假设 POSIX 路径可直接用于 PowerShell。
 
 ## JavaScript 调用
 

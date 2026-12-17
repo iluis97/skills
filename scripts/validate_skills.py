@@ -54,7 +54,7 @@ AUTO_TRIGGER_MARKERS = {
     "zh-CN": ("用于",),
     "en": ("Use ",),
 }
-AUTO_EXCLUSION_MARKERS = {
+DESCRIPTION_EXCLUSION_MARKERS = {
     "zh-CN": ("不用于", "不适用"),
     "en": ("not for", "Not for", "Do not use"),
 }
@@ -364,6 +364,9 @@ def check_skill_identity(skill: Skill, issues: list[Issue]) -> None:
         )
     elif description in skill.body:
         issues.append(Issue("error", "description-repeat", path, "正文重复了 frontmatter description"))
+    exclusions = DESCRIPTION_EXCLUSION_MARKERS.get(skill.lang, DESCRIPTION_EXCLUSION_MARKERS["zh-CN"])
+    if any(marker in description for marker in exclusions):
+        issues.append(Issue("error", "description-exclusion", path, "description 应说明正向场景；操作边界写入约束"))
     for key in sorted(skill.frontmatter):
         if key not in ALLOWED_FRONTMATTER_KEYS:
             issues.append(Issue("error", "frontmatter-key", path, f"未知 frontmatter 字段 {key!r}"))
@@ -392,13 +395,11 @@ def check_package_layout(skill: Skill, issues: list[Issue]) -> None:
             issues.append(Issue("error", "section", path, f"缺少章节 ## {section}"))
 
     applicable = section_body(skill.body, sections[0])
-    applies_marker, not_applies_marker = APPLICABILITY_MARKERS.get(
-        skill.lang, APPLICABILITY_MARKERS["zh-CN"]
-    )
-    if not re.search(rf"(?m)^\s*[-*]?\s*{applies_marker}", applicable):
-        issues.append(Issue("error", "section-applicable", path, f"## {sections[0]} 缺少“适用”说明"))
-    if not re.search(rf"(?m)^\s*[-*]?\s*{not_applies_marker}", applicable):
-        issues.append(Issue("error", "section-not-applicable", path, f"## {sections[0]} 缺少“不适用”说明"))
+    markers = APPLICABILITY_MARKERS.get(skill.lang, APPLICABILITY_MARKERS["zh-CN"])
+    if not applicable.strip():
+        issues.append(Issue("error", "section-applicable", path, f"## {sections[0]} 缺少适用场景"))
+    if re.search(rf"(?m)^[ \t]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:{'|'.join(markers)})", applicable):
+        issues.append(Issue("error", "section-applicability-label", path, "直接描述适用场景；边界写入约束"))
 
     references = section_body(skill.body, sections[2])
     if not references.strip():
@@ -411,6 +412,8 @@ def check_package_layout(skill: Skill, issues: list[Issue]) -> None:
         issues.append(Issue("error", "section-delivery-structure", path, "## 交付 需要列表或代码块"))
 
     headings = [match.group(2).strip() for match in HEADING_RE.finditer(skill.body) if len(match.group(1)) == 2]
+    if len(headings) == len(sections) and set(headings) == set(sections) and tuple(headings) != sections:
+        issues.append(Issue("error", "section-order", path, "二级章节须依次为适用、约束、参考、交付"))
     duplicates = sorted({heading for heading in headings if headings.count(heading) > 1})
     for heading in duplicates:
         issues.append(Issue("error", "duplicate-section", path, f"重复的二级标题 ## {heading}"))
@@ -686,7 +689,6 @@ def check_auto_entry(skills: list[Skill], issues: list[Issue]) -> None:
             continue
         description = skill.frontmatter.get("description", "")
         triggers = AUTO_TRIGGER_MARKERS.get(skill.lang, AUTO_TRIGGER_MARKERS["zh-CN"])
-        exclusions = AUTO_EXCLUSION_MARKERS.get(skill.lang, AUTO_EXCLUSION_MARKERS["zh-CN"])
         if not any(marker in description for marker in triggers):
             issues.append(
                 Issue(
@@ -694,15 +696,6 @@ def check_auto_entry(skills: list[Skill], issues: list[Issue]) -> None:
                     "trigger-description",
                     str(skill.skill_md),
                     "自动技能 description 必须说明触发条件（用于 / Use）",
-                )
-            )
-        if not any(marker in description for marker in exclusions):
-            issues.append(
-                Issue(
-                    "error",
-                    "trigger-description",
-                    str(skill.skill_md),
-                    "自动技能 description 必须说明不适用边界（不用于 / not for）",
                 )
             )
 

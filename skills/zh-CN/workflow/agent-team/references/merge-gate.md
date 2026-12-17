@@ -1,12 +1,10 @@
 # 合并闸门
 
-由[入口](../SKILL.md)在代码交付需要合并或落地时读取。只在用户明确授权合并时使用；读本文件不授权提交、推送、合并或部署。
-
 ## 输入与顺序
 
 输入：原始目标、验收标准和允许的检查范围；独立 Reviewer 的 `PASS` verdict（已经本包内 `scripts/validate_verdict.py` 校验）；verdict 对应的 revision（commit SHA 或未提交差异范围）；当前 head、目标分支和合并方式；决策日志路径（如有）。
 
-1. **确认独立性**：Reviewer 没有参与被检查代码的编写或修改；自检、同一执行者换视角和会话自报都不算独立 verdict。
+1. **核对检查者与对象**：按[独立性要求](../SKILL.md#复杂度与独立性)确认本次 verdict 的检查关系。
 2. **校验 verdict**：检查 `verdict / object / scope / revision / evidence`；PASS 至少有一条可复核证据，代码 verdict 必须有 revision。校验失败或证据缺口按 `BLOCKED` 处理，不进入合并。
 3. **核对补丁**：rebase、retarget 或冲突解决后比较已验收 revision 与当前 head 的 patch-id；单 commit 用 SHA，多 commit 用 `<base>..<head>`：
    ```sh

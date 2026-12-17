@@ -15,7 +15,7 @@
 
 ## 可执行校验
 
-校验项、结构、调用、链接与索引用 `scripts/validate_skills.py` 和 `tests/` 校验；判断见[维护与治理](docs/maintenance.md)，写法见[技能契约](docs/contract.md)。技能定位按“分类 + 场景类型 + 产出”，同坐标合并；运行数据只写 `$AGENT_DATA_HOME/{config,data,cache,logs,state,work}/<skill>/`，见[路径约定](docs/contract.md#运行数据与路径)。
+治理见[维护与治理](docs/maintenance.md)，写法见[技能契约](docs/contract.md)和[技能精简规范](docs/skill-simplification.md)。技能定位按“分类 + 场景类型 + 产出”，同坐标合并；运行数据只写 `$AGENT_DATA_HOME/{config,data,cache,logs,state,work}/<skill>/`，见[路径约定](docs/contract.md#运行数据与路径)。
 
 ## 通用工作规范
 

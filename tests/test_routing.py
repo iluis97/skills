@@ -42,9 +42,8 @@ class RoutingTests(unittest.TestCase):
                         yaml_path.read_text(encoding="utf-8"),
                     )
 
-    def test_auto_descriptions_have_trigger_and_exclusion(self) -> None:
+    def test_auto_descriptions_have_trigger(self) -> None:
         triggers = v.AUTO_TRIGGER_MARKERS
-        exclusions = v.AUTO_EXCLUSION_MARKERS
         for lang, name, frontmatter, _ in load_skills():
             if name in v.MANUAL_SKILLS:
                 continue
@@ -53,10 +52,6 @@ class RoutingTests(unittest.TestCase):
                 self.assertTrue(
                     any(marker in description for marker in triggers[lang]),
                     f"{name} 缺少触发条件",
-                )
-                self.assertTrue(
-                    any(marker in description for marker in exclusions[lang]),
-                    f"{name} 缺少不适用边界",
                 )
 
     def test_pick_skill_mentions_every_skill(self) -> None:

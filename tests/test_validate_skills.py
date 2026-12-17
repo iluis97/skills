@@ -29,9 +29,9 @@ def add_skill(
     package = root / "skills" / lang / category / name
     if description is None:
         description = (
-            "用于测试场景，不用于其他场景。"
+            "用于测试场景并报告结果。"
             if lang == "zh-CN"
-            else "Use for test scenarios; not for other scenarios."
+            else "Use for test scenarios and report the results."
         )
     if with_reference:
         reference_line = (
@@ -48,7 +48,7 @@ def add_skill(
     if lang == "zh-CN":
         body = (
             f"{frontmatter}\n"
-            "## 适用\n\n- 适用：测试场景。\n- 不适用：其他场景。\n\n"
+            "## 适用\n\n- 测试场景。\n\n"
             f"## 约束\n\n- 按步骤执行。\n\n"
             f"## 参考\n\n{reference_line or '无。'}\n\n"
             "## 交付\n\n- 说明结果。\n"
@@ -56,8 +56,7 @@ def add_skill(
     else:
         body = (
             f"{frontmatter}\n"
-            "## Applicability\n\n- Applies: test scenarios.\n"
-            "- Does not apply: other scenarios.\n\n"
+            "## Applicability\n\n- Test scenarios.\n\n"
             f"## Constraints\n\n- Follow the steps.\n\n"
             f"## References\n\n{reference_line or 'None.'}\n\n"
             "## Delivery\n\n- Report the result.\n"
@@ -110,12 +109,12 @@ class ValidatorTests(unittest.TestCase):
         write(skill, skill.read_text(encoding="utf-8").replace("## Delivery", "## 交付"))
         self.assertTrue(any("缺少章节" in issue for issue in errors(root)))
 
-    def test_english_skill_needs_applies_markers(self) -> None:
+    def test_english_skill_rejects_applicability_labels(self) -> None:
         root = Path(self.tmp.name) / "english-applies"
         package = add_skill(root, name="english", lang="en")
         skill = package / "SKILL.md"
-        write(skill, skill.read_text(encoding="utf-8").replace("- Does not apply:", "- Other:"))
-        self.assertTrue(any("不适用" in issue for issue in errors(root)))
+        write(skill, skill.read_text(encoding="utf-8").replace("- Test scenarios.", "- Applies: test scenarios."))
+        self.assertTrue(any(issue.code == "section-applicability-label" for issue in v.validate_repo(root)))
 
     def test_auto_skill_omits_policy_fields(self) -> None:
         root = Path(self.tmp.name) / "auto"
@@ -175,7 +174,7 @@ class ValidatorTests(unittest.TestCase):
         self.assertTrue(any("索引缺少" in issue for issue in errors(self.root)))
 
     def test_description_must_not_repeat_in_body(self) -> None:
-        description = "用于重复测试，不用于其他场景。"
+        description = "用于重复测试并报告结果。"
         root = Path(self.tmp.name) / "repeat"
         package = add_skill(root, name="repeat", description=description)
         skill = package / "SKILL.md"
@@ -304,8 +303,8 @@ class ValidatorTests(unittest.TestCase):
 
     def test_required_section_needs_applicability(self) -> None:
         skill = self.package / "SKILL.md"
-        write(skill, skill.read_text(encoding="utf-8").replace("- 不适用：其他场景。", "- 其他场景。"))
-        self.assertTrue(any("不适用" in issue for issue in errors(self.root)))
+        write(skill, skill.read_text(encoding="utf-8").replace("- 测试场景。", ""))
+        self.assertTrue(any(issue.code == "section-applicable" for issue in v.validate_repo(self.root)))
 
     def test_delivery_needs_structure(self) -> None:
         skill = self.package / "SKILL.md"
@@ -399,11 +398,11 @@ class ValidatorTests(unittest.TestCase):
             any(issue.code == "trigger-description" for issue in v.validate_repo(root))
         )
 
-    def test_auto_skill_needs_exclusion_in_description(self) -> None:
-        root = Path(self.tmp.name) / "exclusion-missing"
-        add_skill(root, name="extra", description="用于测试场景。", manual=False)
+    def test_skill_rejects_exclusion_in_description(self) -> None:
+        root = Path(self.tmp.name) / "description-exclusion"
+        add_skill(root, name="extra", description="用于测试场景，不用于其他场景。", manual=False)
         self.assertTrue(
-            any(issue.code == "trigger-description" for issue in v.validate_repo(root))
+            any(issue.code == "description-exclusion" for issue in v.validate_repo(root))
         )
 
     def test_skill_must_not_route_back_to_pick_skill(self) -> None:

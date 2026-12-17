@@ -6,10 +6,11 @@ disable-model-invocation: true
 
 ## 适用
 
-- 适用：管理 MQTT 环境；向任意 Broker/主题发布；订阅任意主题过滤器并输出消息；按命名 source/target 在两个 Broker 之间转发。
-- 不适用：搭建或修改 Broker、持久化消息、保证端到端送达、实现业务协议转换；这些不在本技能范围内。
+- 管理 MQTT 环境；向任意 Broker/主题发布；订阅任意主题过滤器并输出消息；按命名 source/target 在两个 Broker 之间转发。
 
 ## 约束
+
+- 仅操作 MQTT 客户端和本技能配置；Broker 配置、消息持久化和业务协议转换由独立任务处理。
 
 ### 配置与安全
 
