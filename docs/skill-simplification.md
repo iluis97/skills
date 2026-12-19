@@ -98,4 +98,4 @@ disable-model-invocation: true
 - description、展示信息与实际职责一致，调用配置未被意外改变。
 - 检查结果和行为证据如实交付，未验证项与已知规范冲突明确说明。
 
-技能定位与调用治理见[维护与治理](maintenance.md)，包契约与运行路径见[技能契约](contract.md)，提示词删减方法见[提示词优化指南](notes/prompt-optimization-guide.md)。
+技能定位与调用治理见[维护与治理](maintenance.md)，包契约与运行路径见[技能契约](contract.md)，提示词删减与仓库配置方法见[Claude Code 最佳实践](notes/claude-code-best-practices.md)。

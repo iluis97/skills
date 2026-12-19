@@ -1,6 +1,6 @@
 ---
 name: mqtt
-description: 管理 MQTT 环境，订阅任意主题、发布消息，并按命名 source/target 在两个 Broker 之间转发，支持文本和二进制载荷；用于 MQTT 配置、发布、订阅和转发，不用于搭建或修改 Broker、持久化消息或保证端到端送达。
+description: 用于管理 MQTT 环境，订阅任意主题、发布消息，并按命名 source/target 在两个 Broker 之间转发文本或二进制载荷。
 disable-model-invocation: true
 ---
 
