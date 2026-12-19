@@ -144,7 +144,7 @@ def parse_options(pairs: Sequence[str]) -> dict[str, str]:
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="为 pi/codex/claude 打开可见或可进入的会话并下发任务。",
+        description="为外部 CLI 代理打开可见或可进入的会话并下发任务（内置 pi/codex/claude 预设）。",
         epilog=EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -154,7 +154,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--task", help="首条任务消息；省略时只打开会话")
     parser.add_argument("--cwd", help="工作目录；默认当前目录")
-    parser.add_argument("--name", help="会话名；默认 <agent>-<MMDD-HHMMSS>")
+    parser.add_argument("--name", help="会话名；默认 <agent>-<MMDD-HHMMSS>-<4位随机后缀>")
     parser.add_argument("--resume", action="store_true", help="继续该代理最近的会话")
     parser.add_argument(
         "--argv",

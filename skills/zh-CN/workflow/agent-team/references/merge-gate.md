@@ -6,7 +6,7 @@
 
 1. **核对检查者与对象**：按[独立性要求](../SKILL.md#复杂度与独立性)确认本次 verdict 的检查关系。
 2. **校验 verdict**：检查 `verdict / object / scope / revision / evidence`；PASS 至少有一条可复核证据，代码 verdict 必须有 revision。校验失败或证据缺口按 `BLOCKED` 处理，不进入合并。
-3. **核对补丁**：rebase、retarget 或冲突解决后比较已验收 revision 与当前 head 的 patch-id；单 commit 用 SHA，多 commit 用 `<base>..<head>`：
+3. **核对补丁**：rebase、retarget 或冲突解决后比较已验收 revision 与当前 head 的 patch-id；单 commit 用 SHA，多 commit 用 `<base>..<head>`，在技能包目录运行：
    ```sh
    python3 scripts/patch_id.py compare --verified <verified-rev> --head <head-rev>
    ```

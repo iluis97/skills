@@ -39,4 +39,4 @@
 
 ## 维护
 
-运行 `python3 scripts/validate_skills.py .` 与 `python3 -m unittest discover -s tests`。结构、命名、调用策略、全仓链接与锚点、索引表由验证器检查；人工判断描述是否准确、主流程是否可执行。
+运行 `bash scripts/check.sh`（验证器与单元测试）。结构、命名、调用策略、全仓链接与锚点、索引表由验证器检查；人工判断描述是否准确、主流程是否可执行。

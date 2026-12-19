@@ -23,7 +23,7 @@ disable-model-invocation: true
 
 ### 执行
 
-- 调用本包 `scripts/open_session.py`，不直接拼接实现层命令：
+- 以下命令以技能包目录为当前目录，调用本包 `scripts/open_session.py`，不直接拼接实现层命令：
 
 ```bash
 python3 scripts/open_session.py --agent my-agent --task "任务说明" --cwd /path/to/repo

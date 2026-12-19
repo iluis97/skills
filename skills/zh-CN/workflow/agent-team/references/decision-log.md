@@ -4,6 +4,8 @@
 
 ## 用法
 
+在技能包目录运行：
+
 ```sh
 python3 scripts/decision_log.py start --path .audit/<task>.tsv
 python3 scripts/decision_log.py append --path .audit/<task>.tsv \

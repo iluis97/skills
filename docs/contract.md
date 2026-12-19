@@ -94,6 +94,6 @@
 
 1. 先写清分类、场景类型和产出，再回答检查项并写 `SKILL.md`。
 2. 与现有技能同坐标（分类、场景类型、产出相同）时，先合并；只差步骤、方法或视角时写入该技能的正文或 `references/`，不直接新增。
-3. 修改后运行 `python3 scripts/validate_skills.py .` 与 `python3 -m unittest discover -s tests`；结构、调用、索引、链接与措辞的可执行检查见根 [AGENTS.md](../AGENTS.md#可执行校验)，会改变行为的规则另做同一任务的前后对比。
+3. 修改后运行 `bash scripts/check.sh`；结构、调用、索引、链接与措辞的可执行检查见根 [AGENTS.md](../AGENTS.md#可执行校验)，会改变行为的规则另做同一任务的前后对比。
 
 能力地图见根 [README](../README.md)，调用模型、单一事实来源、术语与治理见[维护与治理](maintenance.md)。

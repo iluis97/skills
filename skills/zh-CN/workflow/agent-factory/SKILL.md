@@ -19,14 +19,14 @@ disable-model-invocation: true
 
 ### 合同与运行记录
 
-- `contract.md` 是可执行合同，包含目标、范围、非目标、验收清单、构建/验证、依赖、合并策略；`issue` 是合同冻结后的发布版本，`created_at` 表示合同冻结而非需求开始；`manifest.json` 是唯一运行事实源，记录需求、合同 hash、issue、worktree、verdict、patch-id、CI、合并读回和时间线。
+- 合同包含目标、范围、非目标、验收清单、构建/验证、依赖与合并策略；`manifest.json` 是唯一运行事实源；模板、字段与时间含义见[合同与运行记录](references/contract.md)。
 - 默认路径：run 在 `$AGENT_DATA_HOME/state/agent-factory/runs/`，worktree 在 `$AGENT_DATA_HOME/work/agent-factory/worktrees/`，日志在 `$AGENT_DATA_HOME/logs/agent-factory/`；`FACTORY_HOME` 只覆盖 run 根目录，`--work-home`、`--log-home` 分别覆盖 worktree 和日志目录。
-- 发布后合同冻结，改合同必须新建 run；未发布时可用 `confirm --force` 升版本。issue 被改导致 hash 不匹配时返回 `BLOCKED`，不静默接受。讨论和关键取舍使用 `agent-team` 的决策日志，不另造格式。
+- 发布后合同冻结，改合同必须新建 run；确认、升版本与 hash 校验规则见[合同与运行记录](references/contract.md)。讨论和关键取舍使用 `agent-team` 的决策日志，不另造格式。
 
 ### 执行与验收
 
 - 流程：`plan` 创建 run、合同草案和 manifest → 向用户出示确认卡（目标、仓库/基线、验收清单、拆分、合并策略），确认即授权按该合同创建 issue、推送和合并 → `confirm` → `publish` 创建 issue 或用 `claim` 导入 → `start` 为每个 issue 建独立 worktree 和分支并交给 `agent-team` → Builder 实现，Reviewer 只按 issue 验收清单和构建命令独立验收并返回 `PASS / ISSUES / BLOCKED` → `PASS` 后核对 revision、patch-id、CI 和可合并性，按合并闸门合并并读回；`ISSUES` 回 Builder 最多两轮，`BLOCKED` 交用户或 Lead → 合并后关闭 issue，写 verdict、合并 SHA 和读回证据。
-- 命令和参数以 `python3 scripts/factory.py --help` 为准；脚本负责 run 目录、合同 hash、issue 发布、worktree 和状态卡。
+- 在技能包目录运行 `python3 scripts/factory.py --help` 查看命令和参数；脚本负责 run 目录、合同 hash、issue 发布、worktree 和状态卡。
 - Reviewer 不得新增验收项；清单遗漏记 `BLOCKED(contract_gap)`，由 Lead 决定是否改合同，范围变化才再找用户确认。
 - 自动合并条件：PASS + 每个验收项有证据 + 构建/CI 通过 + patch-id 与已验收 revision 一致 + 可合并 + 合并读回成功。分支保护不允许自动合并或需要人工 review 时停在 `merge_ready`，不绕过；一次只合并一个，base 移动导致 patch-id 变化时重新验收；合并细节按 `agent-team` 合并闸门执行。
 

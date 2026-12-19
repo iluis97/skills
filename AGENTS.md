@@ -1,6 +1,6 @@
 # 技能仓库
 
-修改技能后运行 `python3 scripts/validate_skills.py .` 与 `python3 -m unittest discover -s tests`；改行为规则另做同一任务前后对比。
+修改技能后运行 `bash scripts/check.sh`；改行为规则另做同一任务前后对比。
 
 ## 技能正文结构
 
@@ -23,4 +23,4 @@
 - **独立判断**：被质疑先核对证据；成立则坚持，有误则修正。
 - **长任务进度**：多步骤任务约每 60 秒简报进度。
 
-见[提示词优化指南](docs/notes/prompt-optimization-guide.md)。
+参考：[Claude Code 最佳实践](docs/notes/claude-code-best-practices.md)（长会话与仓库配置原则）。

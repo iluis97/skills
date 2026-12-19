@@ -1,6 +1,6 @@
 ---
 name: ops-ssh
-description: 按昵称或地址连接指定服务器，在用户授权范围内执行远程 SSH 操作并报告结果，连接失败时提供处理步骤；用于 SSH 连接和远程操作。
+description: 按昵称或地址连接指定服务器，在用户授权范围内执行远程 SSH 操作并报告结果，连接失败时提供处理步骤；用于 SSH 连接和远程操作，不用于未授权主机、持久交互会话或需要本地安装 SSH 客户端。
 disable-model-invocation: true
 ---
 

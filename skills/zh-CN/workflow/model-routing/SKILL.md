@@ -1,6 +1,6 @@
 ---
 name: model-routing
-description: 为多角色工作流按任务复杂度解析每个角色的模型与思考强度，按项目配置和内置默认输出路由表。
+description: 为多角色工作流按任务复杂度解析每个角色的模型与思考强度，按项目配置和内置默认输出路由表；用于多角色工作流派发前解析路由，不用于单角色任务、改变角色职责或调度、把结果当作 token/费用配额。
 disable-model-invocation: true
 ---
 
@@ -14,7 +14,7 @@ disable-model-invocation: true
 ### 读取与解析
 
 - 读取 [assets/roles.json](assets/roles.json) 作为内置默认；项目根存在 `.agent-team/roles.json` 时读取项目覆盖，不存在则使用内置默认。
-- 确认任务复杂度 `small` / `medium` / `large`：用户指定时采用；未指定时按 `agent-team` 的复杂度定义判断并记录依据；不同工作流复杂度不同时分别解析。
+- 确认任务复杂度 `small` / `medium` / `large`：用户指定时采用；未指定时按任务范围、风险与不确定性判断并记录依据；不同工作流复杂度不同时分别解析。
 - 每个字段独立合并，先命中者胜：对话明确指定 → 项目 `complexity.<level>.<role>.<field>` → 项目 `roles.<role>.<field>` → 内置 `complexity.<level>.<role>.<field>` → 内置 `roles.<role>.<field>` → `inherit`。省略字段才继续向下回退；写 `inherit` 表示交给宿主继承，不再回退。
 - 输出路由表，标明每个值的来源和宿主限制；需要时交给宿主适配层应用。
 - 宿主字段差异在派发时应用。
