@@ -21,7 +21,7 @@
 | tools | `mqtt` | 管理 MQTT 配置，发布、订阅并在 Broker 间转发 | 手动 |
 | productivity | `work-log` | 整理每日工作记录 | 手动 |
 
-`ops-diagnose` 另有人读命令速查：[Java](docs/operations/ops-diagnose/java-commands-cheatsheet.md)、[日志](docs/operations/ops-diagnose/logs-commands-cheatsheet.md)。
+`ops-diagnose` 另有人读命令速查：[Linux 生产排查](docs/operations/ops-diagnose/linux-commands-cheatsheet.md)、[Java](docs/operations/ops-diagnose/java-commands-cheatsheet.md)、[日志](docs/operations/ops-diagnose/logs-commands-cheatsheet.md)。
 
 原 `acceptance`、`design`、`plain-summary`、`automation-plan`、`prompt-refine` 已移除，相关能力直接由当前模型完成；原 `code-refactor` 已并入 `code-like-me`，统一沿用通用编码规范；原 `code-bugfix`、`code-perf` 已下沉为其专项细则。原 `ops-java`、`ops-log` 已合并为 `ops-diagnose`；`work-summary` 已改名为 `work-log`（旧数据目录 `data/work-summary/` 需迁移到 `data/work-log/`）。英文包已移除，当前只维护 `zh-CN`。
 
