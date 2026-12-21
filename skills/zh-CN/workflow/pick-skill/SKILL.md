@@ -27,6 +27,7 @@ disable-model-invocation: true
 ├─ 要多角色设计、实现和验收 ──────────────→ agent-team
 ├─ 要解析多角色的模型与思考强度 ──────────→ model-routing
 ├─ 要读 Axure、Axhub 原型 ────────────────→ axure-read
+├─ 要生成局域网可访问的页面或 Artifact ──→ artifact-publish
 └─ 要记录当前工作 ────────────────────────→ work-log
 ```
 
@@ -47,6 +48,7 @@ disable-model-invocation: true
 | operations | `release-readiness` | 检查上线、灰度、监控和回滚条件 |
 | tools | `axure-read` | 读取 Axure、Axhub 原型并整理需求 |
 | tools | `mqtt` | 管理 MQTT 配置，发布、订阅并在 Broker 间转发 |
+| productivity | `artifact-publish` | 把内容做成自包含可交互单页 HTML 并在局域网发布访问 |
 | productivity | `work-log` | 整理并保存当前对话的工作记录 |
 
 ### 冲突与组合

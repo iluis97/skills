@@ -1,0 +1,5 @@
+interface:
+  display_name: "Artifact 发布"
+  short_description: "把内容做成自包含可交互单页 HTML，并发布到局域网内可访问的地址"
+policy:
+  allow_implicit_invocation: false

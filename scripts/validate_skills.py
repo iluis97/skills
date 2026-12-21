@@ -37,6 +37,7 @@ MANUAL_SKILLS = {
     "agent-factory",
     "agent-session",
     "agent-team",
+    "artifact-publish",
     "axure-read",
     "gets-me",
     "git-workflow",
@@ -59,6 +60,10 @@ DESCRIPTION_EXCLUSION_MARKERS = {
     "en": ("not for", "Not for", "Do not use"),
 }
 PACKAGE_PATH_PREFIXES = ("scripts/", "references/", "assets/", "agents/")
+SCRIPT_INVOCATION_RE = re.compile(
+    r"(?<![\w./-])(?:python3?(?:\.\d+)?|python|node|bash|sh)\s+"
+    r"((?:\./)?(?:scripts|references|assets)/[\w./-]+\.(?:py|sh|mjs|js))(?=$|[\s\"'`])"
+)
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*$", re.MULTILINE)
 LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
@@ -468,6 +473,41 @@ def check_package_paths(skill: Skill, issues: list[Issue]) -> None:
             continue
         if not (skill.package / candidate).exists():
             issues.append(Issue("error", "package-path", path, f"包内路径不存在: {raw}"))
+
+
+def check_script_refs(skill: Skill, issues: list[Issue]) -> None:
+    seen: set[tuple[str, str]] = set()
+    for md in sorted(skill.package.rglob("*.md")):
+        if any(part in GENERATED_DIRS for part in md.parts):
+            continue
+        text = md.read_text(encoding="utf-8")
+        for match in SCRIPT_INVOCATION_RE.finditer(text):
+            raw = match.group(1)
+            candidate = raw[2:] if raw.startswith("./") else raw
+            if not (skill.package / candidate).is_file():
+                key = (str(md), raw)
+                if key in seen:
+                    continue
+                seen.add(key)
+                issues.append(
+                    Issue("error", "script-ref-missing", str(md), f"调用的脚本不存在: {raw}")
+                )
+
+
+def check_skill_scripts(skill: Skill, issues: list[Issue]) -> None:
+    scripts_dir = skill.package / "scripts"
+    if not scripts_dir.is_dir():
+        return
+    for script in sorted(scripts_dir.rglob("*.py")):
+        if any(part in GENERATED_DIRS for part in script.parts):
+            continue
+        relative = script.relative_to(skill.package)
+        try:
+            compile(script.read_text(encoding="utf-8"), str(relative), "exec")
+        except (SyntaxError, ValueError, UnicodeDecodeError) as exc:
+            issues.append(
+                Issue("error", "script-compile", str(script), f"{relative} 无法编译: {exc}")
+            )
 
 
 def check_invocation(skill: Skill, issues: list[Issue]) -> None:
@@ -1084,6 +1124,8 @@ def validate_repo(root: Path) -> list[Issue]:
         check_package_layout(skill, issues)
         check_invocation(skill, issues)
         check_links(skill, issues)
+        check_script_refs(skill, issues)
+        check_skill_scripts(skill, issues)
         check_wording(skill, issues)
     check_uniqueness(skills, issues)
     check_bilingual(skills, issues)

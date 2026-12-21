@@ -19,6 +19,7 @@
 | operations | `release-readiness` | 检查上线、灰度、监控和回滚条件 | 手动 |
 | tools | `axure-read` | 读取原型并整理需求 | 手动 |
 | tools | `mqtt` | 管理 MQTT 配置，发布、订阅并在 Broker 间转发 | 手动 |
+| productivity | `artifact-publish` | 把内容做成自包含可交互单页 HTML 并在局域网发布访问 | 手动 |
 | productivity | `work-log` | 整理每日工作记录 | 手动 |
 
 `ops-diagnose` 另有人读命令速查：[Linux 生产排查](docs/operations/ops-diagnose/linux-commands-cheatsheet.md)、[Java](docs/operations/ops-diagnose/java-commands-cheatsheet.md)、[日志](docs/operations/ops-diagnose/logs-commands-cheatsheet.md)。

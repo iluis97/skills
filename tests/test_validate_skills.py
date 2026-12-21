@@ -321,6 +321,31 @@ class ValidatorTests(unittest.TestCase):
         )
         self.assertTrue(any("包内路径" in issue for issue in errors(self.root)))
 
+    def test_invoked_script_must_exist(self) -> None:
+        skill = self.package / "SKILL.md"
+        write(
+            skill,
+            skill.read_text(encoding="utf-8").replace(
+                "- 按步骤执行。", "- 按步骤执行：\n\n```bash\npython3 scripts/missing.py --check\n```"
+            ),
+        )
+        self.assertTrue(any(issue.code == "script-ref-missing" for issue in v.validate_repo(self.root)))
+
+    def test_skill_script_must_compile(self) -> None:
+        write(self.package / "scripts" / "broken.py", "def broken(:\n    pass\n")
+        self.assertTrue(any(issue.code == "script-compile" for issue in v.validate_repo(self.root)))
+
+    def test_referenced_script_passes(self) -> None:
+        write(self.package / "scripts" / "ok.py", "print('ok')\n")
+        skill = self.package / "SKILL.md"
+        write(
+            skill,
+            skill.read_text(encoding="utf-8").replace(
+                "- 按步骤执行。", "- 按步骤执行：`python3.12 scripts/ok.py`。"
+            ),
+        )
+        self.assertEqual(errors(self.root), [])
+
     def test_skill_line_limit(self) -> None:
         skill = self.package / "SKILL.md"
         write(skill, skill.read_text(encoding="utf-8") + "\n" + "x\n" * 900)
