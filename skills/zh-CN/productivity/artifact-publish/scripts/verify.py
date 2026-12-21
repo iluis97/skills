@@ -323,6 +323,38 @@ SNAPSHOT_JS = r"""
 }
 """
 
+DIALOG_STATE_JS = r"""
+() => {
+  const visible = (el) => {
+    if (!(el instanceof Element)) return false;
+    if (el.closest("[hidden]")) return false;
+    const style = getComputedStyle(el);
+    if (style.display === "none" || style.visibility === "hidden") return false;
+    const rect = el.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  };
+  const active = document.activeElement;
+  const trigger = window.__verifyClickTrigger;
+  const dialogs = [...document.querySelectorAll("[role='dialog'], dialog")].filter(visible).map((dialog) => {
+    let modal = dialog.getAttribute("aria-modal") === "true";
+    if (dialog.tagName === "DIALOG") {
+      try { modal = modal || dialog.matches(":modal"); } catch (error) {}
+    }
+    return {
+      modal,
+      insideFocus: Boolean(active && (active === dialog || dialog.contains(active))),
+      tag: dialog.tagName.toLowerCase(),
+    };
+  });
+  return {
+    dialogs,
+    triggerConnected: Boolean(trigger && trigger.isConnected),
+    triggerRestored: Boolean(trigger && active && (active === trigger || trigger.contains(active))),
+    activeTag: active ? active.tagName.toLowerCase() : "",
+  };
+}
+"""
+
 
 def collect_overflow(page: Any, label: str, report: Report) -> None:
     data = page.evaluate(OVERFLOW_JS)
@@ -416,6 +448,7 @@ def smoke_click_buttons(
             if not locator.is_visible() or not locator.is_enabled():
                 skipped += 1
                 continue
+            locator.evaluate("(el) => { window.__verifyClickTrigger = el; }")
             locator.click(timeout=1500)
             clicked += 1
             page.wait_for_timeout(100)
@@ -427,9 +460,40 @@ def smoke_click_buttons(
             page.goto(url, wait_until="load", timeout=15000)
             break
         # 关闭可能弹出的对话框/抽屉，避免遮挡后续按钮。
-        if page.locator("[role='dialog'], dialog[open]").count() > 0:
+        dialog_state = page.evaluate(DIALOG_STATE_JS)
+        if dialog_state["dialogs"]:
+            modal_dialogs = [dialog for dialog in dialog_state["dialogs"] if dialog["modal"]]
+            if modal_dialogs:
+                page.wait_for_timeout(180)
+                dialog_state = page.evaluate(DIALOG_STATE_JS)
+                modal_dialogs = [dialog for dialog in dialog_state["dialogs"] if dialog["modal"]]
+                for dialog in modal_dialogs:
+                    if not dialog["insideFocus"]:
+                        report.fail(
+                            f"{label} 打开模态对话框后焦点未移入对话框（当前焦点在 {dialog_state['activeTag'] or '无'}）"
+                        )
+                        break
+            opened_count = len(dialog_state["dialogs"])
             page.keyboard.press("Escape")
-            page.wait_for_timeout(260)
+            page.wait_for_timeout(300)
+            after_close = page.evaluate(DIALOG_STATE_JS)
+            if after_close["dialogs"]:
+                first = after_close["dialogs"][0]
+                report.fail(
+                    f"{label} 按 Esc 未关闭可见对话框（{first['tag']}，焦点在 {after_close['activeTag'] or '无'}）"
+                )
+            else:
+                focus_restore_failed = (
+                    modal_dialogs
+                    and after_close["triggerConnected"]
+                    and not after_close["triggerRestored"]
+                )
+                if focus_restore_failed:
+                    report.fail(
+                        f"{label} 关闭模态对话框后焦点未回到触发元素（当前焦点在 {after_close['activeTag'] or '无'}）"
+                    )
+                else:
+                    report.check(f"{label} 对话框 Esc 关闭与焦点恢复（{opened_count} 个）")
         if page.url.split("#", 1)[0] != url.split("#", 1)[0]:
             report.fail(f"{label} 交互后页面地址发生变化：{page.url[:120]}")
             page.goto(url, wait_until="load", timeout=15000)
@@ -492,8 +556,6 @@ def run_browser(
 
         collect_overflow(page, label, report)
         access = audit_accessibility(page, label, report)
-        if viewport["name"] == "desktop":
-            focus_order = check_keyboard_focus(page, report)
 
         if viewport["name"] in ("desktop", "mobile"):
             page.screenshot(path=str(screenshots_dir / f"{label}-first-screen.png"), full_page=False)
@@ -504,6 +566,9 @@ def run_browser(
                     str(screenshots_dir / f"{label}-full.png"),
                 ]
             )
+
+        if viewport["name"] == "desktop":
+            focus_order = check_keyboard_focus(page, report)
 
         smoke_click_buttons(page, url, report, label, max_clicks)
         page.wait_for_timeout(150)

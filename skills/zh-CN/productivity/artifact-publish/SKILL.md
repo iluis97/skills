@@ -24,7 +24,8 @@ disable-model-invocation: true
 - 按内容选最小形态：关系或流程用图示，数值比较用图表，参数或时间变化才用交互控件；需要用户把选择结果带回会话时，提供可复制的文本或提示词按钮。
 - 先建立单一数据和状态源：桌面图、手机视图、详情面板和摘要都由同一份数据或纯函数派生；估算、汇总等计算写成无 DOM 依赖的纯函数。
 - 交互完整：切换/筛选清除失效选中项；重置恢复初始状态；播放器和定时器能暂停、切换时清理、页面隐藏时停表；`prefers-reduced-motion` 下关闭自动动画。
-- 可访问性：原生按钮/链接优先，图标按钮有 `aria-label`，状态用 `aria-pressed`/`aria-current`，动态变化放入 `aria-live`；抽屉/弹窗有 `role="dialog"`、`aria-modal`、焦点圈定与恢复、Esc 关闭；动态拼接文本先转义。
+- 视觉层级：首屏直接呈现核心内容或结论，控制区紧凑，不让装饰或超大标题把主图推到折叠线下；卡片高度与内容匹配，避免大面积空白，主次由字号、空间和色彩共同建立。
+- 可访问性：原生按钮/链接优先，图标按钮有 `aria-label`，状态用 `aria-pressed`/`aria-current`，动态变化放入 `aria-live`（同一文案连续变化时先清空再延迟写入）；抽屉/弹窗（含原生 `<dialog>` 和手机底部 sheet）有可访问名称、焦点圈定与恢复、Esc 关闭；状态切换后焦点落到下一步主操作，固定底栏不遮挡当前节点；动态拼接文本先转义。
 - 首次生成完整初稿，后续按用户指定的区域或模块迭代；同一 slug 覆盖更新时 URL 不变。
 
 ### 校验与修正
@@ -45,7 +46,7 @@ disable-model-invocation: true
 
 - 制作看板、估算器、交互解释器、架构/流程图，或需要图表、弹窗、步骤播放器等交互结构时，读取[交互页面模式](references/patterns.md)。
 - 执行浏览器走查、编写业务分支断言、排查布局/键盘焦点/读屏问题时，读取[校验流程](references/verification.md)；运行 `scripts/verify.py` 前先确认当前 Python 能导入 Playwright。
-- 可选择使用 `assets/artifact-kit.js`（转义、随机种子、对数滑块、数字动画、步骤播放器、焦点圈定对话框、ResizeObserver）和 `assets/artifact-kit.css`（对话框/焦点/减少动态效果基础样式）：复制到源目录后引用，脚本会内联打包。
+- 可选择使用 `assets/artifact-kit.js`（转义、读屏播报 `announce`、随机种子、对数滑块、数字动画、步骤播放器、焦点圈定对话框、ResizeObserver）和 `assets/artifact-kit.css`（对话框/焦点/减少动态效果基础样式）：复制到源目录后引用，脚本会内联打包。
 
 ## 交付
 

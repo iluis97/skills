@@ -83,6 +83,35 @@
     return line.join(" ");
   }
 
+  const announcementTimers = new WeakMap();
+
+  function announce(message, region) {
+    const text = String(message ?? "").trim();
+    if (!text || !global.document) return;
+    let target = region;
+    if (typeof target === "string") target = global.document.querySelector(target);
+    if (!target || target.nodeType !== 1) {
+      target = global.document.querySelector("[data-artifact-live]");
+    }
+    if (!target) {
+      target = global.document.createElement("div");
+      target.className = "kit-sr-only";
+      target.style.cssText =
+        "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;";
+      target.setAttribute("aria-live", "polite");
+      target.setAttribute("aria-atomic", "true");
+      global.document.body.appendChild(target);
+    }
+    const pending = announcementTimers.get(target);
+    if (pending) global.clearTimeout(pending);
+    target.textContent = "";
+    const timer = global.setTimeout(() => {
+      target.textContent = text;
+      announcementTimers.delete(target);
+    }, 35);
+    announcementTimers.set(target, timer);
+  }
+
   const numberAnimations = new WeakMap();
 
   function animateNumber(element, target, options = {}) {
@@ -140,8 +169,13 @@
         if (!playing) return;
         if (index < steps.length - 1) {
           index += 1;
-          emit("tick");
-          schedule();
+          if (index >= steps.length - 1) {
+            playing = false;
+            emit("finish");
+          } else {
+            emit("tick");
+            schedule();
+          }
         } else {
           playing = false;
           emit("finish");
@@ -368,6 +402,7 @@
     niceStep,
     smoothPath,
     animateNumber,
+    announce,
     createStepPlayer,
     createDialog,
     observeResize,
