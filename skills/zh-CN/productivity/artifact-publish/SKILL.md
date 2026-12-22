@@ -46,7 +46,7 @@ disable-model-invocation: true
 
 ## 参考
 
-- 制作看板、估算器、交互解释器、架构/流程图，或需要图表、弹窗、步骤播放器等交互结构时，读取[交互页面模式](references/patterns.md)。
+- 制作看板、估算器、交互解释器、架构/流程图，或需要正文内微交互、图表、弹窗、步骤播放器时，读取[交互页面模式](references/patterns.md)。
 - 执行浏览器走查、编写业务分支断言、排查布局/键盘焦点/读屏问题时，读取[校验流程](references/verification.md)；运行 `scripts/verify.py` 前先确认当前 Python 能导入 Playwright。
 - 可选择使用 `assets/artifact-kit.js`（转义、读屏播报 `announce`、随机种子、对数滑块、数字动画、步骤播放器、焦点圈定对话框、ResizeObserver）和 `assets/artifact-kit.css`（对话框/焦点/减少动态效果基础样式）：复制到源目录后引用，脚本会内联打包。
 

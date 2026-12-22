@@ -11,6 +11,40 @@
 - **局部更新**：图表或 SVG 结构一次渲染后，交互时切换类名、属性或路径 `d`，不要每次重建整张图而丢失焦点和动画状态。
 - **布局组织**：复杂页面按 `$AGENT_DATA_HOME/work/artifact-publish/<slug>/` 拆成 `index.html`、`styles.css`、`app.js` 和可选本地素材；用 `artifact_server.py build` 检查打包结果，最终产物仍是单个自包含 HTML。
 
+## 正文内微交互
+
+- 当正文只有一个局部操作时，将控件和结果放在对应段落旁。只保存用户能改变的状态，金额等结果即时派生。用 `<output>` 播报结果，更新输出时保留按钮焦点。
+
+例如，义卖进度以售出数量为状态。将片段放进 HTML 正文，脚本放在按钮和输出节点之后。
+
+```html
+<section aria-labelledby="bake-sale-title">
+  <h2 id="bake-sale-title">Bake sale</h2>
+  <output id="bake-sale-total"></output>
+  <button id="sell-cookie" type="button">Sell a cookie</button>
+</section>
+<script>
+  // Start with 10 cookies sold at two dollars each.
+  let cookiesSold = 10;
+  const pricePerCookie = 2;
+  const total = document.getElementById("bake-sale-total");
+  const sellCookie = document.getElementById("sell-cookie");
+
+  /** Update the displayed amount from the current cookie count. */
+  function renderTotal() {
+    total.value = `$${cookiesSold * pricePerCookie} raised`;
+  }
+
+  sellCookie.addEventListener("click", () => {
+    cookiesSold += 1;
+    renderTotal();
+  });
+  renderTotal();
+</script>
+```
+
+- 验证初始为 `$20 raised`，第一次点击后为 `$22 raised`，累计点击三次后为 `$26 raised`。用键盘重复主操作，确认焦点留在按钮。
+
 ## 可访问性基座
 
 - 每个页面有 `<html lang="zh-CN">`、唯一 `<title>`、主标题和合理的 `h1/h2/h3` 层级。
