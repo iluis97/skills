@@ -1,0 +1,5 @@
+interface:
+  display_name: "只做方案"
+  short_description: "基于现有信息给出可评审和交接的设计方案，实施另行授权"
+policy:
+  allow_implicit_invocation: false

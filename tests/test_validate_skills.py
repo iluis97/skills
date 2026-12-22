@@ -34,13 +34,13 @@ def add_skill(
             else "Use for test scenarios and report the results."
         )
     if with_reference:
-        reference_line = (
-            "\n- 需要时读取[补充资料](references/notes.md)。"
+        reference_section = (
+            "## 参考\n\n- 核对测试输入时读取[补充资料](references/notes.md)。\n\n"
             if lang == "zh-CN"
-            else "\n- Read the [supporting notes](references/notes.md) when needed."
+            else "## References\n\n- Read the [supporting notes](references/notes.md) when checking test inputs.\n\n"
         )
     else:
-        reference_line = ""
+        reference_section = ""
     frontmatter = f"---\nname: {name}\ndescription: {description}\n"
     if manual:
         frontmatter += "disable-model-invocation: true\n"
@@ -50,7 +50,7 @@ def add_skill(
             f"{frontmatter}\n"
             "## 适用\n\n- 测试场景。\n\n"
             f"## 约束\n\n- 按步骤执行。\n\n"
-            f"## 参考\n\n{reference_line or '无。'}\n\n"
+            f"{reference_section}"
             "## 交付\n\n- 说明结果。\n"
         )
     else:
@@ -58,7 +58,7 @@ def add_skill(
             f"{frontmatter}\n"
             "## Applicability\n\n- Test scenarios.\n\n"
             f"## Constraints\n\n- Follow the steps.\n\n"
-            f"## References\n\n{reference_line or 'None.'}\n\n"
+            f"{reference_section}"
             "## Delivery\n\n- Report the result.\n"
         )
     write(package / "SKILL.md", body)
@@ -96,6 +96,27 @@ class ValidatorTests(unittest.TestCase):
 
     def test_valid_repo_passes(self) -> None:
         self.assertEqual(errors(self.root), [])
+
+    def test_skill_with_reference_passes(self) -> None:
+        add_skill(self.root, with_reference=True)
+        self.assertEqual(errors(self.root), [])
+
+    def test_empty_reference_section_fails(self) -> None:
+        skill = self.package / "SKILL.md"
+        body = skill.read_text(encoding="utf-8")
+        for placeholder in ("", "无", "无。"):
+            with self.subTest(placeholder=placeholder):
+                write(skill, body.replace("## 交付", f"## 参考\n\n{placeholder}\n\n## 交付"))
+                self.assertTrue(
+                    any(issue.code == "section-references-empty" for issue in v.validate_repo(self.root))
+                )
+
+    def test_sections_must_be_ordered_without_references(self) -> None:
+        skill = self.package / "SKILL.md"
+        body = skill.read_text(encoding="utf-8")
+        body = body.replace("## 约束\n\n- 按步骤执行。\n\n", "")
+        write(skill, body + "\n## 约束\n\n- 按步骤执行。\n")
+        self.assertTrue(any(issue.code == "section-order" for issue in v.validate_repo(self.root)))
 
     def test_english_skill_passes(self) -> None:
         root = Path(self.tmp.name) / "english"

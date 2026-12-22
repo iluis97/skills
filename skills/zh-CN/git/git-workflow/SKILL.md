@@ -37,10 +37,6 @@ disable-model-invocation: true
 - 版本号按项目约定（默认语义化版本）；tag 指向已验收的 revision；changelog 面向使用者记录可感知变化，不逐条复述提交。
 - 发布、推送和 force-push 都需要用户明确授权；本技能不自动部署或发布。
 
-## 参考
-
-无。
-
 ## 交付
 
 ```text

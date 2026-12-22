@@ -43,6 +43,7 @@ MANUAL_SKILLS = {
     "git-workflow",
     "model-routing",
     "mqtt",
+    "only-plan",
     "ops-diagnose",
     "ops-ssh",
     "pick-skill",
@@ -394,31 +395,35 @@ def check_package_layout(skill: Skill, issues: list[Issue]) -> None:
         issues.append(Issue("error", "h1-heading", path, "正文不得设置一级标题"))
 
     sections = SECTION_NAMES.get(skill.lang, SECTION_NAMES["zh-CN"])
-    for section in sections:
+    applicability_section, constraints_section, reference_section, delivery_section = sections
+    required_sections = (applicability_section, constraints_section, delivery_section)
+    headings = [match.group(2).strip() for match in HEADING_RE.finditer(skill.body) if len(match.group(1)) == 2]
+    for section in required_sections:
         pattern = re.compile(rf"^##\s+(?:\d+\.\s*)?{re.escape(section)}\s*$", re.MULTILINE)
         if not pattern.search(skill.body):
             issues.append(Issue("error", "section", path, f"缺少章节 ## {section}"))
 
-    applicable = section_body(skill.body, sections[0])
+    applicable = section_body(skill.body, applicability_section)
     markers = APPLICABILITY_MARKERS.get(skill.lang, APPLICABILITY_MARKERS["zh-CN"])
     if not applicable.strip():
-        issues.append(Issue("error", "section-applicable", path, f"## {sections[0]} 缺少适用场景"))
+        issues.append(Issue("error", "section-applicable", path, f"## {applicability_section} 缺少适用场景"))
     if re.search(rf"(?m)^[ \t]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:{'|'.join(markers)})", applicable):
         issues.append(Issue("error", "section-applicability-label", path, "直接描述适用场景；边界写入约束"))
 
-    references = section_body(skill.body, sections[2])
-    if not references.strip():
-        issues.append(Issue("error", "section-references-empty", path, f"## {sections[2]} 内容为空；无资料写“无”"))
+    if reference_section in headings:
+        references = section_body(skill.body, reference_section).strip()
+        if references.rstrip(".。 ").casefold() in {"", "无", "none"}:
+            issues.append(Issue("error", "section-references-empty", path, f"无资料时省略 ## {reference_section}"))
 
-    delivery = section_body(skill.body, sections[3])
+    delivery = section_body(skill.body, delivery_section)
     if not delivery.strip():
         issues.append(Issue("error", "section-delivery-empty", path, "## 交付 内容为空"))
     elif "```" not in delivery and not re.search(r"(?m)^\s*[-*]\s+\S", delivery):
         issues.append(Issue("error", "section-delivery-structure", path, "## 交付 需要列表或代码块"))
 
-    headings = [match.group(2).strip() for match in HEADING_RE.finditer(skill.body) if len(match.group(1)) == 2]
-    if len(headings) == len(sections) and set(headings) == set(sections) and tuple(headings) != sections:
-        issues.append(Issue("error", "section-order", path, "二级章节须依次为适用、约束、参考、交付"))
+    expected_sections = sections if reference_section in headings else required_sections
+    if set(headings) == set(expected_sections) and len(headings) == len(expected_sections) and tuple(headings) != expected_sections:
+        issues.append(Issue("error", "section-order", path, f"二级章节须依次为{'、'.join(expected_sections)}"))
     duplicates = sorted({heading for heading in headings if headings.count(heading) > 1})
     for heading in duplicates:
         issues.append(Issue("error", "duplicate-section", path, f"重复的二级标题 ## {heading}"))

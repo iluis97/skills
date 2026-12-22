@@ -12,6 +12,7 @@
 | workflow | `agent-team` | 多角色组织设计、实现与检查 | 手动 |
 | workflow | `gets-me` | 对齐目标、问题、范围 | 手动 |
 | workflow | `model-routing` | 解析多角色模型与思考强度 | 手动 |
+| workflow | `only-plan` | 先给可评审和交接的设计方案 | 手动 |
 | workflow | `pick-skill` | 选择技能、组合顺序与调用方式 | 手动 |
 | git | `git-workflow` | 提交分组、分支与 worktree、历史整理与版本发布 | 手动 |
 | operations | `ops-diagnose` | 按日志、宿主资源、容器限额、JVM 和代码逐层排查运行中服务的问题 | 手动 |
