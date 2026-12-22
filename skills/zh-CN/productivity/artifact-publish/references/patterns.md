@@ -64,16 +64,113 @@
 - **叙事随状态变化**：用阈值把数值映射成 2–3 句解释文案，文案变化时同步 `aria-live`；预设按钮覆盖常见值，自动演示可用 `requestAnimationFrame` 或定时器，减少动态效果时关闭。
 - **验证点**：滑块到数值映射、边界值（最短/最长）、预设切换、自动播放暂停、文案与图形同步、手机端不横向溢出。
 
-## 2. 数据看板（经营/监控）
+## 2. 数据看板
 
 - **结构**：紧凑标题与时间范围 → KPI 卡片行 → 筛选/指标切换 → 主趋势图（SVG 折线/面积）→ 分布图/明细 → 洞察与口径说明。范围/筛选区不要做成过高的大卡片；标题、KPI 和主图应尽量在首屏内同时可见。
-- **图表**：SVG viewBox 负责缩放；折线可用纯函数平滑路径；Y 轴用 `niceStep` 取整刻度；用 `ResizeObserver` 在容器变化时重绘，避免文字拉伸。
-- **交互**：筛选项和指标按钮用 `aria-pressed`；图表数据点设置热区（`rect`/`button`）和 `tabindex`，支持鼠标与键盘查看 Tooltip；选中项在当前筛选下不存在时自动回退到有效默认项（如峰值或首项）。筛选/指标切换不要重建整张图导致焦点丢失。
+- **图表**：按下表选图。点选热区优先用原生按钮，支持鼠标与键盘；筛选使当前点失效时，回退到峰值或首个有效点。
+- **交互**：两三个高频互斥选项能在窄屏同排时，用分段按钮显示全部选项与当前状态。选项较多或标签较长时，用原生下拉，统一边框、箭头和焦点样式，保留原生键盘操作。筛选从同一状态更新；图、表、摘要共享筛选结果，重置恢复默认值。
 - **数字与动画**：KPI 变化用 rAF 缓动并取消上一次动画；数字用 `font-variant-numeric: tabular-nums`，字号/字重建立清晰层级；`prefers-reduced-motion` 时直接写终值。
 - **信息密度与留白**：卡片高度随内容匹配，网格用 `align-items: start` 或让内部内容填满行高，避免一行里矮卡片被拉高产生大块空白。主图、明细和洞察之间保持稳定间距，不靠装饰填洞。
 - **明细可行动**：占比列表同时给占比和派生金额/数量；环形图中心或顶部用一句短徽章/结论替代重复副标题；时段/排行用强调色标峰值并给出汇总或看点；洞察用独立 callout/胶囊呈现，而不是普通虚线段落。
 - **焦点卡质感**：KPI 或选中日详情卡可用低饱和底色、细边框、装饰环、天气图标块和分隔指标形成视觉焦点；hover/按压有轻微反馈，但装饰不能遮挡或压过数值。
 - **验证点**：默认 KPI、各筛选组合的结果、指标切换、键盘 Tooltip、方向键切换 tab、窄屏布局（含 320px）、无 console 错误；桌面 1440×1000 截图检查首屏密度、卡片高度平衡、大块空白与视觉焦点。
+
+### 按分析目的选图
+
+| 分析任务 | 图表 | 直接标注与验收 |
+| --- | --- | --- |
+| 看连续日期的走势与转折 | 折线，X 轴按实际日期间隔排点 | 标注有判断价值的峰值、低谷或转折。缺失日期留断点；确需跨缺口连线时用虚线并说明。其他观测值放入点选详情和表格。 |
+| 比较周度、同期、品类或时段 | 零基线柱形或横条，使用共同刻度 | 标注重点值、单位及覆盖范围。覆盖天数不同时优先比较日均，明细保留合计与天数；缺失标「无明细」，反推值标「约」。 |
+| 看构成比例 | 两组用分段条，少数类别的整体构成可用环图，排序比较用横条 | 图例给类别和占比，金额存在时同时给金额。以全期总额为分母时，筛选单一类别仍保留原占比和排名；条长和标签使用同一分母。 |
+
+### 分析面板与控件示例
+
+以下片段展示通用结构。由调用方传入已格式化的摘要、占比标签和同口径的分子、分母。实际看板用同一选择状态更新主图、数据表与说明。用语义变量复用面板底色、分隔线、选中态和焦点色，项目已有设计变量时映射到项目变量。
+
+```html
+<section class="analysis-panel" aria-labelledby="example-heading">
+  <h3 id="example-heading">销售结构</h3>
+  <div class="segments" role="group" aria-label="摘要指标">
+    <button type="button" data-metric="revenue" aria-pressed="true">营收</button>
+    <button type="button" data-metric="orders" aria-pressed="false">订单</button>
+  </div>
+  <label class="select-field">
+    <span>筛选范围</span>
+    <span class="select-shell"><select data-scope></select></span>
+  </label>
+  <output id="example-summary" aria-live="polite"></output>
+  <p data-share-label></p>
+  <div class="share-track" aria-hidden="true"><span></span></div>
+</section>
+<style>
+  .analysis-panel {
+    --surface: #fffdf8;
+    --ink: #29241e;
+    --line: #e4dacb;
+    --accent: #244538;
+    --focus: #a04d32;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .analysis-panel .segments { display: inline-flex; gap: 4px; padding: 4px; background: var(--line); border-radius: 10px; }
+  .analysis-panel button { padding: .35rem .65rem; min-height: 36px; border: 0; border-radius: 7px; background: transparent; font: inherit; color: inherit; }
+  .analysis-panel button[aria-pressed="true"] { background: var(--accent); color: white; }
+  .analysis-panel .select-field { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .5rem; }
+  .analysis-panel .select-shell { position: relative; display: inline-flex; max-width: 100%; min-width: 0; }
+  .analysis-panel .select-shell::after {
+    content: ""; position: absolute; inset-inline-end: .85rem; top: calc(50% - .3rem);
+    width: .45rem; height: .45rem; border: solid var(--accent); border-width: 0 2px 2px 0;
+    transform: rotate(45deg); pointer-events: none;
+  }
+  .analysis-panel select {
+    appearance: none; min-width: 0; max-width: 100%; min-height: 36px;
+    padding: .35rem 2rem .35rem .65rem; border: 1px solid var(--line);
+    border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit;
+  }
+  .analysis-panel select:hover:enabled { border-color: var(--accent); cursor: pointer; }
+  @media (forced-colors: active) {
+    .analysis-panel select { appearance: auto; padding-inline-end: .65rem; }
+    .analysis-panel .select-shell::after { display: none; }
+  }
+  .analysis-panel select:focus-visible,
+  .analysis-panel button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .analysis-panel output { display: block; margin-top: .5rem; }
+  .analysis-panel .share-track { height: 7px; border-radius: 7px; background: var(--line); }
+  .analysis-panel .share-track span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+</style>
+<script>
+  /** 挂载摘要筛选。占比分母为报告的完整统计范围，零分母时隐藏条形。 */
+  function mountAnalysisPanel(panel, { summaries, shareLabel, part, total, scopes, onScopeChange }) {
+    const buttons = panel.querySelectorAll('[data-metric]');
+    const track = panel.querySelector('.share-track');
+    // 选项顺序由调用方决定，首项是初始范围。
+    const scope = panel.querySelector('[data-scope]');
+    scope.replaceChildren(...scopes.map(({ value, label }) => new Option(label, value)));
+    scope.disabled = scopes.length === 0;
+    scope.addEventListener('change', () => onScopeChange(scope.value));
+    panel.querySelector('[data-share-label]').textContent = shareLabel;
+    track.hidden = total <= 0;
+    if (!track.hidden) track.firstElementChild.style.width = part / total * 100 + '%';
+
+    /** 切换摘要指标并保留按钮焦点。 */
+    function selectMetric(metric) {
+      buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.metric === metric)));
+      panel.querySelector('output').value = summaries[metric];
+    }
+
+    buttons.forEach(button => button.addEventListener('click', () => selectMetric(button.dataset.metric)));
+    selectMetric('revenue');
+  }
+</script>
+```
+
+下拉选项由调用方传入，范围变化通过回调更新统一筛选状态。验证窄屏长标签、键盘选中与可见焦点，以及强制颜色模式下原生箭头可见。
+
+趋势图与表格配套时，日度表列出日期、观测值和缺失状态；周度表列出区间、覆盖天数、实录合计和样本日均。表格用可见标题、行标题及右对齐的数值列。
 
 ## 3. 参数估算器 / 计算器
 
