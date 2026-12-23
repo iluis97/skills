@@ -1,5 +1,5 @@
 interface:
   display_name: "Agent 团队"
-  short_description: "组织设计、编码与检查角色，统筹开发交接和独立检查"
+  short_description: "组织设计、编码与检查角色，按复杂度解析角色模型与思考强度"
 policy:
   allow_implicit_invocation: false

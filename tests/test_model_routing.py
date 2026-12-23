@@ -5,6 +5,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ASSETS = REPO_ROOT / "skills/zh-CN/workflow/model-routing/assets"
 REFERENCE = REPO_ROOT / "skills/zh-CN/workflow/model-routing/references/model-routing.md"
+ROUTING_SKILL = REPO_ROOT / "skills/zh-CN/workflow/model-routing/SKILL.md"
+AGENT_TEAM_SKILL = REPO_ROOT / "skills/zh-CN/workflow/agent-team/SKILL.md"
 ROLES = {"leader", "designer", "builder", "reviewer"}
 LEVELS = {"small", "medium", "large"}
 EFFORTS = {"inherit", "low", "medium", "high", "xhigh", "max"}
@@ -148,6 +150,16 @@ class ModelRoutingAssetTests(unittest.TestCase):
                         effective_effort(config, level, role),
                         table[level][role.lower()],
                     )
+
+
+class ModelRoutingIntegrationTests(unittest.TestCase):
+    def test_agent_team_invokes_model_routing(self) -> None:
+        team = AGENT_TEAM_SKILL.read_text(encoding="utf-8")
+        routing = ROUTING_SKILL.read_text(encoding="utf-8")
+        self.assertIn("调用 `model-routing`", team)
+        self.assertIn("任务复杂度", team)
+        self.assertIn("`agent-team` 在派发角色前调用本技能", routing)
+        self.assertIn("无需用户单独显式调用", routing)
 
 
 if __name__ == "__main__":

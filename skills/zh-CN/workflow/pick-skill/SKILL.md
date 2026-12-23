@@ -41,7 +41,7 @@ disable-model-invocation: true
 | coding | `code-mentor` | 从需求推导设计，结合代码和图示探讨实现原理与工程取舍 |
 | workflow | `agent-factory` | 合同、issue、隔离执行、独立验收与合并的端到端交付 |
 | workflow | `agent-session` | 把外部 CLI 代理任务放进可见或可进入的会话 |
-| workflow | `agent-team` | 组织设计、实现与独立验收的多角色交付 |
+| workflow | `agent-team` | 组织设计、实现与独立验收的多角色交付，按复杂度解析模型与思考强度 |
 | workflow | `gets-me` | 对齐目标、问题和本次范围 |
 | workflow | `model-routing` | 解析多角色工作流的模型与思考强度 |
 | workflow | `only-plan` | 先给可评审和交接的设计方案 |

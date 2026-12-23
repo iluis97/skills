@@ -1,6 +1,6 @@
 # Personal Skills
 
-个人技能库，维护中文包（`zh-CN`）。每个技能包可独立安装。
+个人技能库，维护中文包（`zh-CN`）。技能包按需安装。
 
 ## 技能
 
@@ -10,7 +10,7 @@
 | coding | `code-mentor` | 从需求推导设计，结合代码和图示探讨实现原理与工程取舍 | 手动 |
 | workflow | `agent-factory` | 需求变成 issue 合同、隔离执行、独立验收与合并 | 手动 |
 | workflow | `agent-session` | 把外部 CLI 代理任务放进可见或可进入的会话并确认送达 | 手动 |
-| workflow | `agent-team` | 多角色组织设计、实现与检查 | 手动 |
+| workflow | `agent-team` | 多角色组织设计、实现与检查，按任务复杂度解析模型与思考强度 | 手动 |
 | workflow | `gets-me` | 对齐目标、问题、范围 | 手动 |
 | workflow | `model-routing` | 解析多角色模型与思考强度 | 手动 |
 | workflow | `only-plan` | 先给可评审和交接的设计方案 | 手动 |
@@ -38,7 +38,7 @@
 2. 复制到宿主技能目录，保持文件夹名称不变。
 3. `code-*` 技能按 `description` 的触发条件自动进入；其余技能在新会话按名称显式调用或确认后执行。
 
-`agent-team` 自包含设计、实现与检查角色，不引用或依赖其他技能；其他技能按任务需要独立安装。
+`agent-team` 自包含设计、实现与检查角色，并在派发前调用 `model-routing` 解析角色模型与思考强度，安装时需一并安装 `model-routing`；其他技能按任务需要独立安装。
 
 ## 维护
 

@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 ## 约束
 
-- 使用方式如 `$model-routing $agent-team 完成这个需求：……`；未显式调用时本技能不介入，宿主自行决定或继承。
+- `agent-team` 在派发角色前调用本技能，无需用户单独显式调用；用户也可显式单独调用或按 `$model-routing $agent-team 完成这个需求：……` 组合调用。其他场景未显式调用时本技能不介入，宿主自行决定或继承。
 
 ### 读取与解析
 
