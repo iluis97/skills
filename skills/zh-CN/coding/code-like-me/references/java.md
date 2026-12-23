@@ -2,7 +2,7 @@
 
 ## 枚举
 
-- 编码与描述存入构造器初始化的字段，对外使用显式定义的稳定编码，不使用 `ordinal()` 作为对外编码；使用 Lombok 时可用 `@Getter`、`@AllArgsConstructor` 和 `private final`，不强制 `Enum` 后缀、`Integer` 编码类型或构造器注解。
+- 业务枚举需要编码或描述时，用构造器初始化相应字段。对外使用显式定义的稳定编码，不使用 `ordinal()`。不强制 `Enum` 后缀、`Integer` 编码类型或构造器注解。
 
 ## 类型建模
 

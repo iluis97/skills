@@ -1,3 +1,3 @@
 interface:
   display_name: "code-like-me"
-  short_description: "按用户明确的编码要求完成代码需求"
+  short_description: "按项目约定完成最小充分的代码变更与验证"
