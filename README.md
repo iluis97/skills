@@ -7,6 +7,7 @@
 | 分类 | 技能 | 用途 | 调用 |
 | --- | --- | --- | --- |
 | coding | `code-like-me` | 按项目规范与习惯完成代码需求，默认最小充分改动 | 自动 |
+| coding | `code-mentor` | 从需求推导设计，结合代码理解取舍，按需练习和总结经验 | 手动 |
 | workflow | `agent-factory` | 需求变成 issue 合同、隔离执行、独立验收与合并 | 手动 |
 | workflow | `agent-session` | 把外部 CLI 代理任务放进可见或可进入的会话并确认送达 | 手动 |
 | workflow | `agent-team` | 多角色组织设计、实现与检查 | 手动 |

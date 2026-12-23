@@ -16,6 +16,7 @@ disable-model-invocation: true
 任务开始
 ├─ 明确要求先交付方案、实施另行授权 ───────→ only-plan
 ├─ 目标、范围或方向不清楚，需要先对齐 ─────→ gets-me
+├─ 学习代码设计、实现或总结编程经验 ──────→ code-mentor
 ├─ 要改代码（功能、缺陷、结构或性能）
 │  └─ 实际代码变更 ─────────────→ code-like-me（自动）
 ├─ 要准备上线、灰度或回滚 ────────────────→ release-readiness
@@ -37,6 +38,7 @@ disable-model-invocation: true
 | 分类 | 技能 | 适合的任务 |
 |---|---|---|
 | coding | `code-like-me` | 按项目规范与习惯完成代码需求，默认最小充分改动 |
+| coding | `code-mentor` | 从需求推导设计，结合代码理解取舍，按需练习和总结经验 |
 | workflow | `agent-factory` | 合同、issue、隔离执行、独立验收与合并的端到端交付 |
 | workflow | `agent-session` | 把外部 CLI 代理任务放进可见或可进入的会话 |
 | workflow | `agent-team` | 组织设计、实现与独立验收的多角色交付 |

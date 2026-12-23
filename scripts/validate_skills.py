@@ -39,6 +39,7 @@ MANUAL_SKILLS = {
     "agent-team",
     "artifact-publish",
     "axure-read",
+    "code-mentor",
     "gets-me",
     "git-workflow",
     "model-routing",

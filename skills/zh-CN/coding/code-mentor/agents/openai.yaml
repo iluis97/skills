@@ -1,0 +1,5 @@
+interface:
+  display_name: "编程导师"
+  short_description: "从业务约束推导设计，结合代码理解取舍，按需总结工程经验"
+policy:
+  allow_implicit_invocation: false
