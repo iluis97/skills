@@ -18,15 +18,17 @@
 
 ## Docker 环境补充
 
-宿主机资源充足但容器内服务仍异常时，先核对容器限额再进 JVM 层：
+怀疑容器限额时，在宿主机核对目标容器配置，在目标容器内或对应的 cgroup 路径采样。
 
 ```bash
 docker stats <container>
-stat -fc %T /sys/fs/cgroup                    # cgroup2fs 为 v2，tmpfs 通常为 v1
-cat /sys/fs/cgroup/cpu.stat | grep throttled  # cgroup v2；值持续非零说明被限流
-cat /sys/fs/cgroup/cpu/cpu.stat | grep throttled  # cgroup v1
+docker exec <container> stat -fc %T /sys/fs/cgroup
+docker exec <container> cat /sys/fs/cgroup/cpu.stat      # cgroup v2
+docker exec <container> cat /sys/fs/cgroup/cpu/cpu.stat  # cgroup v1
 docker inspect <container> --format '{{.HostConfig.Memory}}'
 ```
+
+对同一 cgroup 在观察窗口起止各取一次。`nr_throttled` 增量大于零说明窗口内发生过限流。结合 `nr_periods` 增量、限流时长增量（v2 的 `throttled_usec` 为微秒，v1 的 `throttled_time` 为纳秒）、正常基线和请求延迟判断影响。累计值非零不能说明当前仍在限流，容器重建或计数回退后重新采样。
 
 JVM 对容器 CPU 核数的感知：JDK 8u191 之前默认以宿主机核数计算线程池和 GC 线程数，可能造成资源争抢；核对 JVM 版本与 `-XX:ActiveProcessorCount` 配置。
 

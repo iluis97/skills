@@ -6,11 +6,11 @@
 
 1. **核对检查者与对象**：按[独立性要求](../SKILL.md#复杂度与独立性)确认本次 verdict 的检查关系。
 2. **校验 verdict**：检查 `verdict / object / scope / revision / evidence`；PASS 至少有一条可复核证据，代码 verdict 必须有 revision。校验失败或证据缺口按 `BLOCKED` 处理，不进入合并。
-3. **核对补丁**：rebase、retarget 或冲突解决后比较已验收 revision 与当前 head 的 patch-id；单 commit 用 SHA，多 commit 用 `<base>..<head>`，在技能包目录运行：
+3. **核对补丁**：rebase、retarget 或冲突解决后比较已验收 revision 与当前 head 的 patch-id；单 commit 用 SHA，多 commit 用 `<base>..<head>`，在技能包目录运行时，`TARGET_REPO` 指向目标项目或 worktree 的绝对路径，`VERIFIED` 和 `HEAD_REV` 分别为验收与候选版本的 SHA 或范围。
    ```sh
-   python3 scripts/patch_id.py compare --verified <verified-rev> --head <head-rev>
+   python3 scripts/patch_id.py compare --repo "${TARGET_REPO:?}" --verified "${VERIFIED:?}" --head "${HEAD_REV:?}"
    ```
-   也可直接用 git `git show <rev> | git patch-id --stable` 对比。patch-id 相同只说明补丁内容相同，基线移动、测试或配置变化、冲突解决仍需重跑受影响检查；patch-id 不同视为新补丁，重新验收，不沿用旧 PASS。
+   单提交也可在目标仓库内用 `git show <rev> | git patch-id --stable` 对比。patch-id 相同只说明按该算法得到的补丁标识相同，基线移动、测试或配置变化、冲突解决仍需重跑受影响检查；patch-id 不同视为新补丁，重新验收，不沿用旧 PASS。
 4. **逐个合并**：栈从最下面一个开始，一次只合并一个，只改必要的 base/retarget；force-push 只用 `--force-with-lease` 且只推自己的分支。
 5. **合并后读回**：读取目标分支或 PR 的实际状态，确认合并提交包含已验收补丁；排队中、已请求自动合并或 CI 绿色都不等于完成。
 6. **失败处理**：合并失败、目标分支变化或读回不一致时回到第 3 步；不把“已排队”写成“已合并”。

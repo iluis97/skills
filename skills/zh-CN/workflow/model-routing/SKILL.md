@@ -1,6 +1,6 @@
 ---
 name: model-routing
-description: 用于多角色工作流派发前解析每个角色的模型与思考强度，按项目配置和内置默认输出路由表。
+description: 用于多角色工作流派发前解析每个角色的模型与思考强度，默认继承宿主设置，按用户和项目配置输出路由表。
 disable-model-invocation: true
 ---
 
@@ -14,33 +14,16 @@ disable-model-invocation: true
 
 ### 读取与解析
 
-- 读取 [assets/roles.json](assets/roles.json) 作为内置默认；项目根存在 `.agent-team/roles.json` 时读取项目覆盖，不存在则使用内置默认。
-- 确认任务复杂度 `small` / `medium` / `large`：用户指定时采用；未指定时按任务范围、风险与不确定性判断并记录依据；不同工作流复杂度不同时分别解析。
-- 每个字段独立合并，先命中者胜：对话明确指定 → 项目 `complexity.<level>.<role>.<field>` → 项目 `roles.<role>.<field>` → 内置 `complexity.<level>.<role>.<field>` → 内置 `roles.<role>.<field>` → `inherit`。省略字段才继续向下回退；写 `inherit` 表示交给宿主继承，不再回退。
-- 输出路由表，标明每个值的来源和宿主限制；需要时交给宿主适配层应用。
-- 宿主字段差异在派发时应用。
-
-### 约束
-
-- 不静默替换：宿主不支持指定模型或档位、配置无效或环境变量覆盖时，报告具体值、来源和影响，不擅自换模型、降档或忽略覆盖；用户已授权替代配置时说明变化。
-- 按目标宿主的实际 schema 传值，不猜参数；宿主字段映射、限制与版本差异见[宿主映射](references/model-routing.md#宿主映射)。
-- 不改变职责与调度：路由表不启用或禁用角色，不改变复杂度判断、并行方式、写入所有权或审查独立性。reviewer 尽量使用与 builder 不同的模型或供应商，只能同源时报告限制，不把同源自评当作独立审查。
-- 不自动写宿主配置：不擅自创建或修改 `.claude/agents/*.md`、`~/.codex/agents/*.toml` 或用户配置；需要宿主定义时报告并提供模板或请用户授权。
-- 路由给的是模型档位和思考强度上限，不是 token/费用配额；宿主自己的 `maxEffortLevel` 等限制仍然生效，二者取较低值。
+- 每个字段独立取第一个明确值，顺序为对话指定、项目 `complexity.<level>.<role>.<field>`、项目 `roles.<role>.<field>`、[内置默认](assets/roles.json)。项目配置位于项目根目录的 `.agent-team/roles.json`。字段省略时继续查找，显式 `inherit` 立即停止查找并继承宿主。
+- 内置配置的模型和思考强度均为 `inherit`，不按角色或复杂度限制档位。仅在配置区分复杂度或用户要求时解析 `small / medium / large`，优先采用用户指定值，其次沿用工作流判断。
+- 宿主支持时按实际 schema 提交覆盖值，遵守宿主上限。遇到无效配置、环境覆盖或不支持的值，报告来源、影响和实际生效情况，未经授权不替换或降档，不修改宿主配置。
+- 路由只处理已启用的角色，不改变分工、调度或审查独立性。独立性取决于执行者是否参与被审对象的编写，同一模型可由独立执行者使用。
 
 ## 参考
 
-- 读取或编辑路由配置、核对默认档位、映射宿主参数或处理派发失败时，读取 [角色模型路由资料](references/model-routing.md)。
+- 需要编辑配置、解析复杂度覆盖、映射宿主参数或处理派发失败时，读取 [角色模型路由资料](references/model-routing.md)。
 
 ## 交付
 
-```text
-状态：完整解析 / 部分解析 / 未确认
-复杂度：medium（依据：……）
-leader:   model=inherit, effort=inherit（主线程，不适用）
-designer: model=inherit, effort=high（项目 roles）
-builder:  model=sonnet,  effort=medium（项目 complexity.medium）
-reviewer: model=inherit, effort=high（内置 roles）
-```
-
-只列实际启用的角色；未使用或不适用的角色说明原因。分别说明计划值、实际提交值和宿主确认值；宿主不返回确认时写“已提交，未确认”，结论为“部分解析”或“未确认”，不算完整交付。
+- 列出启用角色的模型、思考强度及来源。全部继承时可合并说明，宿主未返回实际值时不推测具体档位。
+- 单独查询时只交付解析结果。实际派发时区分计划值、提交值和宿主确认值。未回传确认的覆盖值标为“已提交，未确认”，不宣称已生效。

@@ -902,7 +902,7 @@ def cmd_start(args: argparse.Namespace) -> int:
     print(f"worktree: {worktree}")
     print(f"branch: {branch}")
     print(f"acceptance: {', '.join(item['id'] for item in manifest['acceptance'])}")
-    print("next: 在 worktree 中调用 agent-team；Reviewer 只按合同验收")
+    print("next: 在 worktree 中调用 agent-team；Reviewer 按合同验收并报告已证实的安全、正确性和回归问题")
     log_event(args, manifest["run_id"], f"start worktree={worktree} branch={branch}")
     return 0
 

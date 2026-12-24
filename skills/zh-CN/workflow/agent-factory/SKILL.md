@@ -25,14 +25,15 @@ disable-model-invocation: true
 
 ### 执行与验收
 
-- 流程：`plan` 创建 run、合同草案和 manifest → 向用户出示确认卡（目标、仓库/基线、验收清单、拆分、合并策略），确认即授权按该合同创建 issue、推送和合并 → `confirm` → `publish` 创建 issue 或用 `claim` 导入 → `start` 为每个 issue 建独立 worktree 和分支并交给 `agent-team` → Builder 实现，Reviewer 只按 issue 验收清单和构建命令独立验收并返回 `PASS / ISSUES / BLOCKED` → `PASS` 后核对 revision、patch-id、CI 和可合并性，按合并闸门合并并读回；`ISSUES` 回 Builder 最多两轮，`BLOCKED` 交用户或 Lead → 合并后关闭 issue，写 verdict、合并 SHA 和读回证据。
+- 流程：`plan` 创建 run、合同草案和 manifest → 向用户出示确认卡（目标、仓库/基线、验收清单、拆分、合并策略），确认即授权按该合同创建 issue、推送和合并 → `confirm` → `publish` 创建 issue 或用 `claim` 导入 → `start` 为每个 issue 建独立 worktree 和分支并交给 `agent-team` → Builder 实现，Reviewer 按 issue 验收清单和构建命令检查，也可报告已证实的安全、正确性和回归问题，但不得自行新增需求或验收项，并返回 `PASS / ISSUES / BLOCKED` → `PASS` 后核对 revision、patch-id、CI 和可合并性，按合并闸门合并并读回；`ISSUES` 回 Builder 继续修复，是否继续由剩余风险、证据和授权决定，不以固定轮数代替判断，`BLOCKED` 交用户或 Lead → 合并后关闭 issue，写 verdict、合并 SHA 和读回证据。
 - 在技能包目录运行 `python3 scripts/factory.py --help` 查看命令和参数；脚本负责 run 目录、合同 hash、issue 发布、worktree 和状态卡。
 - Reviewer 不得新增验收项；清单遗漏记 `BLOCKED(contract_gap)`，由 Lead 决定是否改合同，范围变化才再找用户确认。
 - 自动合并条件：PASS + 每个验收项有证据 + 构建/CI 通过 + patch-id 与已验收 revision 一致 + 可合并 + 合并读回成功。分支保护不允许自动合并或需要人工 review 时停在 `merge_ready`，不绕过；一次只合并一个，base 移动导致 patch-id 变化时重新验收；合并细节按 `agent-team` 合并闸门执行。
 
 ### 多仓库与授权边界
 
-- 默认一个 issue、一个 run；只有独立验收、独立合并、失败不影响其他部分时才拆，每个仓库一个 run/issue，用 `--parent-run` 关联同一需求。跨仓库必须原子合并时建协调 issue + 多个 PR，按依赖顺序合，不拆成假独立 issue；不为并行而拆。
+- 默认一个执行 issue 对应一个仓库和一个 run。跨仓库仅在各部分可独立验收、独立合并且失败互不影响时拆分，用 `--parent-run` 关联。需要协调时用协调 issue 关联各仓库 PR，明确依赖、兼容窗口和失败恢复方式。
+- 多个 PR 顺序合并无法保证跨仓库原子性。要求原子合并却无跨仓库事务支持，或要求原子生效却无可验证的统一切换机制时，在首次合并前报告 `BLOCKED`，不自行改为分批交付。
 - 用户只在合同确认时出现一次；删除数据、密钥/权限、生产发布、越界修改、force-push 等安全边界仍需用户明确授权。
 - 不自动创建 issue 草案，不做 scheduler、dashboard 或队列；不修改 `agent-team` 规则；不把 issue 当讨论记录；不无证据 PASS，不把“已排队/CI 绿”写成“已合并”。
 

@@ -7,39 +7,16 @@
     },
     "designer": {
       "model": "inherit",
-      "reasoning_effort": "high"
+      "reasoning_effort": "inherit"
     },
     "builder": {
       "model": "inherit",
-      "reasoning_effort": "medium"
+      "reasoning_effort": "inherit"
     },
     "reviewer": {
       "model": "inherit",
-      "reasoning_effort": "high"
+      "reasoning_effort": "inherit"
     }
   },
-  "complexity": {
-    "small": {
-      "designer": {
-        "reasoning_effort": "medium"
-      },
-      "builder": {
-        "reasoning_effort": "medium"
-      },
-      "reviewer": {
-        "reasoning_effort": "medium"
-      }
-    },
-    "large": {
-      "designer": {
-        "reasoning_effort": "xhigh"
-      },
-      "builder": {
-        "reasoning_effort": "high"
-      },
-      "reviewer": {
-        "reasoning_effort": "xhigh"
-      }
-    }
-  }
+  "complexity": {}
 }

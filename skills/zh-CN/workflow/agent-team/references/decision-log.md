@@ -4,14 +4,15 @@
 
 ## 用法
 
-在技能包目录运行：
+在技能包目录运行时，`TARGET_REPO` 取目标项目或 worktree 的绝对路径，`TASK_ID` 取当前任务的文件名标识。日志保存在目标项目的 `.audit/` 下。
 
 ```sh
-python3 scripts/decision_log.py start --path .audit/<task>.tsv
-python3 scripts/decision_log.py append --path .audit/<task>.tsv \
+log="${TARGET_REPO:?}/.audit/${TASK_ID:?}.tsv"
+python3 scripts/decision_log.py start --path "$log"
+python3 scripts/decision_log.py append --path "$log" \
   --phase design --decision "选择增量迁移" --why "保留回滚" \
   --evidence "design.md:42" --result chosen
-python3 scripts/decision_log.py check --path .audit/<task>.tsv
+python3 scripts/decision_log.py check --path "$log"
 ```
 
 ## 记录
