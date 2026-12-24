@@ -41,7 +41,7 @@ disable-model-invocation: true
 - 中大型、多执行者或跨会话任务需要记录决策时，使用 [决策日志](references/decision-log.md)。
 - 委派、接回成果或处理反馈与返工时，读取 [交接与返工细则](references/handoffs.md)。
 - 代码交付需要合并或落地时，读取 [合并闸门](references/merge-gate.md)。
-- 换人、跨会话接续、有未完成工作需要移交或用户要求时，读取 [交接格式](references/handoff-format.md) 并提供一页交接。
+- 换人、跨会话接续、有未完成工作需要移交或用户要求时，使用 `handoff` 技能提供一页交接。
 
 ## 交付
 

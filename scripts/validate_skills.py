@@ -42,6 +42,7 @@ MANUAL_SKILLS = {
     "code-mentor",
     "gets-me",
     "git-workflow",
+    "handoff",
     "model-routing",
     "mqtt",
     "only-plan",

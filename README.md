@@ -15,6 +15,7 @@
 | workflow | `model-routing` | 解析多角色模型与思考强度 | 手动 |
 | workflow | `only-plan` | 先给可评审和交接的设计方案 | 手动 |
 | workflow | `pick-skill` | 选择技能、组合顺序与调用方式 | 手动 |
+| workflow | `handoff` | 把工作移交给下一位执行者、新会话或接手者时提供一页交接 | 手动 |
 | git | `git-workflow` | 提交分组、分支与 worktree、历史整理与版本发布 | 手动 |
 | operations | `ops-diagnose` | 根据运行时证据定位服务异常 | 手动 |
 | operations | `ops-ssh` | 连接服务器并执行远程操作 | 手动 |

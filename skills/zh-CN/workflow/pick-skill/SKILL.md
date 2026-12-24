@@ -25,6 +25,7 @@ disable-model-invocation: true
 ├─ 要连接服务器执行远程操作 ──────────────→ ops-ssh
 ├─ 要发布、订阅或转发 MQTT ───────────────→ mqtt
 ├─ 要把任务交给外部 CLI 代理 ─────────────→ agent-session
+├─ 要移交工作给下一位执行者或新会话 ──────→ handoff
 ├─ 要合同、issue、隔离执行和合并 ─────────→ agent-factory
 ├─ 要多角色设计、实现和验收 ──────────────→ agent-team
 ├─ 要解析多角色的模型与思考强度 ──────────→ model-routing
@@ -46,6 +47,7 @@ disable-model-invocation: true
 | workflow | `model-routing` | 解析多角色工作流的模型与思考强度 |
 | workflow | `only-plan` | 先给可评审和交接的设计方案 |
 | workflow | `pick-skill` | 当前这个导航技能 |
+| workflow | `handoff` | 移交工作给下一位执行者、新会话或接手者 |
 | git | `git-workflow` | 按变更单元提交、分支与 worktree、提交前检查、整理历史与版本发布 |
 | operations | `ops-diagnose` | 根据运行时证据定位服务异常 |
 | operations | `ops-ssh` | 连接服务器并执行授权范围内的远程操作 |

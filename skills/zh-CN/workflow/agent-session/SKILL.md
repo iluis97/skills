@@ -44,7 +44,7 @@ python3 scripts/open_session.py --agent my-agent --task "任务说明" --cwd /pa
 
 ## 参考
 
-- 需要接续或交接、要求代理输出一页交接时，读取 [交接格式](references/handoff-format.md)。
+- 需要接续或交接、要求代理输出一页交接时，使用 `handoff` 技能。
 - 实现、扩展或核对会话后端能力与不变量时，读取 [会话后端契约](references/contract.md)。
 
 ## 交付

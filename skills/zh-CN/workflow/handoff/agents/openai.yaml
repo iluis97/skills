@@ -1,0 +1,5 @@
+interface:
+  display_name: "交接"
+  short_description: "把工作移交给下一位执行者、新会话或接手者"
+policy:
+  allow_implicit_invocation: false
