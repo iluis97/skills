@@ -151,7 +151,10 @@ def cmd_list(args: argparse.Namespace) -> int:
         print(f"错误：{exc}", file=sys.stderr)
         return 2
     if args.limit is not None:
-        rows = rows[-args.limit :]
+        if args.limit < 0:
+            print("错误：--limit 不能为负", file=sys.stderr)
+            return 2
+        rows = rows[-args.limit :] if args.limit else []
     for row in rows:
         print("\t".join(row))
     return 0
