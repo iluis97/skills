@@ -935,7 +935,6 @@ def check_definition_separation(root: Path, skills: list[Skill], issues: list[Is
 
     index_paths = [
         root / "README.md",
-        root / "docs/maintenance.md",
         *(
             root / "skills" / language / "workflow" / "pick-skill" / "SKILL.md"
             for language in sorted(LANGUAGES)
