@@ -2,9 +2,11 @@
 
 ## 输入与顺序
 
+Orchestrator 核对授权、独立性及验收结论。由指定 Builder 或 Integrator 核对实际补丁、执行获授权的合并并返回读回证据。由 Reviewer 复核受影响的变更。
+
 输入：原始目标、验收标准和允许的检查范围；独立 Reviewer 的 `PASS` verdict（已经本包内 `scripts/validate_verdict.py` 校验）；verdict 对应的 revision（commit SHA 或未提交差异范围）；当前 head、目标分支和合并方式；决策日志路径（如有）。
 
-1. **核对检查者与对象**：按[独立性要求](../SKILL.md#复杂度与独立性)确认本次 verdict 的检查关系。
+1. **核对检查者与对象**：确认 Reviewer 未参与编写被审对象。
 2. **校验 verdict**：检查 `verdict / object / scope / revision / evidence`；PASS 至少有一条可复核证据，代码 verdict 必须有 revision。校验失败或证据缺口按 `BLOCKED` 处理，不进入合并。
 3. **核对补丁**：rebase、retarget 或冲突解决后比较已验收 revision 与当前 head 的 patch-id；单 commit 用 SHA，多 commit 用 `<base>..<head>`，在技能包目录运行时，`TARGET_REPO` 指向目标项目或 worktree 的绝对路径，`VERIFIED` 和 `HEAD_REV` 分别为验收与候选版本的 SHA 或范围。
    ```sh
@@ -17,7 +19,7 @@
 
 ## 外部 Reviewer
 
-需要独立会话时可交给一个未参与实现的独立代理，交由其原始目标、验收标准、revision、允许范围和 verdict 输出路径；要求它只输出 `PASS / ISSUES / BLOCKED`，证据指向 SHA、`file:line`、命令结果或 artifact。只接受通过 `validate_verdict.py` 的 verdict 文件或结构化结果，会话里的自报不算 verdict；外部代理不能写文件时由 Leader 原样转录到 verdict JSON 再校验，转录不改变内容，转录者不被当作 Reviewer。
+需要独立会话时可交给一个未参与实现的独立代理，交由其原始目标、验收标准、revision、允许范围和 verdict 输出路径；要求它只输出 `PASS / ISSUES / BLOCKED`，证据指向 SHA、`file:line`、命令结果或 artifact。只接受通过 `validate_verdict.py` 的 verdict 文件或结构化结果，会话里的自报不算 verdict；外部代理不能写文件时由 Orchestrator 原样转录到 verdict JSON 再校验，转录不改变内容，转录者不被当作 Reviewer。
 
 任务至少写清：
 
@@ -34,4 +36,4 @@ Revision：<sha 或未提交范围>
 
 ## 记录
 
-Leader 把 verdict、revision、patch-id 结果和合并读回写入决策日志，evidence 列写实际指针（SHA、PR、`file:line` 或 artifact 路径），不写“已检查”之类的结论。
+Orchestrator 把 verdict、revision、patch-id 结果和合并读回写入决策日志，evidence 列写实际指针（SHA、PR、`file:line` 或 artifact 路径），不写“已检查”之类的结论。

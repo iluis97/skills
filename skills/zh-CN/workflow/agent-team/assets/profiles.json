@@ -1,0 +1,12 @@
+{
+  "model_aliases": {
+    "fast": {"codex": "gpt-6.1-sol", "claude": "sonnet"},
+    "deep": {"codex": "gpt-6.2-sol", "claude": "opus"}
+  },
+  "profiles": {
+    "light":     {"model": "fast", "effort": "low"},
+    "standard":  {"model": "fast", "effort": "medium"},
+    "advanced":  {"model": "deep", "effort": "high"},
+    "intensive": {"model": "deep", "effort": "xhigh"}
+  }
+}
