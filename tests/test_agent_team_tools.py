@@ -153,6 +153,22 @@ class DecisionLogTests(unittest.TestCase):
         self.assertEqual(stdout.count("\n"), 1)
         self.assertIn("\tbuild\t", stdout)
 
+    def test_list_limit_zero_outputs_nothing(self) -> None:
+        run(decision_log.main, ["start", "--path", str(self.path)])
+        code, stdout, _ = run(
+            decision_log.main, ["list", "--path", str(self.path), "--limit", "0"]
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(stdout, "")
+
+    def test_list_rejects_negative_limit(self) -> None:
+        run(decision_log.main, ["start", "--path", str(self.path)])
+        code, _, stderr = run(
+            decision_log.main, ["list", "--path", str(self.path), "--limit", "-1"]
+        )
+        self.assertEqual(code, 2)
+        self.assertIn("--limit", stderr)
+
 
 class PatchIdTests(unittest.TestCase):
     def setUp(self) -> None:

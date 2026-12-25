@@ -14,6 +14,6 @@
 
 ## 反馈与检查
 
-- Reviewer 返回 `PASS / ISSUES / BLOCKED`、revision 和可复核证据；Leader 校验 verdict，已启用决策日志时记录结论。
+- Reviewer 返回 `PASS / ISSUES / BLOCKED`、revision 和可复核证据；Leader 按 `validate_verdict.py` 的字段契约校验 verdict，已启用决策日志时记录结论。
 - 返工、追问和重试优先复用仍持有有效上下文的执行者；需要独立检查、原执行者不可用、上下文已失效或换人能解决具体阻塞时再交给新的执行者，并附原始目标、必要指令、成果及失败证据。
 - 检查失败时反馈具体证据；已满足要求且没有新变更或疑点时，不重复检查；仅在用户要求、风险边界或具体不确定性需要时增加阶段检查。
