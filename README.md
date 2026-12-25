@@ -22,6 +22,7 @@
 | tools | `axure-read` | 读取原型并整理需求 | 手动 |
 | tools | `mqtt` | 管理 MQTT 配置，发布、订阅并在 Broker 间转发 | 手动 |
 | productivity | `artifact-publish` | 把内容做成自包含可交互单页 HTML 并在局域网发布访问 | 手动 |
+| productivity | `memory` | 把跨会话项目背景与工作方式写入记忆目录，支持查找整理与校验 | 手动 |
 | productivity | `work-log` | 整理每日工作记录 | 手动 |
 
 ## 安装

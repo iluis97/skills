@@ -43,6 +43,7 @@ MANUAL_SKILLS = {
     "gets-me",
     "git-workflow",
     "handoff",
+    "memory",
     "mqtt",
     "only-plan",
     "ops-diagnose",
