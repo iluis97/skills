@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "model_aliases": {
+    "inherit": {
+      "codex": null,
+      "claude": null
+    },
+    "fast": {
+      "codex": "gpt-6-luna",
+      "claude": "sonnet"
+    },
+    "deep": {
+      "codex": "gpt-6.2-sol",
+      "claude": "opus"
+    }
+  },
+  "roles": {
+    "leader": {
+      "model": "inherit",
+      "effort": null
+    },
+    "designer": {
+      "model": "deep",
+      "effort": "high"
+    },
+    "builder": {
+      "model": "fast",
+      "effort": "medium"
+    },
+    "reviewer": {
+      "model": "deep",
+      "effort": "high"
+    }
+  }
+}

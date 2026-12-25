@@ -10,9 +10,8 @@
 | coding | `code-mentor` | 从需求推导设计，结合代码和图示探讨实现原理与工程取舍 | 手动 |
 | workflow | `agent-factory` | 需求变成 issue 合同、隔离执行、独立验收与合并 | 手动 |
 | workflow | `agent-session` | 把外部 CLI 代理任务放进可见或可进入的会话并确认送达 | 手动 |
-| workflow | `agent-team` | 多角色组织设计、实现与检查，按配置解析模型与思考强度 | 手动 |
+| workflow | `agent-team` | 多角色组织设计、实现与检查，按角色配置生成宿主 subagent 并派发 | 手动 |
 | workflow | `gets-me` | 对齐目标、问题、范围 | 手动 |
-| workflow | `model-routing` | 解析多角色模型与思考强度 | 手动 |
 | workflow | `only-plan` | 先给可评审和交接的设计方案 | 手动 |
 | workflow | `pick-skill` | 选择技能、组合顺序与调用方式 | 手动 |
 | workflow | `handoff` | 把工作移交给下一位执行者、新会话或接手者时提供一页交接 | 手动 |
