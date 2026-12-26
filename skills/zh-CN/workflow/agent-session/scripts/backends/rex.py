@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -44,6 +45,7 @@ class RexProvider(Provider):
     capabilities = frozenset({"visible", "attachable"})
     options = {
         "session": "复用现有 Rex 会话名或 ID；省略时新建",
+        "host_session": "true 时把新终端放进宿主所在 Rex 会话（新建窗口）；需显式传入",
         "bin": "rex 可执行文件路径",
     }
     reuse_option = "session"
@@ -63,6 +65,11 @@ class RexProvider(Provider):
             )
         rex_bin = rex_bin or "rex"
         session = option_value(request.options, "session")
+        host_session = host_session_requested(request.options)
+        if session and host_session:
+            raise LaunchError("--option session 与 --option host_session=true 不能同时指定")
+        if host_session:
+            session = resolve_host_session(rex_bin, request.env)
         label = f"{request.agent} · {request.name}"
         if session:
             command = build_rex_launch(
@@ -143,6 +150,56 @@ def rex_error_hint(exc: LaunchError) -> LaunchError:
             f"{detail}\n提示：在 Rex 设置 → General 打开 Remote Control。"
         )
     return exc
+
+
+def host_session_requested(options: Mapping[str, str]) -> bool:
+    raw = options.get("host_session")
+    if raw is None or not raw.strip():
+        return False
+    value = raw.strip().lower()
+    if value in {"1", "true", "yes", "on"}:
+        return True
+    if value in {"0", "false", "no", "off"}:
+        return False
+    raise LaunchError(
+        f"无效的 host_session 值：{raw!r}；用 true 表示与宿主同会话，false 表示新建"
+    )
+
+
+def resolve_host_session(rex_bin: str, env: Mapping[str, str]) -> str:
+    block = (env.get("REX_BLOCK") or "").strip()
+    if not block:
+        raise LaunchError(
+            "无法确定宿主会话：当前环境缺少 REX_BLOCK；"
+            "请显式传 --option session=<会话名或 ID>"
+        )
+    payload = json.dumps({"kinds": ["session"], "queries": [block]}, ensure_ascii=False)
+    try:
+        output = run_process([rex_bin, "api", "call", "target.resolve", payload])
+    except LaunchError as exc:
+        raise rex_error_hint(exc) from exc
+    data = parse_json_output(output)
+    results = data.get("results")
+    result = results[0] if isinstance(results, list) and results else {}
+    target = result.get("target") if isinstance(result, dict) else None
+    session_id = target.get("session_id") if isinstance(target, dict) else None
+    if (
+        result.get("status") == "resolved"
+        and isinstance(target, dict)
+        and target.get("kind") == "session"
+        and isinstance(session_id, str)
+        and session_id
+    ):
+        return session_id
+    status = result.get("status") if isinstance(result, dict) else None
+    reason = result.get("reason") if isinstance(result, dict) else None
+    detail = status or "无结果"
+    if reason:
+        detail = f"{detail}：{reason}"
+    raise LaunchError(
+        f"无法把宿主 block {block} 解析到宿主会话（{detail}）；"
+        "请显式传 --option session=<会话名或 ID>"
+    )
 
 
 def build_rex_new(

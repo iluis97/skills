@@ -280,6 +280,140 @@ class RexTests(unittest.TestCase):
         self.assertIn("block:abc", result.poll)
         self.assertEqual(result.enter, "/bin/rex focus -s daily block:abc")
 
+    def test_default_with_rex_block_still_creates_new_session(self) -> None:
+        created = {
+            "session_id": "session:1",
+            "initial_windows": [{"block_ids": ["block:abc"]}],
+        }
+        request = make_request(
+            options={"bin": "/bin/rex"}, env={"REX_BLOCK": "block:host"}
+        )
+        with patch.object(rex, "resolve_rex_bin", return_value="/bin/rex"), patch.object(
+            rex, "run_process", return_value=json.dumps(created)
+        ) as run, patch.object(rex, "confirm_rex_task", return_value=(True, "hello")):
+            result = rex.RexProvider().open(request, False)
+        self.assertEqual(run.call_args.args[0][1], "new")
+        self.assertNotIn("-s", run.call_args.args[0])
+        self.assertEqual(result.placement, "new")
+
+    def test_host_session_resolves_and_reuses_existing_session(self) -> None:
+        resolved = {
+            "results": [
+                {
+                    "query": "block:host",
+                    "status": "resolved",
+                    "target": {
+                        "kind": "session",
+                        "session_id": "session:host",
+                        "label": "main",
+                    },
+                }
+            ]
+        }
+        responses = iter([json.dumps(resolved), "block:abc"])
+        request = make_request(
+            options={"host_session": "true", "bin": "/bin/rex"},
+            env={"REX_BLOCK": "block:host"},
+        )
+        with patch.object(rex, "resolve_rex_bin", return_value="/bin/rex"), patch.object(
+            rex, "run_process", side_effect=lambda _: next(responses)
+        ) as run, patch.object(rex, "confirm_rex_task", return_value=(True, "hello")):
+            result = rex.RexProvider().open(request, False)
+        calls = [call.args[0] for call in run.call_args_list]
+        self.assertEqual(calls[0][:3], ["/bin/rex", "api", "call"])
+        self.assertEqual(calls[0][3], "target.resolve")
+        self.assertEqual(
+            json.loads(calls[0][4]),
+            {"kinds": ["session"], "queries": ["block:host"]},
+        )
+        launch = calls[1]
+        self.assertEqual(launch[:2], ["/bin/rex", "run"])
+        self.assertEqual(launch[launch.index("-s") + 1], "session:host")
+        self.assertEqual(result.placement, "existing")
+        self.assertEqual(result.session, "block:abc")
+        self.assertEqual(result.details["session"], "session:host")
+        self.assertEqual(result.enter, "/bin/rex focus -s session:host block:abc")
+        self.assertIn("session:host", result.poll)
+        self.assertEqual(result.delivery, "delivered")
+
+    def test_host_session_without_rex_block_fails_without_fallback(self) -> None:
+        request = make_request(options={"host_session": "true", "bin": "/bin/rex"})
+        with patch.object(rex, "resolve_rex_bin", return_value="/bin/rex"), patch.object(
+            rex, "run_process"
+        ) as run:
+            with self.assertRaises(LaunchError) as caught:
+                rex.RexProvider().open(request, False)
+        self.assertIn("REX_BLOCK", str(caught.exception))
+        run.assert_not_called()
+
+    def test_unresolved_host_session_fails_without_fallback(self) -> None:
+        resolved = {
+            "results": [
+                {"query": "block:host", "status": "not_found", "reason": "gone"}
+            ]
+        }
+        request = make_request(
+            options={"host_session": "true", "bin": "/bin/rex"},
+            env={"REX_BLOCK": "block:host"},
+        )
+        with patch.object(rex, "resolve_rex_bin", return_value="/bin/rex"), patch.object(
+            rex, "run_process", return_value=json.dumps(resolved)
+        ) as run:
+            with self.assertRaises(LaunchError) as caught:
+                rex.RexProvider().open(request, False)
+        self.assertEqual(run.call_count, 1)
+        self.assertIn("not_found", str(caught.exception))
+        self.assertIn("--option session", str(caught.exception))
+
+    def test_host_session_and_session_option_conflict(self) -> None:
+        request = make_request(
+            options={"session": "daily", "host_session": "true", "bin": "/bin/rex"},
+            env={"REX_BLOCK": "block:host"},
+        )
+        with patch.object(rex, "resolve_rex_bin", return_value="/bin/rex"), patch.object(
+            rex, "run_process"
+        ) as run:
+            with self.assertRaises(LaunchError) as caught:
+                rex.RexProvider().open(request, False)
+        self.assertIn("不能同时指定", str(caught.exception))
+        run.assert_not_called()
+
+    def test_invalid_host_session_value_fails(self) -> None:
+        request = make_request(
+            options={"host_session": "maybe", "bin": "/bin/rex"},
+            env={"REX_BLOCK": "block:host"},
+        )
+        with patch.object(rex, "resolve_rex_bin", return_value="/bin/rex"), patch.object(
+            rex, "run_process"
+        ) as run:
+            with self.assertRaises(LaunchError) as caught:
+                rex.RexProvider().open(request, False)
+        self.assertIn("host_session", str(caught.exception))
+        run.assert_not_called()
+
+    def test_host_session_dry_run_resolves_plan_only(self) -> None:
+        resolved = {
+            "results": [
+                {
+                    "status": "resolved",
+                    "target": {"kind": "session", "session_id": "session:host"},
+                }
+            ]
+        }
+        request = make_request(
+            options={"host_session": "true", "bin": "/bin/rex"},
+            env={"REX_BLOCK": "block:host"},
+        )
+        with patch.object(rex, "resolve_rex_bin", return_value="/bin/rex"), patch.object(
+            rex, "run_process", return_value=json.dumps(resolved)
+        ) as run:
+            result = rex.RexProvider().open(request, True)
+        self.assertEqual(run.call_count, 1)
+        self.assertEqual(result.command[:2], ["/bin/rex", "run"])
+        self.assertEqual(result.command[result.command.index("-s") + 1], "session:host")
+        self.assertEqual(result.placement, "existing")
+        self.assertTrue(result.details["dry_run"])
+
     def test_ambiguous_existing_session_adds_hint(self) -> None:
         request = make_request(options={"session": "daily", "bin": "/bin/rex"})
         with patch.object(rex, "resolve_rex_bin", return_value="/bin/rex"), patch.object(
