@@ -1,7 +1,11 @@
 {
   "model_aliases": {
-    "fast": {"codex": "gpt-6.1-sol", "claude": "sonnet"},
-    "deep": {"codex": "gpt-6.2-sol", "claude": "opus"}
+    "fast":   {"codex": "bailian-token-plan/deepseek-v4.1-flash-1214", "claude": "haiku",
+               "opencode": "magpie/bailian-token-plan/deepseek-v4.1-flash-1214", "pi": "magpie/bailian-token-plan/deepseek-v4.1-flash-1214"},
+    "middle": {"codex": "zhipu/glm-5.3", "claude": "sonnet",
+               "opencode": "magpie/zhipu/glm-5.3", "pi": "magpie/zhipu/glm-5.3"},
+    "deep":   {"codex": "zhipu/glm-5.4", "claude": "opus",
+               "opencode": "magpie/zhipu/glm-5.4", "pi": "magpie/zhipu/glm-5.4"}
   },
   "profiles": {
     "light":     {"model": "fast", "effort": "low"},
