@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import baseline
 import json
 import re
 import sys
@@ -51,6 +52,11 @@ def validate(data: object, *, spec_version: str | None = None, revision: str | N
         errors.append("spec_version 必须为 V1 起的版本号")
     elif spec_version is not None and version != spec_version:
         errors.append("spec_version 与当前基线不符")
+    for name, pattern in (("design_version", r"D[1-9][0-9]*"),
+                          ("spec_sha256", r"[a-f0-9]{64}"),
+                          ("design_sha256", r"[a-f0-9]{64}")):
+        if not re.fullmatch(pattern, text_field(data, name) or ""):
+            errors.append(f"{name} 缺失或格式错误")
     snapshot = text_field(data, "revision")
     if not snapshot or (revision is not None and snapshot != revision):
         errors.append("revision 缺失或与指定快照不符")
@@ -125,15 +131,29 @@ def main(argv: list[str] | None = None) -> int:
     check = sub.add_parser("check", help="校验文件或 stdin")
     check.add_argument("--file", required=True, help="JSON 文件路径；- 表示 stdin")
     check.add_argument("--spec-version", help="预期需求版本，如 V1")
-    check.add_argument("--revision", help="预期快照标识")
+    check.add_argument("--task", required=True, type=Path, help="已冻结的共享任务目录")
+    check.add_argument("--revision", required=True, help="预期快照标识")
+    check.add_argument("--object", required=True, choices=OBJECTS)
+    check.add_argument("--merge", action="store_true", help="只接受代码 PASS")
     args = parser.parse_args(argv)
 
     try:
         data = load(args.file)
-    except (OSError, json.JSONDecodeError) as exc:
-        print(f"错误：无法读取 verdict：{exc}", file=sys.stderr)
+        expected = baseline.check(args.task)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        print(f"错误：无法读取 verdict 或基线：{exc}", file=sys.stderr)
         return 2
     errors = validate(data, spec_version=args.spec_version, revision=args.revision)
+    if isinstance(data, dict):
+        for name in ("spec_version", "design_version", "spec_sha256", "design_sha256"):
+            if data.get(name) != expected[name]:
+                errors.append(f"{name} 与冻结记录不符")
+        if data.get("object") != args.object:
+            errors.append("被审对象类型不符")
+        if args.object == "design" and args.revision != expected["design_sha256"]:
+            errors.append("设计 revision 必须为冻结设计摘要")
+        if args.merge and (args.object != "code" or data.get("verdict") != "PASS"):
+            errors.append("合并要求 code PASS")
     if errors:
         for error in errors:
             print(error, file=sys.stderr)

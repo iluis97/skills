@@ -7,7 +7,7 @@ Orchestrator 核对授权、独立性及验收结论。由指定 Builder 或 Int
 输入：原始目标、验收标准和允许的检查范围；独立 Reviewer 的 `PASS` verdict（已经本包内 `scripts/validate_verdict.py` 校验）；verdict 对应的 revision（commit SHA 或未提交差异范围）；当前 head、目标分支和合并方式；决策日志路径（如有）。
 
 1. **核对检查者与对象**：确认 Reviewer 未参与编写被审对象。
-2. **校验 verdict**：用 check --file <报告> --spec-version <当前V> --revision <验收快照> 校验绑定，确认 code 结论覆盖全部必验项，拒绝跨版或仅局部 PASS；PASS 至少有一条可复核证据，代码 verdict 必须有 revision。校验失败或证据缺口按 `BLOCKED` 处理，不进入合并。
+2. **校验 verdict**：用 check --file <报告> --task <共享目录> --object code --merge --revision <验收快照> 校验绑定，确认 code 结论覆盖全部必验项，拒绝跨版或仅局部 PASS；PASS 至少有一条可复核证据，代码 verdict 必须有 revision。校验失败或证据缺口按 `BLOCKED` 处理，不进入合并。
 3. **核对补丁**：rebase、retarget 或冲突解决后比较已验收 revision 与当前 head 的 patch-id；单 commit 用 SHA，多 commit 用 `<base>..<head>`，在技能包目录运行时，`TARGET_REPO` 指向目标项目或 worktree 的绝对路径，`VERIFIED` 和 `HEAD_REV` 分别为验收与候选版本的 SHA 或范围。
    ```sh
    python3 scripts/patch_id.py compare --repo "${TARGET_REPO:?}" --verified "${VERIFIED:?}" --head "${HEAD_REV:?}"
@@ -25,7 +25,7 @@ Orchestrator 核对授权、独立性及验收结论。由指定 Builder 或 Int
 
 ```text
 目标：<原始目标>
-spec_version：<当前V>，Revision：<sha 或带内容摘要的差异>
+基线：<共享目录、spec_version、design_version、spec_sha256、design_sha256>，Revision：<sha 或带内容摘要的差异>
 验收标准：<可测量标准>
 允许范围：<可运行的检查和可读文件>
 禁止：修改被检查对象
