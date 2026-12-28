@@ -30,9 +30,8 @@ CATEGORIES = {
 SUBDIRS = {"references", "agents", "scripts", "assets"}
 NON_SKILL_DOCS = {"_archive", "audit", "notes"}
 ALLOWED_FRONTMATTER_KEYS = {"name", "description", "disable-model-invocation"}
-# Only the code-* skills may be invoked automatically from their description.
-# Every other skill stays manual and requires an explicit user invocation or
-# confirmation.
+# Skills with side effects stay manual, except memory: it may be invoked to
+# search or propose a save, while writes still require user authorization.
 MANUAL_SKILLS = {
     "agent-factory",
     "agent-session",
@@ -43,10 +42,7 @@ MANUAL_SKILLS = {
     "gets-me",
     "git-workflow",
     "handoff",
-    "memory",
     "mqtt",
-    "only-plan",
-    "ops-diagnose",
     "ops-ssh",
     "pick-skill",
     "release-readiness",

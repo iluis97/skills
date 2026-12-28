@@ -1,5 +1,3 @@
 interface:
   display_name: "记忆管理"
-  short_description: "把跨会话的项目背景与工作方式写入记忆目录，查找整理并校验一致性"
-policy:
-  allow_implicit_invocation: false
+  short_description: "按未来对话价值自动保存共享与项目记忆，支持查找整理"

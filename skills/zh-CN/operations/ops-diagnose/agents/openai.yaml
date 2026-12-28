@@ -1,5 +1,0 @@
-interface:
-  display_name: "服务排障"
-  short_description: "根据运行时证据定位服务异常并说明未确认项"
-policy:
-  allow_implicit_invocation: false

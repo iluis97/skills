@@ -6,6 +6,7 @@ Usage:
 
 ERROR findings exit non-zero and must be fixed before delivery; WARN
 findings are report-only (pending-write [[links]], long descriptions).
+The session-loaded MEMORY.md index must stay within 200 lines and 25 KiB.
 """
 from __future__ import annotations
 
@@ -19,6 +20,8 @@ NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 INDEX_LINE_RE = re.compile(r"^\s*[-*]\s+\[[^\]]+\]\(([^()\s]+\.md)\)")
 WIKILINK_RE = re.compile(r"\[\[([^\[\]]+)\]\]")
 MAX_DESCRIPTION_CHARS = 200
+MAX_INDEX_LINES = 200
+MAX_INDEX_BYTES = 25 * 1024
 
 
 def parse_frontmatter(text: str) -> tuple[dict[str, str], str | None]:
@@ -112,7 +115,18 @@ def check(memory_dir: Path) -> tuple[list[str], list[str]]:
 
     index_path = memory_dir / "MEMORY.md"
     if index_path.is_file():
-        for number, line in enumerate(index_path.read_text(encoding="utf-8").splitlines(), 1):
+        index_bytes = index_path.read_bytes()
+        index_text = index_bytes.decode("utf-8")
+        index_lines = index_text.splitlines()
+        if len(index_lines) > MAX_INDEX_LINES:
+            errors.append(
+                f"MEMORY.md: {len(index_lines)} 行，超过 {MAX_INDEX_LINES} 行加载上限"
+            )
+        if len(index_bytes) > MAX_INDEX_BYTES:
+            errors.append(
+                f"MEMORY.md: {len(index_bytes)} 字节，超过 {MAX_INDEX_BYTES} 字节加载上限"
+            )
+        for number, line in enumerate(index_lines, 1):
             if not line.strip():
                 continue
             match = INDEX_LINE_RE.match(line)
@@ -136,7 +150,11 @@ def check(memory_dir: Path) -> tuple[list[str], list[str]]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="校验记忆目录的文件契约与索引一致性")
-    parser.add_argument("memory_dir", type=Path, help="记忆目录（~/.claude/projects/<编码>/memory）")
+    parser.add_argument(
+        "memory_dir",
+        type=Path,
+        help="记忆目录（$AGENT_DATA_HOME/data/memory/shared 或 projects/<项目路径编码>）",
+    )
     args = parser.parse_args(argv)
     errors, warnings = check(args.memory_dir)
     for message in errors:

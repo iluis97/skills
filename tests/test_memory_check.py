@@ -99,6 +99,24 @@ class MemoryCheckTests(unittest.TestCase):
             self.assertEqual(errors, [])
             self.assertEqual(warnings, [])
 
+    def test_index_over_line_limit_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_valid(root)
+            (root / "MEMORY.md").write_text(INDEX_LINE * 201, encoding="utf-8")
+            errors, _ = memory_check.check(root)
+            self.assertTrue(any("超过 200 行加载上限" in message for message in errors))
+
+    def test_index_over_byte_limit_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_valid(root)
+            long_title = "甲" * 9000
+            index = f"- [{long_title}](demo-fact.md) — 钩子\n"
+            (root / "MEMORY.md").write_text(index, encoding="utf-8")
+            errors, _ = memory_check.check(root)
+            self.assertTrue(any("超过 25600 字节加载上限" in message for message in errors))
+
     def test_missing_directory_errors(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             code = memory_check.main([str(Path(tmp) / "absent")])

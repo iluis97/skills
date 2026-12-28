@@ -54,6 +54,15 @@ class RoutingTests(unittest.TestCase):
                     f"{name} 缺少触发条件",
                 )
 
+    def test_memory_auto_invocation_is_enabled(self) -> None:
+        skill_path = ROOT / "skills" / "zh-CN" / "productivity" / "memory" / "SKILL.md"
+        frontmatter, _ = v.parse_frontmatter(
+            skill_path.read_text(encoding="utf-8")
+        )
+        path = ROOT / "skills" / "zh-CN" / "productivity" / "memory" / "agents" / "openai.yaml"
+        self.assertNotEqual("true", frontmatter.get("disable-model-invocation"))
+        self.assertNotIn("allow_implicit_invocation:", path.read_text(encoding="utf-8"))
+
     def test_pick_skill_mentions_every_skill(self) -> None:
         for lang in sorted({skill_lang for skill_lang, _, _, _ in load_skills()}):
             guide = (
@@ -75,7 +84,6 @@ class RoutingTests(unittest.TestCase):
             "release-readiness": ("发布", "回滚"),
             "code-like-me": ("最小", "需求"),
             "gets-me": ("对齐", "范围"),
-            "ops-diagnose": ("服务", "排查"),
             "work-log": ("工作", "记录"),
         }
         descriptions = {
