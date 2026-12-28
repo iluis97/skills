@@ -27,6 +27,7 @@ def run(argv):
 
 def verdict(**overrides):
     data = {
+        "spec_version": "V1",
         "verdict": "PASS",
         "object": "code",
         "scope": "订单导出改动",
@@ -43,10 +44,32 @@ class ValidateVerdictTests(unittest.TestCase):
     def test_valid_pass(self) -> None:
         self.assertEqual(validate_verdict.validate(verdict()), [])
 
-    def test_design_accepts_goal_scope_without_code_revision(self) -> None:
+    def test_design_requires_snapshot(self) -> None:
         data = verdict(object="design", scope="需求目标与验收标准")
-        del data["revision"]
         self.assertEqual(validate_verdict.validate(data), [])
+        del data["revision"]
+        self.assertTrue(validate_verdict.validate(data))
+
+    def test_binding(self) -> None:
+        for version in (None, "V0", "V01", "v1", "V1.r1"):
+            self.assertTrue(validate_verdict.validate(verdict(spec_version=version)))
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "verdict.json"
+            path.write_text(json.dumps(verdict()), encoding="utf-8")
+            for version, revision, expected in (("V1", "abc1234", 0), ("V2", "abc1234", 2), ("V1", "other", 2)):
+                args = ["check", "--file", str(path), "--spec-version", version, "--revision", revision]
+                self.assertEqual(run(args)[0], expected)
+
+    def test_defect_contract(self) -> None:
+        issue = dict(id="D1", anchor="AC1", actual="stale", expected="updated", evidence="report#1")
+        self.assertEqual(validate_verdict.validate(verdict(verdict="ISSUES", issues=[issue])), [])
+        for items in ([issue, issue], ["legacy"], *[[dict(issue, **{key: " "})] for key in issue]):
+            self.assertTrue(validate_verdict.validate(verdict(verdict="ISSUES", issues=items)))
+
+    def test_suggestions_and_gaps(self) -> None:
+        self.assertEqual(validate_verdict.validate(verdict(suggestions=["purple"])), [])
+        self.assertTrue(validate_verdict.validate(verdict(suggestions=[""])))
+        self.assertTrue(validate_verdict.validate(verdict(gaps=["missing test"])))
 
     def test_retired_goal_mode_is_rejected(self) -> None:
         errors = validate_verdict.validate(verdict(object="goal"))

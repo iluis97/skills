@@ -1,25 +1,10 @@
 #!/usr/bin/env python3
-"""Validate an acceptance verdict before it is used as a merge gate.
-
-Verdict JSON:
-    {
-      "verdict": "PASS" | "ISSUES" | "BLOCKED",
-      "object": "design" | "code",
-      "scope": "what was checked",
-      "revision": "commit SHA or uncommitted range",
-      "evidence": [{"kind": "sha|file|command|artifact|url", "ref": "..."}],
-      "issues": ["provable defect"],
-      "gaps": ["unchecked or unconfirmed item"]
-    }
-
-PASS and ISSUES need at least one evidence item. ISSUES also needs at least
-one issue. code verdicts need a revision. BLOCKED needs at least one gap.
-"""
-
+"""Validate a versioned acceptance verdict and optional expected identifiers."""
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -47,7 +32,7 @@ def string_list(data: dict, name: str) -> list[str] | None:
     return result
 
 
-def validate(data: object) -> list[str]:
+def validate(data: object, *, spec_version: str | None = None, revision: str | None = None) -> list[str]:
     if not isinstance(data, dict):
         return ["verdict 必须是 JSON 对象"]
     errors: list[str] = []
@@ -61,9 +46,14 @@ def validate(data: object) -> list[str]:
     if not text_field(data, "scope"):
         errors.append("scope 不能为空")
 
-    revision = text_field(data, "revision")
-    if obj == "code" and not revision:
-        errors.append("code verdict 必须给出 revision（SHA 或未提交差异范围）")
+    version = text_field(data, "spec_version")
+    if not re.fullmatch(r"V[1-9][0-9]*", version or ""):
+        errors.append("spec_version 必须为 V1 起的版本号")
+    elif spec_version is not None and version != spec_version:
+        errors.append("spec_version 与当前基线不符")
+    snapshot = text_field(data, "revision")
+    if not snapshot or (revision is not None and snapshot != revision):
+        errors.append("revision 缺失或与指定快照不符")
 
     evidence = data.get("evidence", [])
     if not isinstance(evidence, list):
@@ -84,12 +74,26 @@ def validate(data: object) -> list[str]:
         if not ref:
             errors.append(f"evidence[{index}].ref 不能为空")
 
-    issues = string_list(data, "issues")
-    if issues is None:
-        errors.append("issues 必须是非空字符串数组")
+    issues = data.get("issues", [])
+    if not isinstance(issues, list):
+        errors.append("issues 必须是对象数组")
         issues = []
+    seen = set()
+    for index, issue in enumerate(issues, start=1):
+        if not isinstance(issue, dict):
+            errors.append(f"issues[{index}] 必须是对象")
+            continue
+        for key in ("id", "anchor", "actual", "expected", "evidence"):
+            if not text_field(issue, key):
+                errors.append(f"issues[{index}].{key} 必须是非空字符串")
+        issue_id = text_field(issue, "id")
+        if issue_id in seen:
+            errors.append(f"issues[{index}].id 重复")
+        seen.add(issue_id)
     if verdict == "ISSUES" and not issues:
         errors.append("ISSUES 至少需要一条 issues")
+    if string_list(data, "suggestions") is None:
+        errors.append("suggestions 必须是非空字符串数组")
 
     gaps = string_list(data, "gaps")
     if gaps is None:
@@ -98,6 +102,8 @@ def validate(data: object) -> list[str]:
     if verdict == "BLOCKED" and not gaps:
         errors.append("BLOCKED 至少需要一条 gaps")
 
+    if gaps and verdict != "BLOCKED":
+        errors.append("关键 gaps 必须使用 BLOCKED")
     if verdict == "PASS" and issues:
         errors.append("PASS 不应包含 issues")
     return errors
@@ -112,24 +118,14 @@ def load(path: str) -> object:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="校验 acceptance verdict JSON。",
-        epilog=(
-            "字段：\n"
-            "  verdict: PASS | ISSUES | BLOCKED\n"
-            "  object: design | code\n"
-            "  scope: 本次检查范围\n"
-            "  revision: code 必填，commit SHA 或未提交差异范围\n"
-            "  evidence: [{kind: sha|file|command|artifact|url, ref: ...}]\n"
-            "  issues: ISSUES 必填，可证实问题\n"
-            "  gaps: BLOCKED 必填，缺口或无法复核项\n"
-            "示例：\n"
-            "  validate_verdict.py check --file verdict.json\n"
-            "  cat verdict.json | validate_verdict.py check --file -"
-        ),
+        epilog="必填版本 spec_version、revision。ISSUES 每项含 id、anchor、actual、expected、evidence。",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     sub = parser.add_subparsers(dest="command", required=True)
     check = sub.add_parser("check", help="校验文件或 stdin")
     check.add_argument("--file", required=True, help="JSON 文件路径；- 表示 stdin")
+    check.add_argument("--spec-version", help="预期需求版本，如 V1")
+    check.add_argument("--revision", help="预期快照标识")
     args = parser.parse_args(argv)
 
     try:
@@ -137,7 +133,7 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, json.JSONDecodeError) as exc:
         print(f"错误：无法读取 verdict：{exc}", file=sys.stderr)
         return 2
-    errors = validate(data)
+    errors = validate(data, spec_version=args.spec_version, revision=args.revision)
     if errors:
         for error in errors:
             print(error, file=sys.stderr)
