@@ -180,9 +180,7 @@ def main(argv=None) -> int:
                     lines = ["design_version: 待设计", f"spec_version: {v}",
                              f"spec_sha256: {digest(raw)}", "verify: ", ""]
                     lines.extend(f"{item} " for item in sorted(ids))
-                    pending = "
-".join(lines) + "
-"
+                    pending = "\n".join(lines) + "\n"
                     design.write_text(pending, encoding="utf-8")
         print(json.dumps(result, ensure_ascii=False))
         return 0

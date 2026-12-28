@@ -158,5 +158,28 @@ class ValidateVerdictTests(unittest.TestCase):
         self.assertIn("evidence", stderr)
 
 
+class BaselinePrepareTests(unittest.TestCase):
+    """prepare 重写待设计模板的分支曾因字符串转义损坏而出错，钉住其字节级行为。"""
+
+    def test_prepare_rewrites_pending_design_header(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            self.assertEqual(baseline.main(["init", "--task", temp]), 0)
+            spec = "spec_version: V1\nsource: user\nconstraints: keep\nauthority: user\n\nA1 plan\nA2 check\n"
+            (Path(temp) / "spec.md").write_bytes(spec.encode())
+
+            self.assertEqual(baseline.main(["prepare", "--task", temp]), 0)
+
+            expected = (
+                "design_version: 待设计\n"
+                "spec_version: V1\n"
+                f"spec_sha256: {baseline.digest(spec.encode())}\n"
+                "verify: \n"
+                "\n"
+                "A1 \n"
+                "A2 \n"
+            )
+            self.assertEqual((Path(temp) / "design.md").read_text(encoding="utf-8"), expected)
+
+
 if __name__ == "__main__":
     unittest.main()
