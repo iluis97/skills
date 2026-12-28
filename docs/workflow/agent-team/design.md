@@ -17,7 +17,7 @@
 
 Designer 和 Builder 分人执行。小改动有适用的冻结方案时可直接派 Builder，纯设计只派 Designer。复杂开发可先派 Designer，再并行派前后端 Builder，指定一人整合，最后由未参与编写的 Reviewer 检查。优先复用原成员返工，名额不足时排队或释放闲置实例，等待用户确认时让出实例与名额。无法创建子代理时报告阻塞，管理层不接管工作。
 
-交卷分两步：执行者先完成确定性机检（交付文件存在且非空、无未完成占位符、变更实际落盘），再由 Orchestrator 与 Reviewer 做判断性核对。Reviewer 达标即给出 PASS，不以发现数量衡量检查质量。用户目标与验收条件按原文进入派发与共享上下文，复核以原文为准，避免多层转述丢失约束。首次完整自检后展示可体验候选，按[版本交付与变更裁决方案](versioned-delivery-design.md)批量返工和定向复核。共享上下文只记已拍板决定，探讨项标注未决。
+交卷分两步：执行者先完成确定性机检（交付文件存在且非空、无未完成占位符、变更实际落盘），再由 Orchestrator 与 Reviewer 做判断性核对。Reviewer 达标即给出 PASS，不以发现数量衡量检查质量。用户目标与验收条件按原文进入派发与共享上下文，复核以原文为准，避免多层转述丢失约束。首次完整自检后展示可体验候选，按[版本交付与变更裁决](../../../skills/zh-CN/workflow/agent-team/references/change-gate.md)批量返工和定向复核。共享上下文只记已拍板决定，探讨项标注未决。
 
 ## 执行档位
 
@@ -60,7 +60,7 @@ sequenceDiagram
 
 ## 自适应上下文
 
-每个任务都在共享目录中分别保存 spec.md 和 design.md。独立模式从用户指令建立，工单模式显式提供合同 manifest。current 原子指向只读快照记录。短任务可以缩短内容。详见[分层方案](spec-design-separation.md)。
+每个任务都在共享目录中分别保存 spec.md 和 design.md。独立模式从用户指令建立，工单模式显式提供合同 manifest。current 原子指向只读快照记录。短任务可以缩短内容。详见[SPEC 与 Design 双文件基线](../../../skills/zh-CN/workflow/agent-team/references/baseline.md)。
 
 | 信息 | 来源与维护者 |
 | --- | --- |
