@@ -12,8 +12,7 @@ disable-model-invocation: true
 
 ### 源文件与产物形态
 
-- 输出单个自包含 HTML（UTF-8，HTML/CSS/内联 JS），不依赖外部资源：脚本和样式内联、图片与字体用 data URI、不引用外部 URL、不发网络请求。根据内容和目标读者选择原生 HTML、SVG、Canvas 或 CSS，交互只服务于实际使用场景。
-- 单文件不超过 16 MiB；页面含非空 `<title>`、`viewport` meta 和 `<html lang>`，适配手机与桌面宽度。大数据做摘要或按需展示（用户要求完整数据时按用户要求处理）。
+- 输出形式、文件大小、HTML 元素和资源引用由 `scripts/artifact_server.py build` 校验；浏览器视口与运行行为由 `scripts/verify.py` 校验。根据内容和目标读者选择原生 HTML、SVG、Canvas 或 CSS，交互只服务于实际使用场景。
 - 无后端，不支持多路由、登录和持久化写入；用户需要这类能力时说明限制，由用户决定替代方案。
 - 小型页面直接写单个 HTML；复杂页面在 `$AGENT_DATA_HOME/work/artifact-publish/<slug>/` 按 `index.html`、`styles.css`、`app.js` 和本地素材分文件编写，发布时由脚本打包内联。最终交付的产物仍是单个 HTML，源文件路径不暴露给访问者。
 - 项目已有设计 token（CLAUDE.md、主题文件中的颜色、字体、间距）时沿用；用户提示词中的样式要求优先于项目设计系统。

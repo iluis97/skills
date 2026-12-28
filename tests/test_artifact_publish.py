@@ -115,6 +115,16 @@ class ArtifactValidationTests(unittest.TestCase):
             any("viewport" in error for error in artifact_server.validate_html(without_viewport).errors)
         )
 
+    def test_requires_non_empty_html_lang(self) -> None:
+        for html in (
+            VALID_HTML.replace('<html lang="zh-CN">', "<html>"),
+            VALID_HTML.replace('lang="zh-CN"', 'lang="  "'),
+        ):
+            with self.subTest(html=html[:40]):
+                self.assertTrue(
+                    any("<html lang>" in error for error in artifact_server.validate_html(html).errors)
+                )
+
     def test_allows_data_and_internal_uris(self) -> None:
         html = VALID_HTML.replace(
             "body { font-family: sans-serif; }",

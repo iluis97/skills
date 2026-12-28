@@ -27,6 +27,9 @@ metadata:
 ---
 
 正文事实。
+
+**Why:** 未来可能影响决策。
+**How to apply:** 当前约束吻合时使用。
 """
 
 INDEX_LINE = "- [演示](demo-fact.md) — 钩子\n"
@@ -61,6 +64,18 @@ class MemoryCheckTests(unittest.TestCase):
             errors, _ = memory_check.check(root)
             self.assertTrue(any("metadata.type" in message for message in errors))
 
+    def test_project_memory_requires_why_and_how_to_apply(self) -> None:
+        body = VALID_MEMORY.replace(
+            "\n**Why:** 未来可能影响决策。\n**How to apply:** 当前约束吻合时使用。\n", "\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "demo-fact.md").write_text(body, encoding="utf-8")
+            (root / "MEMORY.md").write_text(INDEX_LINE, encoding="utf-8")
+            errors, _ = memory_check.check(root)
+            self.assertTrue(any("Why" in message for message in errors))
+            self.assertTrue(any("How to apply" in message for message in errors))
+
     def test_name_mismatch_fails(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -80,6 +95,14 @@ class MemoryCheckTests(unittest.TestCase):
             )
             errors, _ = memory_check.check(root)
             self.assertTrue(any("缺少对应指针行" in message for message in errors))
+
+    def test_duplicate_index_pointer_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_valid(root)
+            (root / "MEMORY.md").write_text(INDEX_LINE * 2, encoding="utf-8")
+            errors, _ = memory_check.check(root)
+            self.assertTrue(any("重复指针" in message for message in errors))
 
     def test_wikilink_missing_is_warning_only(self) -> None:
         body = VALID_MEMORY + "\n关联 [[absent-one]]。\n"

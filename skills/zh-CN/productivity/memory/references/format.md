@@ -2,14 +2,14 @@
 
 ## 记忆文件
 
-路径 `<记忆目录>/<name>.md`，UTF-8，一个文件一个事实。frontmatter 结构：
+路径 `<记忆目录>/<name>.md`，UTF-8，一个文件一个事实。frontmatter 示例：
 
 ```text
 ---
-name: kebab-case-slug（与文件名一致）
+name: long-term-preference
 description: 一句话摘要；召回时凭它判断相关性，需脱离正文自足
 metadata:
-  type: user | feedback | project | reference
+  type: user
 ---
 ```
 
@@ -27,7 +27,6 @@ metadata:
 
 - 只记未来对话可能有用的学习、模式和上下文；四类分别对应用户背景、反馈纠正、不可从代码或 Git 推导的项目上下文、外部资料指针。
 - 跳过可从代码库推导的信息（如架构、文件路径、常规调试结论）及项目/用户常驻指令文件中已有规则，避免重复维护指令。
-- `feedback` 和 `project` 的正文在事实之后给出 `**Why:**` 与 `**How to apply:**` 两行，说明原因与应用方式。
 - 同一主题拆成多条时按事实边界拆，不按会话轮次拆。
 
 ## 共享与项目范围
@@ -39,14 +38,11 @@ metadata:
 
 ## MEMORY.md 索引
 
-- 每条记忆一行：`- [标题](name.md) — 一句话钩子`。
-- 每个记忆文件恰有一行对应指针；指针行不复制正文内容。
-- MEMORY.md 缺失时先建索引再写入；删除记忆时同步删行。
-- MEMORY.md 每次会话加载，最多前 200 行或 25 KiB（先到者为准）；保持索引简短，超过上限须合并、压缩或删除过时条目，详细内容留在主题文件按需读取。
+- 索引条目、文件对应关系与大小限制由 `python3 scripts/memory_check.py <记忆目录>` 校验。
 
 ## memory_check 判级
 
 运行 SKILL.md 校验节给出的 memory_check 命令，输出分两级：
 
-- `ERROR`：frontmatter 缺字段或无法解析、type 越界、name 与文件名不一致、重复 name、索引与文件不同步；交付前须清零。
-- `WARN`：`[[slug]]` 暂无对应文件（待写标记）、description 超长；可保留，交付时说明。
+- `ERROR` 阻止交付，按脚本输出修复并重跑。
+- `WARN` 根据脚本输出处理；未创建的 `[[slug]]` 链接可作为待写标记保留。

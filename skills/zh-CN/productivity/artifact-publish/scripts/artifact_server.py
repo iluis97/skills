@@ -132,6 +132,7 @@ class ArtifactHTMLParser(HTMLParser):
         self.result = result
         self.title_parts: list[str] = []
         self.has_viewport = False
+        self.has_html_lang = False
         self._in_title = False
         self._in_style = False
         self._in_script = False
@@ -140,8 +141,11 @@ class ArtifactHTMLParser(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, Optional[str]]]) -> None:
         tag = tag.lower()
+        attr_map = {name.lower(): (value or "") for name, value in attrs}
         if tag == "base":
             self.result.fail("不允许使用 <base> 标签")
+        if tag == "html" and attr_map.get("lang", "").strip():
+            self.has_html_lang = True
         if tag == "title":
             self._in_title = True
             self.title_parts = []
@@ -152,7 +156,6 @@ class ArtifactHTMLParser(HTMLParser):
             self._in_script = True
             self._script_parts = []
 
-        attr_map = {name.lower(): (value or "") for name, value in attrs}
         if tag == "meta":
             if attr_map.get("name", "").strip().lower() == "viewport":
                 self.has_viewport = True
@@ -252,12 +255,15 @@ def validate_html(text: str) -> Validation:
         result.fail("页面缺少非空 <title>")
     if not parser.has_viewport:
         result.fail("页面缺少 viewport meta（适配手机与桌面宽度）")
+    if not parser.has_html_lang:
+        result.fail("页面缺少非空 <html lang>")
     if not result.errors:
         result.checks = [
             "UTF-8 编码",
             "HTML 可解析",
             "含非空 <title>",
             "含 viewport meta",
+            "含非空 <html lang>",
             "无外部资源引用",
             "无网络请求调用",
         ]

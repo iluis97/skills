@@ -72,7 +72,7 @@ def check(memory_dir: Path) -> tuple[list[str], list[str]]:
 
     memory_files = sorted(p for p in memory_dir.glob("*.md") if p.name != "MEMORY.md")
     seen_names: dict[str, str] = {}
-    linked: set[str] = set()
+    linked: dict[str, int] = {}
 
     for path in memory_files:
         label = path.name
@@ -108,6 +108,15 @@ def check(memory_dir: Path) -> tuple[list[str], list[str]]:
         elif mtype not in MEMORY_TYPES:
             allowed = "/".join(sorted(MEMORY_TYPES))
             errors.append(f"{label}: metadata.type 越界: {mtype!r}（允许 {allowed}）")
+        elif mtype in {"feedback", "project"}:
+            why = re.search(r"(?m)^\*\*Why:\*\*\s*(\S.*)$", text)
+            how = re.search(r"(?m)^\*\*How to apply:\*\*\s*(\S.*)$", text)
+            if not why:
+                errors.append(f"{label}: {mtype} 记忆缺少非空 **Why:** 行")
+            if not how:
+                errors.append(f"{label}: {mtype} 记忆缺少非空 **How to apply:** 行")
+            if why and how and why.start() >= how.start():
+                errors.append(f"{label}: **Why:** 必须位于 **How to apply:** 之前")
         for target in WIKILINK_RE.findall(text):
             target = target.strip()
             if not (memory_dir / f"{target}.md").is_file():
@@ -137,12 +146,14 @@ def check(memory_dir: Path) -> tuple[list[str], list[str]]:
             if "/" in target or "\\" in target:
                 errors.append(f"MEMORY.md:{number}: 指针指向目录外文件: {target}")
                 continue
-            linked.add(target)
+            linked[target] = linked.get(target, 0) + 1
+            if linked[target] > 1:
+                errors.append(f"MEMORY.md:{number}: 重复指针: {target}")
             if not (memory_dir / target).is_file():
                 errors.append(f"MEMORY.md:{number}: 指向不存在的文件: {target}")
 
     for path in memory_files:
-        if path.name not in linked:
+        if linked.get(path.name, 0) == 0:
             errors.append(f"{path.name}: MEMORY.md 缺少对应指针行")
 
     return errors, warnings
