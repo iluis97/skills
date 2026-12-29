@@ -45,15 +45,16 @@ mem check [DIR] [--all]     # 校验格式与索引一致性；ERROR 非零退�
 
 ## 宿主接入
 
-各宿主只要读取全局 `AGENTS.md` / `CLAUDE.md` 并允许执行命令即可使用同一份记忆，不依赖特定 Hook：
+各宿主只要读取全局 `AGENTS.md` / `CLAUDE.md` 并允许执行命令即可使用同一份记忆，不依赖特定 Hook（完整全局指令备份见 [global-agents.md](../../configs/global-agents.md)）：
 
 ```markdown
 ## 记忆（mem）
 
-- 会话首次调用工具时，若上下文尚无 `[mem-recall]`，顺带执行 `mem recall` 加载共享与当前项目记忆索引；相关条目用 `mem read <slug>` 按需读取，采纳路径或命令前先核实仍存在。
-- 发现对未来会话有价值且无法从代码/Git 推导的信息（`user` 偏好、`feedback` 纠正、`project` 决策、`reference` 外部资料），或用户要求记住时，用 `mem save` 保存（跨项目放 `shared`，单项目放 `project`；相对日期换算为绝对日期）。
-- 统一通过 `mem save / mem rm` 维护记忆，不手改记忆目录，也不往宿主私有 memory 目录双写。
-- 可选无感加速（不绑死）：支持 SessionStart Hook 的宿主可配置启动时自动执行 `mem recall`；未配置的宿主按上面的通用规则在首回合顺带执行。
+- 会话首次调用工具时，若上下文尚未注入 `mem recall` 输出的记忆索引块，顺带执行 `mem recall` 加载共享与当前项目记忆索引；相关条目用 `mem read <slug>` 按需读取，采纳路径或命令前先核实仍存在。
+- 发现对未来会话有价值且无法从代码或 Git 历史推导的信息（`user` 偏好、`feedback` 纠正、`project` 决策、`reference` 外部资料），或用户要求记住时，用 `mem save` 保存（跨项目放 `shared`，单项目放 `project`；相对日期换算为绝对日期）。
+- 统一通过 `mem save` / `mem rm` 维护记忆，不手改记忆目录，也不往宿主私有 memory 目录双写。
 ```
+
+支持 `SessionStart` Hook 的宿主可按需配置启动时自动执行 `mem recall`；未配置的宿主按上面的通用规则在首回合顺带执行。
 
 仓库维护时运行 `python3 scripts/mem.py check --all` 或 `bash scripts/check.sh`（含单元测试）。
