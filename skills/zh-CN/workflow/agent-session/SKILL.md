@@ -45,7 +45,6 @@ python3 scripts/open_session.py --agent my-agent --task "任务说明" --cwd /pa
 
 ## 参考
 
-- 需要接续或交接、要求代理输出一页交接时，使用 `handoff` 技能。
 - 实现、扩展或核对会话后端能力与不变量时，读取 [会话后端契约](references/contract.md)。
 
 ## 交付
@@ -60,5 +59,4 @@ python3 scripts/open_session.py --agent my-agent --task "任务说明" --cwd /pa
 等待：实现层返回的等待命令（可为空）
 轮询：实现层返回的轮询命令（可为空）
 任务：已送达 / 未确认 / 未送达（原因）
-交接：路径或摘要（需要时）
 ```

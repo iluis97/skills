@@ -54,36 +54,11 @@ class RoutingTests(unittest.TestCase):
                     f"{name} 缺少触发条件",
                 )
 
-    def test_memory_auto_invocation_is_enabled(self) -> None:
-        skill_path = ROOT / "skills" / "zh-CN" / "productivity" / "memory" / "SKILL.md"
-        frontmatter, _ = v.parse_frontmatter(
-            skill_path.read_text(encoding="utf-8")
-        )
-        path = ROOT / "skills" / "zh-CN" / "productivity" / "memory" / "agents" / "openai.yaml"
-        self.assertNotEqual("true", frontmatter.get("disable-model-invocation"))
-        self.assertNotIn("allow_implicit_invocation:", path.read_text(encoding="utf-8"))
-
-    def test_pick_skill_mentions_every_skill(self) -> None:
-        for lang in sorted({skill_lang for skill_lang, _, _, _ in load_skills()}):
-            guide = (
-                ROOT
-                / "skills"
-                / lang
-                / "workflow"
-                / "pick-skill"
-                / "SKILL.md"
-            ).read_text(encoding="utf-8")
-            for skill_lang, name, _, _ in load_skills():
-                if skill_lang != lang:
-                    continue
-                with self.subTest(lang=lang, skill=name):
-                    self.assertIn(f"`{name}`", guide)
-
     def test_representative_chinese_triggers(self) -> None:
         cases = {
-            "release-readiness": ("发布", "回滚"),
             "code-like-me": ("最小", "需求"),
             "gets-me": ("对齐", "范围"),
+            "handoff": ("交接", "接手"),
             "work-log": ("工作", "记录"),
         }
         descriptions = {
@@ -99,13 +74,6 @@ class RoutingTests(unittest.TestCase):
                     f"{name} description 缺少代表性触发词 {keywords}",
                 )
 
-    def test_no_reverse_route_to_router(self) -> None:
-        for lang, name, _, body in load_skills():
-            if name == v.ROUTER_SKILL:
-                continue
-            with self.subTest(lang=lang, skill=name):
-                self.assertNotIn(v.ROUTER_SKILL, body)
-
     def test_no_self_route(self) -> None:
         pattern = re.compile(r"(?:→|->)\s*`?([a-z0-9-]+)`?")
         for lang, name, _, body in load_skills():
@@ -114,7 +82,7 @@ class RoutingTests(unittest.TestCase):
 
     def test_no_reverse_route_to_factory(self) -> None:
         for lang, name, _, body in load_skills():
-            if name in {v.ROUTER_SKILL, v.ORCHESTRATOR_ENTRY}:
+            if name == v.ORCHESTRATOR_ENTRY:
                 continue
             with self.subTest(lang=lang, skill=name):
                 self.assertNotIn(v.ORCHESTRATOR_ENTRY, body)

@@ -234,52 +234,6 @@ class ValidatorTests(unittest.TestCase):
         )
         self.assertEqual(errors(root), [])
 
-    def test_skill_guide_must_list_every_skill(self) -> None:
-        root = Path(self.tmp.name) / "guide"
-        add_skill(root, name="foo")
-        guide = add_skill(root, name="pick-skill", category="workflow", manual=True)
-        table = (
-            "| 分类 | 技能 | 适合的任务 |\n"
-            "| --- | --- | --- |\n"
-            "| productivity | `foo` | 测试 |\n"
-            "| workflow | `pick-skill` | 导航 |"
-        )
-        write(
-            guide / "SKILL.md",
-            (guide / "SKILL.md").read_text(encoding="utf-8").replace("- 按步骤执行。", table),
-        )
-        self.assertEqual(errors(root), [])
-        write(
-            guide / "SKILL.md",
-            (guide / "SKILL.md")
-            .read_text(encoding="utf-8")
-            .replace("| productivity | `foo` | 测试 |\n", ""),
-        )
-        self.assertTrue(any("pick-skill" in issue or "技能总览" in issue for issue in errors(root)))
-
-    def test_english_skill_guide_must_list_every_skill(self) -> None:
-        root = Path(self.tmp.name) / "english-guide"
-        add_skill(root, name="foo", lang="en")
-        guide = add_skill(root, name="pick-skill", category="workflow", lang="en", manual=True)
-        table = (
-            "| Category | Skill | Best for |\n"
-            "| --- | --- | --- |\n"
-            "| productivity | `foo` | Testing |\n"
-            "| workflow | `pick-skill` | Navigation |"
-        )
-        write(
-            guide / "SKILL.md",
-            (guide / "SKILL.md").read_text(encoding="utf-8").replace("- Follow the steps.", table),
-        )
-        self.assertEqual(errors(root), [])
-        write(
-            guide / "SKILL.md",
-            (guide / "SKILL.md")
-            .read_text(encoding="utf-8")
-            .replace("| productivity | `foo` | Testing |\n", ""),
-        )
-        self.assertTrue(any("pick-skill" in issue or "技能总览" in issue for issue in errors(root)))
-
     def test_empty_directory_fails(self) -> None:
         (self.package / "assets").mkdir()
         self.assertTrue(any("空目录" in issue for issue in errors(self.root)))
@@ -370,7 +324,7 @@ class ValidatorTests(unittest.TestCase):
     def test_skill_line_limit(self) -> None:
         skill = self.package / "SKILL.md"
         write(skill, skill.read_text(encoding="utf-8") + "\n" + "x\n" * 900)
-        self.assertTrue(any("超过 800" in issue for issue in errors(self.root)))
+        self.assertTrue(any("超过 150" in issue for issue in errors(self.root)))
 
     def test_invalid_json_fails(self) -> None:
         write(self.package / "assets" / "bad.json", "{")
@@ -451,15 +405,10 @@ class ValidatorTests(unittest.TestCase):
             any(issue.code == "description-exclusion" for issue in v.validate_repo(root))
         )
 
-    def test_skill_must_not_route_back_to_pick_skill(self) -> None:
-        skill = self.package / "SKILL.md"
-        write(skill, skill.read_text(encoding="utf-8").replace("- 按步骤执行。", "使用 `pick-skill`。"))
-        self.assertTrue(any(issue.code == "router-cycle" for issue in v.validate_repo(self.root)))
-
     def test_skill_must_not_route_to_itself(self) -> None:
         skill = self.package / "SKILL.md"
         write(skill, skill.read_text(encoding="utf-8").replace("- 按步骤执行。", "→ `foo`"))
-        self.assertTrue(any(issue.code == "router-cycle" for issue in v.validate_repo(self.root)))
+        self.assertTrue(any(issue.code == "self-route" for issue in v.validate_repo(self.root)))
 
     def test_skill_must_not_route_back_to_factory(self) -> None:
         skill = self.package / "SKILL.md"
@@ -502,6 +451,12 @@ class ValidatorTests(unittest.TestCase):
         self.assertTrue(
             any(issue.code == "readme-duplicate-rules" for issue in v.validate_repo(self.root))
         )
+
+    def test_removed_git_category_fails(self) -> None:
+        root = Path(self.tmp.name) / "git-category"
+        package = add_skill(root, name="git-workflow", category="git", manual=True)
+        self.assertTrue(any("未知分类" in issue for issue in errors(root)))
+        self.assertTrue(package.is_dir())
 
     def test_legacy_runtime_path_fails(self) -> None:
         docs = self.root / "docs/notes/runtime-path.md"

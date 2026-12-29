@@ -11,6 +11,7 @@ disable-model-invocation: true
 ## 约束
 
 - 需要人工逐行验收或仓库要求人工合并时，交由 `agent-team` 协作并停在 `merge_ready`。
+- 与 `agent-team` 只通过两个文件契约交互：向下提供 `(worktree 路径, 已冻结的 manifest.json 路径)`，向上读取 `verdict.json`（`PASS / ISSUES / BLOCKED` + `revision`）。组队、双文件基线、验收与返工规则由 `agent-team` 负责，本技能不重复。
 
 ### 入口与角色
 
@@ -21,14 +22,14 @@ disable-model-invocation: true
 
 - 合同包含目标、范围、非目标、验收清单、构建/验证、依赖与合并策略；`manifest.json` 是唯一运行事实源；模板、字段与时间含义见[合同与运行记录](references/contract.md)。
 - 默认路径：run 在 `$AGENT_DATA_HOME/state/agent-factory/runs/`，worktree 在 `$AGENT_DATA_HOME/work/agent-factory/worktrees/`，日志在 `$AGENT_DATA_HOME/logs/agent-factory/`；`FACTORY_HOME` 只覆盖 run 根目录，`--work-home`、`--log-home` 分别覆盖 worktree 和日志目录。
-- 发布后合同冻结，改合同必须新建 run；确认、升版本与 hash 校验规则见[合同与运行记录](references/contract.md)。讨论和关键取舍使用 `agent-team` 的决策日志，不另造格式。
+- 发布后合同冻结，改合同必须新建 run；确认、升版本与 hash 校验规则见[合同与运行记录](references/contract.md)。
 
 ### 执行与验收
 
-- 流程：`plan` 创建 run、合同草案和 manifest → 向用户出示确认卡（目标、仓库/基线、验收清单、拆分、合并策略），确认即授权按该合同创建 issue、推送和合并 → `confirm` → `publish` 创建 issue 或用 `claim` 导入 → `start` 为每个 issue 建独立 worktree 和分支并交给 `agent-team`，显式提供已冻结的 manifest.json 路径，按合同原文建立 spec.md，由独立于 Builder 的 Designer 编写 design.md，完成双文件冻结后再实施。合并前核对原合同与当次 code PASS 的双文件绑定 → Builder 实现，Reviewer 按 issue 验收清单和构建命令检查，也可报告已证实的安全、正确性和回归问题，但不得自行新增需求或验收项，并返回 `PASS / ISSUES / BLOCKED` → `PASS` 后核对 revision、patch-id、CI 和可合并性，按合并闸门合并并读回；ISSUES 按 agent-team 的整版预算集中裁决，超限未通过交用户或 Orchestrator，不自动重派或合并，`BLOCKED` 交用户或 Orchestrator → 合并后关闭 issue，写 verdict、合并 SHA 和读回证据。
+- 流程：`plan` 创建 run、合同草案和 manifest → 向用户出示确认卡（目标、仓库/基线、验收清单、拆分、合并策略），确认即授权按该合同创建 issue、推送和合并 → `confirm` → `publish` 创建 issue 或用 `claim` 导入 → `start` 为每个 issue 建独立 worktree 和分支，把 `(worktree 路径, manifest.json 路径)` 交给 `agent-team` 执行并读取 `verdict.json` → `PASS` 后核对 revision、patch-id、CI 和可合并性，按合并闸门合并并读回；`ISSUES` 与 `BLOCKED` 交用户或 Orchestrator 处理，不自动重派或合并 → 合并后关闭 issue，写 verdict、合并 SHA 和读回证据。
 - 在技能包目录运行 `python3 scripts/factory.py --help` 查看命令和参数；脚本负责 run 目录、合同 hash、issue 发布、worktree 和状态卡。
 - Reviewer 不得新增验收项；清单遗漏记 `BLOCKED(contract_gap)`，由 Orchestrator 决定是否改合同，范围变化才再找用户确认。
-- 自动合并条件：PASS + 每个验收项有证据 + 构建/CI 通过 + patch-id 与已验收 revision 一致 + 可合并 + 合并读回成功。分支保护不允许自动合并或需要人工 review 时停在 `merge_ready`，不绕过；一次只合并一个，base 移动导致 patch-id 变化时重新验收；合并细节按 `agent-team` 合并闸门执行。
+- 自动合并条件：PASS + 每个验收项有证据 + 构建/CI 通过 + patch-id 与已验收 revision 一致 + 可合并 + 合并读回成功。分支保护不允许自动合并或需要人工 review 时停在 `merge_ready`，不绕过；一次只合并一个，base 移动导致 patch-id 变化时重新验收。
 
 ### 多仓库与授权边界
 

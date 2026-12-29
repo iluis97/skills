@@ -22,7 +22,6 @@ LANGUAGES = {"en", "zh-CN"}
 CATEGORIES = {
     "coding",
     "workflow",
-    "git",
     "operations",
     "productivity",
     "tools",
@@ -30,8 +29,7 @@ CATEGORIES = {
 SUBDIRS = {"references", "agents", "scripts", "assets"}
 NON_SKILL_DOCS = {"_archive", "audit", "notes"}
 ALLOWED_FRONTMATTER_KEYS = {"name", "description", "disable-model-invocation"}
-# Skills with side effects stay manual, except memory: it may be invoked to
-# search or propose a save, while writes still require user authorization.
+# Skills with side effects stay manual.
 MANUAL_SKILLS = {
     "agent-factory",
     "agent-session",
@@ -40,15 +38,11 @@ MANUAL_SKILLS = {
     "axure-read",
     "code-mentor",
     "gets-me",
-    "git-workflow",
     "handoff",
     "mqtt",
     "ops-ssh",
-    "pick-skill",
-    "release-readiness",
     "work-log",
 }
-ROUTER_SKILL = "pick-skill"
 ORCHESTRATOR_ENTRY = "agent-factory"
 AUTO_TRIGGER_MARKERS = {
     "zh-CN": ("用于",),
@@ -77,20 +71,15 @@ APPLICABILITY_MARKERS = {
     "zh-CN": (r"适用[:：]", r"不适用[:：]"),
     "en": (r"Applies[:：]", r"Does not apply[:：]"),
 }
-GUIDE_HEADERS = {
-    "zh-CN": {"分类", "技能", "适合的任务"},
-    "en": {"Category", "Skill", "Best for"},
-}
 EXECUTION_HEADINGS = {
     heading for headings in SECTION_NAMES.values() for heading in headings
 }
 PROVIDER_NAMES = re.compile(r"\b(herdr|rex|hc|plain)\b", re.IGNORECASE)
 GENERATED_DIRS = {"__pycache__", ".pytest_cache", ".mypy_cache"}
 GENERATED_SUFFIXES = {".pyc", ".pyo"}
-# Temporary relaxed limits; tighten after the skill split settles.
-MAX_SKILL_LINES = 800
-MAX_SKILL_BYTES = 20000
-SKILL_WARN_BYTES = 15000
+MAX_SKILL_LINES = 150
+MAX_SKILL_BYTES = 10000
+SKILL_WARN_BYTES = 7000
 MAX_DESCRIPTION_CHARS = 1024
 AGENT_NAMES = re.compile(r"\b(pi|codex|claude|opencode|gemini|aider)\b", re.IGNORECASE)
 QUOTED_RE = re.compile(r"“[^”]*”|「[^」]*」|『[^』]*』|\"[^\"\n]*\"")
@@ -602,13 +591,8 @@ def check_skill_table(
     skills: list[Skill],
     label: str,
     issues: list[Issue],
-    require_invocation: bool,
-    language: str = "zh-CN",
 ) -> None:
-    if require_invocation:
-        headers = {"分类", "技能", "用途", "调用"}
-    else:
-        headers = GUIDE_HEADERS.get(language, GUIDE_HEADERS["zh-CN"])
+    headers = {"分类", "技能", "用途", "调用"}
     rows = parse_table(text, headers)
     if rows is None:
         issues.append(Issue("error", "index-table", str(path), f"{label}缺少技能表"))
@@ -616,9 +600,8 @@ def check_skill_table(
 
     expected = {(skill.category, skill.name) for skill in skills}
     seen: set[tuple[str, str]] = set()
-    expected_columns = 4 if require_invocation else 3
     for cells in rows:
-        if len(cells) < expected_columns:
+        if len(cells) < 4:
             issues.append(Issue("error", "index-row", str(path), f"{label}表格列数不足: {cells}"))
             continue
         category = cells[0].strip().strip("*`")
@@ -632,8 +615,6 @@ def check_skill_table(
         variants = [skill for skill in skills if skill.category == category and skill.name == name]
         if not variants:
             issues.append(Issue("error", "index-unknown", str(path), f"{label}包含未知技能 {category}/{name}"))
-            continue
-        if not require_invocation:
             continue
 
         invocation = cells[3].strip().strip("*`")
@@ -690,20 +671,7 @@ def check_indexes(root: Path, skills: list[Skill], issues: list[Issue]) -> None:
         if "_archive/" in link:
             issues.append(Issue("error", "archive-index", "README.md", f"索引链接到归档内容: {link}"))
 
-    check_skill_table(readme, text, skills, "索引", issues, require_invocation=True)
-
-    for language in sorted(LANGUAGES):
-        guide = root / "skills" / language / "workflow" / "pick-skill" / "SKILL.md"
-        if guide.is_file():
-            check_skill_table(
-                guide,
-                guide.read_text(encoding="utf-8"),
-                skills,
-                "技能总览",
-                issues,
-                require_invocation=False,
-                language=language,
-            )
+    check_skill_table(readme, text, skills, "索引", issues)
 
 
 def check_auto_entry(skills: list[Skill], issues: list[Issue]) -> None:
@@ -778,16 +746,7 @@ def check_handoff_cycles(skills: list[Skill], issues: list[Issue]) -> None:
     edges: dict[str, set[str]] = {}
     for skill in skills:
         path = str(skill.skill_md)
-        if skill.name != ROUTER_SKILL and ROUTER_SKILL in skill.body:
-            issues.append(
-                Issue(
-                    "error",
-                    "router-cycle",
-                    path,
-                    f"技能不得反向调用或推荐 {ROUTER_SKILL}；路由只允许从入口单向进入",
-                )
-            )
-        if skill.name not in {ROUTER_SKILL, ORCHESTRATOR_ENTRY} and ORCHESTRATOR_ENTRY in skill.body:
+        if skill.name != ORCHESTRATOR_ENTRY and ORCHESTRATOR_ENTRY in skill.body:
             issues.append(
                 Issue(
                     "error",
@@ -798,7 +757,7 @@ def check_handoff_cycles(skills: list[Skill], issues: list[Issue]) -> None:
             )
         if re.search(rf"(?:→|->)\s*`?{re.escape(skill.name)}`?", skill.body):
             issues.append(
-                Issue("error", "router-cycle", path, "技能不得路由到自身")
+                Issue("error", "self-route", path, "技能不得路由到自身")
             )
         for line in skill.body.splitlines():
             lowered = line.lower()
@@ -929,25 +888,17 @@ def check_definition_separation(root: Path, skills: list[Skill], issues: list[Is
                     )
                     break
 
-    index_paths = [
-        root / "README.md",
-        *(
-            root / "skills" / language / "workflow" / "pick-skill" / "SKILL.md"
-            for language in sorted(LANGUAGES)
-        ),
-    ]
-    for path in index_paths:
-        if not path.is_file():
-            continue
-        for line in path.read_text(encoding="utf-8").splitlines():
+    index_path = root / "README.md"
+    if index_path.is_file():
+        for line in index_path.read_text(encoding="utf-8").splitlines():
             if "agent-session" not in line:
                 continue
             provider = PROVIDER_NAMES.search(line)
             agent = AGENT_NAMES.search(line)
             if provider:
-                issues.append(Issue("error", "index-separation", str(path), f"索引出现具体后端名称: {line.strip()}"))
+                issues.append(Issue("error", "index-separation", str(index_path), f"索引出现具体后端名称: {line.strip()}"))
             if agent:
-                issues.append(Issue("error", "index-separation", str(path), f"索引出现具体代理名称: {line.strip()}"))
+                issues.append(Issue("error", "index-separation", str(index_path), f"索引出现具体代理名称: {line.strip()}"))
 
 
 def check_wording(skill: Skill, issues: list[Issue]) -> None:
