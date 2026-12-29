@@ -13,8 +13,8 @@ Ownership:
   - release (orchestrator token)  mark a row released with a handover note;
   - check   (anyone)              validate schema, enums, and uniqueness.
 
-An exclusive flock on <file>.lock serializes concurrent read-modify-write, so
-members updating their own rows never corrupt each other's changes.
+An exclusive OS file lock on <file>.lock serializes concurrent read-modify-write,
+so members updating their own rows never corrupt each other's changes.
 
 Exit codes: 0 success, 2 validation or authorization failure.
 """
@@ -22,11 +22,15 @@ Exit codes: 0 success, 2 validation or authorization failure.
 from __future__ import annotations
 
 import argparse
-import fcntl
 import hashlib
 import secrets
 import sys
 from pathlib import Path
+
+if sys.platform == "win32":
+    import msvcrt
+else:
+    import fcntl
 
 HEADER = ["name", "role", "task", "state", "note", "token_hash"]
 MEMBER_STATES = ("working", "waiting")
@@ -79,17 +83,33 @@ def require_note(state: str, note: str) -> None:
         raise ValueError(f"{state} 必须写原因或移交去向")
 
 
+def lock_exclusive(lock_file) -> None:
+    if sys.platform == "win32":
+        lock_file.seek(0)
+        msvcrt.locking(lock_file.fileno(), msvcrt.LK_LOCK, 1)
+    else:
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
+
+
+def unlock(lock_file) -> None:
+    if sys.platform == "win32":
+        lock_file.seek(0)
+        msvcrt.locking(lock_file.fileno(), msvcrt.LK_UNLCK, 1)
+    else:
+        fcntl.flock(lock_file, fcntl.LOCK_UN)
+
+
 def mutate(path: Path, change):
     """Apply `change(header, orch_hash, rows) -> rows` under an exclusive lock."""
     lock = Path(str(path) + ".lock")
     with lock.open("a+") as lock_file:
-        fcntl.flock(lock_file, fcntl.LOCK_EX)
+        lock_exclusive(lock_file)
         try:
             header, orch_hash, rows = parse(path)
             new_rows = change(header, orch_hash, rows)
             path.write_text(render(header, orch_hash, new_rows), encoding="utf-8")
         finally:
-            fcntl.flock(lock_file, fcntl.LOCK_UN)
+            unlock(lock_file)
 
 
 def cmd_init(args: argparse.Namespace) -> int:
@@ -113,14 +133,14 @@ def cmd_init(args: argparse.Namespace) -> int:
             raise ValueError("文件已存在，bootstrap 仅用于首次创建")
         lock = Path(str(path) + ".lock")
         with lock.open("a+") as lock_file:
-            fcntl.flock(lock_file, fcntl.LOCK_EX)
+            lock_exclusive(lock_file)
             try:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(
                     render(HEADER, orch_hash, []), encoding="utf-8"
                 )
             finally:
-                fcntl.flock(lock_file, fcntl.LOCK_UN)
+                unlock(lock_file)
     mutate(path, change)
     print(f"row-token: {token}")
     return 0
